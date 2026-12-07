@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LiveActivity;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,32 @@ class Society extends Model
     public function authorizations(): HasMany
     {
         return $this->hasMany(SocietyAuthorization::class);
+    }
+
+    /** @return HasMany<ContributionPolicyVersion, $this> */
+    public function contributionPolicies(): HasMany
+    {
+        return $this->hasMany(ContributionPolicyVersion::class);
+    }
+
+    public function effectiveContributionPolicy(CarbonInterface $period, ?CarbonInterface $knownAt = null): ?ContributionPolicyVersion
+    {
+        return $this->contributionPolicies()
+            ->where('effective_from', '<', $period->toImmutable()->addDay()->toDateString())
+            ->where('approved_at', '<=', $knownAt ?? Date::now())
+            ->whereNotNull('approved_by')
+            ->where('approval_reference', '<>', '')
+            ->where('monthly_amount_paisa', '>', 0)
+            ->whereBetween('due_day', [1, 31])
+            ->whereBetween('share_basis_points', [0, 10000])
+            ->orderByDesc('effective_from')
+            ->first();
+    }
+
+    public function canAcceptLiveContributions(CarbonInterface $period): bool
+    {
+        return $this->hasVerifiedAuthorization(LiveActivity::Collection)
+            && $this->effectiveContributionPolicy($period) !== null;
     }
 
     public function hasVerifiedAuthorization(LiveActivity $activity): bool
