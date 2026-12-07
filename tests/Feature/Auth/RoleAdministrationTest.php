@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\ProvisionAccount;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -78,14 +79,31 @@ class RoleAdministrationTest extends TestCase
 
         $this->app->detectEnvironment(fn () => 'local');
         $this->artisan('somobay:local-role-admin', $arguments)
-            ->expectsConfirmation('Grant role administration and member recovery to this local account?', 'yes')
+            ->expectsConfirmation('Grant role administration, account provisioning and member recovery to this local account?', 'yes')
             ->assertSuccessful();
         $this->assertTrue($user->hasPermission(ManageRoleAccess::PERMISSION));
-        $this->assertDatabaseCount('role_access_events', 3);
+        $this->assertDatabaseCount('role_access_events', 4);
         $this->artisan('somobay:local-role-admin', $arguments)
-            ->expectsConfirmation('Grant role administration and member recovery to this local account?', 'yes')
+            ->expectsConfirmation('Grant role administration, account provisioning and member recovery to this local account?', 'yes')
             ->assertFailed();
-        $this->assertDatabaseCount('role_access_events', 3);
+        $this->assertDatabaseCount('role_access_events', 4);
+    }
+
+    public function test_existing_local_administrator_can_enable_provisioning_explicitly(): void
+    {
+        $this->seed();
+        $admin = $this->administrator();
+        $this->app->detectEnvironment(fn () => 'local');
+        $arguments = ['email' => $admin->email, '--enable-provisioning' => true];
+
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $this->artisan('somobay:local-role-admin', $arguments)
+                ->expectsConfirmation('Grant account provisioning to the existing local role administrator?', 'yes')
+                ->assertSuccessful();
+        }
+
+        $this->assertTrue($admin->hasPermission(ProvisionAccount::PERMISSION));
+        $this->assertDatabaseCount('role_access_events', 1);
     }
 
     private function administrator(): User

@@ -2,7 +2,9 @@
 
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
+use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -23,6 +25,12 @@ Route::post('/locale/{locale}', fn (string $locale) => to_route('home')->withCoo
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    Route::middleware(['can:'.ProvisionAccount::PERMISSION, RequirePassword::using('password.confirm', 600)])
+        ->prefix('account-provision')->name('account-provision.')->group(function () {
+            Route::get('/', [ProvisionAccountController::class, 'create'])->name('create');
+            Route::post('/', [ProvisionAccountController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        });
 
     Route::middleware(['can:'.ManageRoleAccess::PERMISSION, RequirePassword::using('password.confirm', 600)])
         ->prefix('role-access')->name('role-access.')->group(function () {

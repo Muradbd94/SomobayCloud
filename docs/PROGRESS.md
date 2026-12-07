@@ -15,10 +15,11 @@
 - Added the bilingual first-login password screen and route restriction for temporary passwords. Password changes rotate remember tokens and invalidate browser sessions already tied to the former password. The local account command can issue a temporary password for testing.
 - Added a bilingual staff page for suspension, reactivation and assisted recovery of ordinary member accounts. It requires an explicit permission and recent password confirmation. Recovery and reactivation also require identity verification by the operator. Actions revoke credentials and record the actor, subject, action and time without recording the temporary password.
 - Added bilingual role and permission administration with recent password confirmation and an audit trail. Administrators can delegate permissions they already hold, except role administration itself. Self-assignment and edits to one's own roles are blocked. An interactive local bootstrap grants the first administrator explicitly.
-- Pending managed production provisioning, production administrator bootstrap, remaining account lifecycle controls, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
+- Added bilingual staff-managed provisioning with an explicit permission, recent password confirmation, verified identity attestation and a delegable role. The workflow creates the user and role assignment atomically, audits both, and returns the temporary password without storing it in the audit log. Email addresses provided during provisioning remain unverified.
+- Pending production administrator bootstrap, remaining account lifecycle controls, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
-Next, add managed provisioning so authorized staff can onboard new accounts with a temporary password and an explicit role.
+Next, add staff and member login history and per-account locale preference, then complete the organization settings and approval screens.
 
 ## Verification
 
@@ -33,7 +34,7 @@ Next, add managed provisioning so authorized staff can onboard new accounts with
 - Applied the nullable-email migration to local MySQL.
 - Applied the member account access audit migration to local MySQL, seeded its permission without granting it, and verified that the Herd route redirects unauthenticated visitors to sign in.
 - Applied the role access audit migration to local MySQL and seeded its permission without granting it to an account.
-- `artisan test --compact` passed 73 tests with 386 assertions, including role delegation, revocation, privilege escalation checks, and the one-time local administrator bootstrap.
+- `artisan test --compact` passed 76 tests with 425 assertions, including provisioned member sign-in, required password replacement, duplicate prevention, rejected privilege escalation, and local administrator upgrades.
 - `npm run build`, `npm run types:check`, and `npm run check` passed. Vite reported that the optional font fallback optimizer was unavailable.
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.

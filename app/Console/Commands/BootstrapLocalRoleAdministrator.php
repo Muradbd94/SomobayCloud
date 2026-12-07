@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\ProvisionAccount;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -13,7 +14,8 @@ use Illuminate\Support\Str;
 
 class BootstrapLocalRoleAdministrator extends Command
 {
-    protected $signature = 'somobay:local-role-admin {email}';
+    protected $signature = 'somobay:local-role-admin {email}
+        {--enable-provisioning : Add account provisioning to the existing local role administrator}';
 
     protected $description = 'Grant initial role administration access to a local development account';
 
@@ -33,38 +35,61 @@ class BootstrapLocalRoleAdministrator extends Command
             return self::FAILURE;
         }
 
-        if (! $this->confirm('Grant role administration and member recovery to this local account?')) {
+        $enableProvisioning = (bool) $this->option('enable-provisioning');
+        $confirmation = $enableProvisioning
+            ? 'Grant account provisioning to the existing local role administrator?'
+            : 'Grant role administration, account provisioning and member recovery to this local account?';
+        if (! $this->confirm($confirmation)) {
             return self::FAILURE;
         }
 
-        $created = DB::transaction(function () use ($user): bool {
+        $created = DB::transaction(function () use ($user, $enableProvisioning): bool {
             $authority = Permission::query()->where('code', ManageRoleAccess::PERMISSION)->lockForUpdate()->firstOrFail();
             $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             $role = Role::query()->where('code', 'super-admin')->firstOrFail();
-            if ($user->isSuspended() || ! $user->hasVerifiedEmail()
-                || $role->permissions()->whereKey($authority->getKey())->exists()
-                || $user->roles()->exists()
-                || DB::table('role_user')->where('role_id', $role->getKey())->exists()) {
+            if ($user->isSuspended() || ! $user->hasVerifiedEmail()) {
+                return false;
+            }
+
+            $provisioning = Permission::query()->where('code', ProvisionAccount::PERMISSION)->firstOrFail();
+            $roleHolders = DB::table('role_user')->where('role_id', $role->getKey());
+            $hasAuthority = $role->permissions()->whereKey($authority->getKey())->exists();
+            if ($enableProvisioning) {
+                if (! $hasAuthority || (int) $roleHolders->count() !== 1
+                    || ! $roleHolders->where('user_id', $user->id)->exists()) {
+                    return false;
+                }
+
+                $changes = $role->permissions()->syncWithoutDetaching([$provisioning->getKey()]);
+                $this->recordGrants($user, $role, $changes['attached']);
+
+                return true;
+            }
+
+            if ($hasAuthority || $user->roles()->exists() || $roleHolders->exists()) {
                 return false;
             }
 
             $recovery = Permission::query()->where('code', ManageMemberAccount::PERMISSION)->firstOrFail();
-            $changes = $role->permissions()->syncWithoutDetaching([$authority->getKey(), $recovery->getKey()]);
+            $changes = $role->permissions()->syncWithoutDetaching([$authority->getKey(), $recovery->getKey(), $provisioning->getKey()]);
             $user->roles()->attach($role);
 
-            $event = ['actor_id' => $user->id, 'role_id' => $role->getKey(), 'granted' => true, 'occurred_at' => now()];
             DB::table('role_access_events')->insert([
-                ...$event, 'subject_id' => $user->id,
+                'actor_id' => $user->id,
+                'subject_id' => $user->id,
+                'role_id' => $role->getKey(),
+                'granted' => true,
+                'occurred_at' => now(),
             ]);
-            foreach ($changes['attached'] as $permissionId) {
-                DB::table('role_access_events')->insert([...$event, 'permission_id' => $permissionId]);
-            }
+            $this->recordGrants($user, $role, $changes['attached']);
 
             return true;
         });
 
         if (! $created) {
-            $this->error('Bootstrap is available only for an unassigned account and an unused Super Admin role.');
+            $this->error($enableProvisioning
+                ? 'Select the sole existing local Super Admin.'
+                : 'Bootstrap is available only for an unassigned account and an unused Super Admin role.');
 
             return self::FAILURE;
         }
@@ -72,5 +97,19 @@ class BootstrapLocalRoleAdministrator extends Command
         $this->info('Local role administrator enabled.');
 
         return self::SUCCESS;
+    }
+
+    /** @param array<int, int|string> $permissionIds */
+    private function recordGrants(User $user, Role $role, array $permissionIds): void
+    {
+        foreach ($permissionIds as $permissionId) {
+            DB::table('role_access_events')->insert([
+                'actor_id' => $user->id,
+                'role_id' => $role->getKey(),
+                'permission_id' => $permissionId,
+                'granted' => true,
+                'occurred_at' => now(),
+            ]);
+        }
     }
 }

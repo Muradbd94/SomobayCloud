@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Shield, Users } from 'lucide-react';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Shield,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +21,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { create as provisionAccount } from '@/routes/account-provision';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
 import { index as roleAccess } from '@/routes/role-access';
 import type { NavItem } from '@/types';
@@ -54,6 +62,13 @@ export function AppSidebar() {
             title: auth.manageRoleAccessLabel,
             href: roleAccess(),
             icon: Users,
+        });
+    }
+    if (auth.provisionAccountLabel) {
+        items.push({
+            title: auth.provisionAccountLabel,
+            href: provisionAccount(),
+            icon: UserPlus,
         });
     }
 

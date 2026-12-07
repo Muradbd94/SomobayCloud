@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\ProvisionAccount;
 use App\Auth\SocietyUserProvider;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -35,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('permission', fn (User $user, string $code): bool => $user->hasPermission($code));
         Gate::define(ManageMemberAccount::PERMISSION, fn (User $user): bool => $user->hasPermission(ManageMemberAccount::PERMISSION));
         Gate::define(ManageRoleAccess::PERMISSION, fn (User $user): bool => $user->hasPermission(ManageRoleAccess::PERMISSION));
+        Gate::define(ProvisionAccount::PERMISSION, fn (User $user): bool => $user->hasPermission(ProvisionAccount::PERMISSION));
     }
 
     /**

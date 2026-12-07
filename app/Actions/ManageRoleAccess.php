@@ -20,8 +20,7 @@ class ManageRoleAccess
             $subject = User::query()->whereKey($subject->id)->lockForUpdate()->firstOrFail();
             abort_if($actor->is($subject) || $subject->hasPermission(self::PERMISSION), 403);
 
-            $permissionCodes = $role->permissions()->pluck('permissions.code');
-            abort_unless($permissionCodes->every(fn (string $code): bool => $code !== self::PERMISSION && $actor->hasPermission($code)), 403);
+            abort_unless($this->canDelegateRole($actor, $role), 403);
 
             if ($grant && $subject->roles()->where('roles.code', $role->code === 'member' ? '<>' : '=', 'member')->exists()) {
                 throw ValidationException::withMessages(['role_id' => __('role-access.incompatible_role')]);
@@ -35,6 +34,13 @@ class ManageRoleAccess
                 $this->record($actor, $role, $grant, subject: $subject);
             }
         });
+    }
+
+    public function canDelegateRole(User $actor, Role $role): bool
+    {
+        return $role->permissions()->pluck('permissions.code')->every(
+            fn (string $code): bool => $code !== self::PERMISSION && $actor->hasPermission($code),
+        );
     }
 
     public function setRolePermission(User $actor, Role $role, Permission $permission, bool $grant): void

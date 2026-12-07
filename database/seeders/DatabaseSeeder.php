@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\ProvisionAccount;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Society;
@@ -15,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         Permission::query()->firstOrCreate(['code' => ManageMemberAccount::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ManageRoleAccess::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => ProvisionAccount::PERMISSION]);
 
         Society::query()->firstOrCreate(['code' => 'kalinagar'], [
             'name_bn' => __('cooperative.name', [], 'bn'),
