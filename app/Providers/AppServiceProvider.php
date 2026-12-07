@@ -28,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        Auth::provider('society-users', fn ($app, array $config) => new SocietyUserProvider($app['hash'], $config['model']));
+        Auth::provider('society-users', fn ($app, array $config) => (new SocietyUserProvider($app['hash'], $config['model']))
+            ->withQuery(fn ($query) => $query->whereNull('suspended_at')));
         Gate::define('permission', fn (User $user, string $code): bool => $user->hasPermission($code));
     }
 
