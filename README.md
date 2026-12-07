@@ -16,6 +16,8 @@ npm.cmd install
 npm.cmd run build
 ```
 
-Create the environment file and SQLite database only on a new checkout. Set `APP_URL=http://somobaycloud.test` in the local environment. SQLite is for local bootstrap and automated tests. Use MySQL or MariaDB for finance concurrency verification.
+Create the environment file and SQLite database only on a new checkout using SQLite. Set `APP_URL=http://somobaycloud.test` in the local environment. For local MySQL, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, and `DB_DATABASE=somobaycloud` in `.env` before migrating, along with your local database credentials. Automated tests use in-memory SQLite. Use MySQL or MariaDB for finance concurrency verification.
 
-Public account registration is disabled. Managed account provisioning is pending. The default seeder creates no accounts.
+Public account registration is disabled. To create an account for local development, run `herd php artisan somobay:local-account "Your Name" "you@example.test"` and enter a password at the hidden prompts. The command only runs in the local environment. The default seeder creates no accounts.
+
+Run `herd php artisan db:seed` after migrating to install the ten cooperative role titles. Each role starts with no permission grants.

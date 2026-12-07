@@ -1,0 +1,54 @@
+<?php
+
+namespace Tests\Feature\Auth;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class CreateLocalAccountTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_provisioned_local_account_can_sign_in(): void
+    {
+        $this->app->detectEnvironment(fn () => 'local');
+        $password = 'A private local passphrase';
+
+        $this->artisan('somobay:local-account', ['name' => 'Local Operator', 'email' => 'OPERATOR@example.test'])
+            ->expectsQuestion('Password (at least 12 characters)', $password)
+            ->expectsQuestion('Confirm password', $password)
+            ->assertSuccessful();
+
+        $user = User::query()->sole();
+        $this->assertSame('operator@example.test', $user->email);
+        $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertTrue(Hash::check($password, $user->password));
+
+        $this->app->detectEnvironment(fn () => 'testing');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => $password])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_the_command_rejects_nonlocal_environments(): void
+    {
+        $this->artisan('somobay:local-account', ['name' => 'Local Operator', 'email' => 'operator@example.test'])
+            ->assertFailed();
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_mismatched_passwords_do_not_create_an_account(): void
+    {
+        $this->app->detectEnvironment(fn () => 'local');
+
+        $this->artisan('somobay:local-account', ['name' => 'Local Operator', 'email' => 'operator@example.test'])
+            ->expectsQuestion('Password (at least 12 characters)', 'A private local passphrase')
+            ->expectsQuestion('Confirm password', 'A different passphrase')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('users', 0);
+    }
+}

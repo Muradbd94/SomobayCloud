@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+
+class CreateLocalAccount extends Command
+{
+    protected $signature = 'somobay:local-account {name} {email}';
+
+    protected $description = 'Create a verified sign-in account for local development';
+
+    public function handle(): int
+    {
+        if (! $this->laravel->environment('local') || ! $this->input->isInteractive()) {
+            $this->error('This command requires an interactive local environment.');
+
+            return self::FAILURE;
+        }
+
+        $account = [
+            'name' => trim((string) $this->argument('name')),
+            'email' => Str::lower(trim((string) $this->argument('email'))),
+        ];
+        $identity = Validator::make($account, [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        ]);
+
+        if ($identity->fails()) {
+            $this->error($identity->errors()->first());
+
+            return self::FAILURE;
+        }
+
+        $password = $this->secret('Password (at least 12 characters)', false);
+        $confirmation = $this->secret('Confirm password', false);
+        $credentials = Validator::make([
+            'password' => $password,
+            'password_confirmation' => $confirmation,
+        ], [
+            'password' => ['required', 'string', Password::min(12), 'max:72', 'confirmed'],
+        ]);
+
+        if ($credentials->fails() || ! is_string($password) || strlen($password) > 72) {
+            $this->error($credentials->errors()->first() ?: 'The password must be at most 72 bytes.');
+
+            return self::FAILURE;
+        }
+
+        $user = new User([...$account, 'password' => $password]);
+
+        try {
+            if (! $user->markEmailAsVerified()) {
+                $this->error('The account could not be saved.');
+
+                return self::FAILURE;
+            }
+        } catch (UniqueConstraintViolationException) {
+            $this->error('An account already uses this email address.');
+
+            return self::FAILURE;
+        }
+
+        $this->info('Local sign-in account created.');
+
+        return self::SUCCESS;
+    }
+}
