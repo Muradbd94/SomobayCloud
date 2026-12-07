@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature\Auth;
+
+use App\Actions\ManageMemberAccount;
+use App\Actions\ManageRoleAccess;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
+use Tests\TestCase;
+
+class RoleAdministrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_authorized_administrator_can_delegate_and_revoke_recovery_access(): void
+    {
+        $this->seed();
+        $actor = $this->administrator();
+        $subject = User::factory()->create();
+        $role = Role::query()->where('code', 'general-secretary')->firstOrFail();
+        $permission = Permission::query()->where('code', ManageMemberAccount::PERMISSION)->firstOrFail();
+        $this->actingAs($actor)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+        $this->get(route('role-access.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('role-access/index')->has('accounts.data', 1)->where('accounts.data.0.id', $subject->id));
+
+        $grant = ['role_id' => $role->id, 'permission_id' => $permission->id, 'granted' => true];
+        $this->post(route('role-access.role-permission'), $grant)->assertRedirect();
+        $this->post(route('role-access.role-permission'), $grant)->assertRedirect();
+        $this->post(route('role-access.user-role'), [
+            'subject_id' => $subject->id, 'role_id' => $role->id, 'granted' => true,
+        ])->assertRedirect();
+        $this->assertTrue($subject->hasPermission($permission->code));
+
+        $this->post(route('role-access.role-permission'), [...$grant, 'granted' => false])->assertRedirect();
+        $this->assertFalse($subject->hasPermission($permission->code));
+        $this->assertDatabaseCount('role_access_events', 3);
+    }
+
+    public function test_grants_require_authority_and_cannot_change_the_operators_own_access(): void
+    {
+        $this->seed();
+        $actor = $this->administrator();
+        $subject = User::factory()->create();
+        $role = Role::query()->where('code', 'general-secretary')->firstOrFail();
+        $member = Role::query()->where('code', 'member')->firstOrFail();
+        $authority = Permission::query()->where('code', ManageRoleAccess::PERMISSION)->firstOrFail();
+        $unheld = Permission::query()->create(['code' => 'accounting.post']);
+        $subject->roles()->attach($member);
+
+        $this->actingAs($subject)->get(route('role-access.index'))->assertForbidden();
+        $this->actingAs($actor)->get(route('role-access.index'))->assertRedirect(route('password.confirm'));
+        $this->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+
+        $this->post(route('role-access.user-role'), [
+            'subject_id' => $actor->id, 'role_id' => $role->id, 'granted' => true,
+        ])->assertForbidden();
+        $this->post(route('role-access.user-role'), [
+            'subject_id' => $subject->id, 'role_id' => $role->id, 'granted' => true,
+        ])->assertSessionHasErrors('role_id');
+        foreach ([$authority, $unheld] as $permission) {
+            $this->post(route('role-access.role-permission'), [
+                'role_id' => $role->id, 'permission_id' => $permission->id, 'granted' => true,
+            ])->assertForbidden();
+        }
+        $this->assertDatabaseCount('role_access_events', 0);
+    }
+
+    public function test_local_bootstrap_is_explicit_audited_and_cannot_be_repeated(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $arguments = ['email' => $user->email];
+        $this->artisan('somobay:local-role-admin', $arguments)->assertFailed();
+
+        $this->app->detectEnvironment(fn () => 'local');
+        $this->artisan('somobay:local-role-admin', $arguments)
+            ->expectsConfirmation('Grant role administration and member recovery to this local account?', 'yes')
+            ->assertSuccessful();
+        $this->assertTrue($user->hasPermission(ManageRoleAccess::PERMISSION));
+        $this->assertDatabaseCount('role_access_events', 3);
+        $this->artisan('somobay:local-role-admin', $arguments)
+            ->expectsConfirmation('Grant role administration and member recovery to this local account?', 'yes')
+            ->assertFailed();
+        $this->assertDatabaseCount('role_access_events', 3);
+    }
+
+    private function administrator(): User
+    {
+        $role = Role::query()->where('code', 'super-admin')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->whereIn('code', [
+            ManageRoleAccess::PERMISSION, ManageMemberAccount::PERMISSION,
+        ])->pluck('id'));
+        $actor = User::factory()->create();
+        $actor->roles()->attach($role);
+
+        return $actor;
+    }
+}

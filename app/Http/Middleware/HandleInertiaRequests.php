@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Actions\ManageMemberAccount;
+use App\Actions\ManageRoleAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'manageMemberAccessLabel' => $request->user()?->hasPermission(ManageMemberAccount::PERMISSION)
                     ? __('account-access.title')
+                    : null,
+                'manageRoleAccessLabel' => $request->user()?->hasPermission(ManageRoleAccess::PERMISSION)
+                    ? __('role-access.title')
                     : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

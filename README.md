@@ -31,3 +31,5 @@ Add `--temporary-password` to exercise the first-login password change. The acco
 Run `php85 artisan db:seed` after migrating to install the Kalinagar society record and ten cooperative role titles. The record starts unverified, and each role starts with no permission grants.
 
 The member account access page is available to staff with the explicit `accounts.manage-member-access` permission. Staff must recently confirm their password, and they can act only on accounts with the Member role and no other role. Recovery and reactivation require the operator to verify the member’s identity before issuing a temporary password. Give that password directly to the verified member.
+
+To exercise role administration locally, seed the database, create a local account with email, and run `php85 artisan somobay:local-role-admin "you@example.test"`. The interactive bootstrap is available only in the local environment and only while the Super Admin role is unused. The resulting account can open **Roles and permissions** to assign eligible roles to other accounts and delegate permissions it already holds.

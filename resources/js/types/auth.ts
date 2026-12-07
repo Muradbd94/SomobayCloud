@@ -15,6 +15,7 @@ export type User = {
 export type Auth = {
     user: User;
     manageMemberAccessLabel?: string | null;
+    manageRoleAccessLabel?: string | null;
 };
 
 /* @chisel-passkeys */

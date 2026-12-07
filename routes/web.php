@@ -1,7 +1,9 @@
 <?php
 
 use App\Actions\ManageMemberAccount;
+use App\Actions\ManageRoleAccess;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
+use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,13 @@ Route::post('/locale/{locale}', fn (string $locale) => to_route('home')->withCoo
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    Route::middleware(['can:'.ManageRoleAccess::PERMISSION, RequirePassword::using('password.confirm', 600)])
+        ->prefix('role-access')->name('role-access.')->group(function () {
+            Route::get('/', [RoleAccessController::class, 'index'])->name('index');
+            Route::post('user-role', [RoleAccessController::class, 'updateUserRole'])->middleware('throttle:20,1')->name('user-role');
+            Route::post('role-permission', [RoleAccessController::class, 'updateRolePermission'])->middleware('throttle:20,1')->name('role-permission');
+        });
 
     Route::middleware(['can:'.ManageMemberAccount::PERMISSION, RequirePassword::using('password.confirm', 600)])
         ->group(function () {

@@ -51,6 +51,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         abort_if(DB::table('account_access_events')->where('actor_id', $user->id)->orWhere('subject_id', $user->id)->exists(), 403);
+        abort_if(DB::table('role_access_events')->where('actor_id', $user->id)->orWhere('subject_id', $user->id)->exists(), 403);
 
         Auth::logout();
 

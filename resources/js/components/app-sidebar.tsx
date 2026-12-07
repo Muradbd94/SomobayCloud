@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Shield } from 'lucide-react';
+import { BookOpen, FolderGit2, LayoutGrid, Shield, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
+import { index as roleAccess } from '@/routes/role-access';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -40,16 +41,21 @@ const footerNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage().props;
-    const items = auth.manageMemberAccessLabel
-        ? [
-              ...mainNavItems,
-              {
-                  title: auth.manageMemberAccessLabel,
-                  href: memberAccountAccess(),
-                  icon: Shield,
-              },
-          ]
-        : mainNavItems;
+    const items = [...mainNavItems];
+    if (auth.manageMemberAccessLabel) {
+        items.push({
+            title: auth.manageMemberAccessLabel,
+            href: memberAccountAccess(),
+            icon: Shield,
+        });
+    }
+    if (auth.manageRoleAccessLabel) {
+        items.push({
+            title: auth.manageRoleAccessLabel,
+            href: roleAccess(),
+            icon: Users,
+        });
+    }
 
     return (
         <Sidebar collapsible="icon" variant="inset">
