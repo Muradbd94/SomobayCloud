@@ -61,6 +61,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->suspended_at !== null;
     }
 
+    public function isOrdinaryMemberAccount(): bool
+    {
+        return $this->roles()->pluck('roles.code')->all() === ['member'];
+    }
+
     public function hasNonEmailIdentifier(): bool
     {
         return filled($this->mobile) || filled($this->member_number);
@@ -87,11 +92,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         );
     }
 
-    public function replacePassword(string $password): void
+    public function replacePassword(string $password, bool $temporary = false): void
     {
         $this->forceFill([
             'password' => $password,
-            'must_change_password' => false,
+            'must_change_password' => $temporary,
             'remember_token' => Str::random(60),
         ])->save();
     }

@@ -29,3 +29,5 @@ For a local account without email, omit the email argument and supply at least o
 Add `--temporary-password` to exercise the first-login password change. The account must replace that password before opening the dashboard or settings.
 
 Run `php85 artisan db:seed` after migrating to install the Kalinagar society record and ten cooperative role titles. The record starts unverified, and each role starts with no permission grants.
+
+The member account access page is available to staff with the explicit `accounts.manage-member-access` permission. Staff must recently confirm their password, and they can act only on accounts with the Member role and no other role. Recovery and reactivation require the operator to verify the member’s identity before issuing a temporary password. Give that password directly to the verified member.

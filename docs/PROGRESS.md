@@ -13,10 +13,11 @@
 - Added password sign-in by email, Bangladesh mobile number, or member ID. Bangla digits and Bangladesh country-code forms normalize before account lookup and rate limiting. The local account command can provision accounts without email using either alternate identifier. Adding an email requires verification, and password confirmation checks the signed-in account's own credentials.
 - Added suspension enforcement for password and passkey sign-in, existing sessions, and remember tokens. The managed suspension and reactivation workflow and credential revocation on reactivation remain pending.
 - Added the bilingual first-login password screen and route restriction for temporary passwords. Password changes rotate remember tokens and invalidate browser sessions already tied to the former password. The local account command can issue a temporary password for testing.
-- Pending managed production provisioning, remaining account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
+- Added a bilingual staff page for suspension, reactivation and assisted recovery of ordinary member accounts. It requires an explicit permission and recent password confirmation. Recovery and reactivation also require identity verification by the operator. Actions revoke credentials and record the actor, subject, action and time without recording the temporary password.
+- Pending managed production provisioning, staff role and grant administration, remaining account lifecycle controls, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
-Next, add staff-managed activation and recovery, including authorization and credential revocation on account reactivation.
+Next, add role and grant administration and managed provisioning, so authorized staff can onboard accounts and assign the recovery permission without direct database access.
 
 ## Verification
 
@@ -29,7 +30,8 @@ Next, add staff-managed activation and recovery, including authorization and cre
 - Applied the account suspension migration to local MySQL. Existing accounts remain active by default.
 - Applied the first-login password migration to local MySQL and verified the Herd login page responds with HTTP 200.
 - Applied the nullable-email migration to local MySQL.
-- `artisan test --compact` passed 67 tests with 320 assertions, including sign-in without email, account-bound password confirmation, and verification of a newly added email.
+- Applied the member account access audit migration to local MySQL, seeded its permission without granting it, and verified that the Herd route redirects unauthenticated visitors to sign in.
+- `artisan test --compact` passed 70 tests with 353 assertions, including recovery authorization, suspension and reactivation, and protection of privileged accounts.
 - `npm run build`, `npm run types:check`, and `npm run check` passed. Vite reported that the optional font fallback optimizer was unavailable.
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.

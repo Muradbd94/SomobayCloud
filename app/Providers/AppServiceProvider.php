@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\ManageMemberAccount;
 use App\Auth\SocietyUserProvider;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Auth::provider('society-users', fn ($app, array $config) => (new SocietyUserProvider($app['hash'], $config['model']))
             ->withQuery(fn ($query) => $query->whereNull('suspended_at')));
         Gate::define('permission', fn (User $user, string $code): bool => $user->hasPermission($code));
+        Gate::define(ManageMemberAccount::PERMISSION, fn (User $user): bool => $user->hasPermission(ManageMemberAccount::PERMISSION));
     }
 
     /**
