@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -23,6 +24,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string|null $email
+ * @property string|null $locale
  * @property string|null $mobile
  * @property string|null $member_number
  * @property Carbon|null $email_verified_at
@@ -47,6 +49,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    /** @return HasMany<LoginHistory, $this> */
+    public function loginHistory(): HasMany
+    {
+        return $this->hasMany(LoginHistory::class);
     }
 
     public function hasPermission(string $code): bool

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\FirstPasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -35,6 +36,9 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+    Route::get('settings/preferences', [AccountPreferencesController::class, 'edit'])->name('account-preferences.edit');
+    Route::post('settings/preferences/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])
+        ->whereIn('locale', ['bn', 'en'])->name('account-preferences.locale');
 });
 
 /* @chisel-passkeys */

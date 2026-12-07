@@ -11,6 +11,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            appLocale: 'bn' | 'en';
+            accountPreferencesLabel: string;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

@@ -41,6 +41,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'appLocale' => app()->getLocale(),
+            'accountPreferencesLabel' => __('account-preferences.title'),
             'auth' => [
                 'user' => $request->user(),
                 'manageMemberAccessLabel' => $request->user()?->hasPermission(ManageMemberAccount::PERMISSION)

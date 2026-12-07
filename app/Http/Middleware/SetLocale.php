@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -11,10 +12,16 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->cookie('locale');
+        $user = $request->user();
+        $locale = ($user instanceof User ? $user->locale : null) ?? $request->cookie('locale');
+        $default = App::getLocale();
 
-        App::setLocale(in_array($locale, ['bn', 'en'], true) ? $locale : config()->string('app.locale'));
+        App::setLocale(in_array($locale, ['bn', 'en'], true) ? $locale : $default);
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            App::setLocale($default);
+        }
     }
 }

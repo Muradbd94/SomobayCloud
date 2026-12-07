@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\Settings;
+
+use App\Http\Controllers\Controller;
+use App\Models\LoginHistory;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AccountPreferencesController extends Controller
+{
+    public function edit(Request $request): Response
+    {
+        $history = $request->user()->loginHistory()->latest('id')->paginate(20)->through(
+            fn (LoginHistory $entry) => [
+                'id' => $entry->getKey(),
+                'occurredAt' => $entry->occurred_at->toIso8601String(),
+                'network' => $entry->network,
+                'viaRemember' => $entry->via_remember,
+            ],
+        );
+
+        return Inertia::render('settings/account-preferences', [
+            'copy' => __('account-preferences'),
+            'history' => $history,
+            'locale' => app()->getLocale(),
+            'csrfToken' => csrf_token(),
+        ]);
+    }
+
+    public function updateLocale(Request $request, string $locale): RedirectResponse
+    {
+        $user = $request->user();
+        if ($user instanceof User) {
+            $user->locale = $locale;
+            $user->save();
+        }
+
+        return to_route($request->routeIs('locale.update') ? 'home' : 'account-preferences.edit')
+            ->withCookie(cookie('locale', $locale, 60 * 24 * 365));
+    }
+}

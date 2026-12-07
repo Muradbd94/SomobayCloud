@@ -3,6 +3,7 @@
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
@@ -19,9 +20,8 @@ Route::get('/', fn () => inertia('welcome', [
     'csrfToken' => csrf_token(),
 ]))->name('home');
 
-Route::post('/locale/{locale}', fn (string $locale) => to_route('home')->withCookie(
-    cookie('locale', $locale, 60 * 24 * 365),
-))->whereIn('locale', ['bn', 'en'])->name('locale.update');
+Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])
+    ->whereIn('locale', ['bn', 'en'])->name('locale.update');
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
