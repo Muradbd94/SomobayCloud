@@ -47,6 +47,22 @@ class CreateLocalAccountTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_local_provisioning_accepts_a_member_id_in_place_of_email(): void
+    {
+        $this->app->detectEnvironment(fn () => 'local');
+        $password = 'A private local passphrase';
+
+        $this->artisan('somobay:local-account', ['name' => 'Local Member', '--member-id' => 'KPS-42'])
+            ->expectsQuestion('Password (at least 12 characters)', $password)
+            ->expectsQuestion('Confirm password', $password)
+            ->assertSuccessful();
+
+        $user = User::query()->sole();
+        $this->assertNull($user->email);
+        $this->assertFalse($user->hasVerifiedEmail());
+        $this->assertSame('KPS-42', $user->member_number);
+    }
+
     public function test_mismatched_passwords_do_not_create_an_account(): void
     {
         $this->app->detectEnvironment(fn () => 'local');

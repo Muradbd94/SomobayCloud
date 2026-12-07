@@ -13,6 +13,10 @@ class SocietyUserProvider extends EloquentUserProvider
     {
         $login = $credentials['email'] ?? null;
 
+        if (array_key_exists('email', $credentials) && $login === null) {
+            return null;
+        }
+
         if (! is_string($login) || ! array_key_exists('password', $credentials)) {
             return parent::retrieveByCredentials($credentials);
         }

@@ -12,12 +12,12 @@ use Illuminate\Validation\Rules\Password;
 
 class CreateLocalAccount extends Command
 {
-    protected $signature = 'somobay:local-account {name} {email}
+    protected $signature = 'somobay:local-account {name} {email?}
         {--mobile= : Optional Bangladesh mobile number}
         {--member-id= : Optional member identifier}
         {--temporary-password : Require a password change at first sign-in}';
 
-    protected $description = 'Create a verified sign-in account for local development';
+    protected $description = 'Create a sign-in account for local development';
 
     public function handle(): int
     {
@@ -27,9 +27,10 @@ class CreateLocalAccount extends Command
             return self::FAILURE;
         }
 
+        $email = trim((string) $this->argument('email'));
         $account = [
             'name' => trim((string) $this->argument('name')),
-            'email' => Str::lower(trim((string) $this->argument('email'))),
+            'email' => $email === '' ? null : Str::lower($email),
         ];
         foreach (['mobile' => 'mobile', 'member-id' => 'member_number'] as $option => $field) {
             $input = $this->option($option);
@@ -49,7 +50,7 @@ class CreateLocalAccount extends Command
 
         $identity = Validator::make($account, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required_without_all:mobile,member_number', 'nullable', 'email', 'max:255', 'unique:users,email'],
             'mobile' => ['sometimes', 'unique:users,mobile'],
             'member_number' => ['sometimes', 'unique:users,member_number'],
         ]);
@@ -82,7 +83,8 @@ class CreateLocalAccount extends Command
         ]);
 
         try {
-            if (! $user->markEmailAsVerified()) {
+            $saved = $user->email === null ? $user->save() : $user->markEmailAsVerified();
+            if (! $saved) {
                 $this->error('The account could not be saved.');
 
                 return self::FAILURE;

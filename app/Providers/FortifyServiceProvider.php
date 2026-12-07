@@ -7,6 +7,7 @@ use App\Auth\LoginIdentifier;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -43,6 +44,8 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::confirmPasswordsUsing(fn (User $user, ?string $password): bool => $password !== null
+            && Hash::check($password, $user->password));
         Passkeys::authorizeLoginUsing(fn (Request $request, PasskeyUser $user): bool => $user instanceof User && ! $user->isSuspended());
     }
 
@@ -68,9 +71,11 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         /* @chisel-email-verification */
-        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::verifyEmailView(fn (Request $request) => $request->user()?->email === null
+            ? to_route('dashboard')
+            : Inertia::render('auth/verify-email', [
+                'status' => $request->session()->get('status'),
+            ]));
         /* @end-chisel-email-verification */
 
         /* @chisel-2fa */

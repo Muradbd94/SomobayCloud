@@ -10,13 +10,13 @@
 - Added role and permission tables and a server-side gate. Permissions require explicit grants even for users with an administrator role. Role assignment and grant administration remain pending.
 - Added the society and activity authorization records. Checks require verified registration evidence and current, unrevoked evidence for the specific activity. The seed creates the organization without registration or live authorizations.
 - Added effective-dated contribution policy records for the monthly amount in paisa, due day, and share-versus-savings classification. The live contribution check requires both verified collection authorization and an approved policy effective for the contribution period.
-- Added password sign-in by email, Bangladesh mobile number, or member ID. Bangla digits and Bangladesh country-code forms normalize before account lookup and rate limiting. The local account command can assign both identifiers. Accounts currently still require an email address.
+- Added password sign-in by email, Bangladesh mobile number, or member ID. Bangla digits and Bangladesh country-code forms normalize before account lookup and rate limiting. The local account command can provision accounts without email using either alternate identifier. Adding an email requires verification, and password confirmation checks the signed-in account's own credentials.
 - Added suspension enforcement for password and passkey sign-in, existing sessions, and remember tokens. The managed suspension and reactivation workflow and credential revocation on reactivation remain pending.
 - Added the bilingual first-login password screen and route restriction for temporary passwords. Password changes rotate remember tokens and invalidate browser sessions already tied to the former password. The local account command can issue a temporary password for testing.
-- Pending managed production provisioning, accounts without email, remaining account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
+- Pending managed production provisioning, remaining account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
-Next, enable accounts without email while preserving the existing email verification flow, then add staff-managed activation and recovery.
+Next, add staff-managed activation and recovery, including authorization and credential revocation on account reactivation.
 
 ## Verification
 
@@ -28,7 +28,8 @@ Next, enable accounts without email while preserving the existing email verifica
 - Applied the login identifier migration to local MySQL. Existing email sign-in remains available.
 - Applied the account suspension migration to local MySQL. Existing accounts remain active by default.
 - Applied the first-login password migration to local MySQL and verified the Herd login page responds with HTTP 200.
-- `artisan test --compact` passed 62 tests with 293 assertions, including the required first-login password change and rejection of sessions and remember tokens tied to an old password.
+- Applied the nullable-email migration to local MySQL.
+- `artisan test --compact` passed 67 tests with 320 assertions, including sign-in without email, account-bound password confirmation, and verification of a newly added email.
 - `npm run build`, `npm run types:check`, and `npm run check` passed. Vite reported that the optional font fallback optimizer was unavailable.
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.

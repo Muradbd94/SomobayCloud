@@ -14,13 +14,17 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string|null $email
+ * @property string|null $mobile
+ * @property string|null $member_number
  * @property Carbon|null $email_verified_at
  * @property CarbonImmutable|null $suspended_at
  * @property bool $must_change_password
@@ -55,6 +59,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
+    }
+
+    public function hasNonEmailIdentifier(): bool
+    {
+        return filled($this->mobile) || filled($this->member_number);
+    }
+
+    public function markEmailAsVerified(): bool
+    {
+        return $this->email !== null && parent::markEmailAsVerified();
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->email !== null) {
+            parent::sendEmailVerificationNotification();
+        }
+    }
+
+    public function twoFactorQrCodeUrl(): string
+    {
+        return app(TwoFactorAuthenticationProvider::class)->qrCodeUrl(
+            config()->string('app.name'),
+            $this->email ?? $this->member_number ?? $this->mobile ?? (string) $this->getKey(),
+            Fortify::currentEncrypter()->decrypt($this->two_factor_secret),
+        );
     }
 
     public function replacePassword(string $password): void

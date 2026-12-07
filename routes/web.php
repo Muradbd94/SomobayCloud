@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsReady;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => inertia('welcome', [
@@ -15,7 +16,7 @@ Route::post('/locale/{locale}', fn (string $locale) => to_route('home')->withCoo
     cookie('locale', $locale, 60 * 24 * 365),
 ))->whereIn('locale', ['bn', 'en'])->name('locale.update');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 
