@@ -16,15 +16,31 @@ import PasskeyVerify from '@/components/passkey-verify';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    loginCopy: {
+        submit: string;
+        email: string;
+        password: string;
+        forgot: string;
+        remember: string;
+        passkey: string;
+        passkeyLoading: string;
+        passkeySeparator: string;
+        showPassword: string;
+        hidePassword: string;
+    };
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, loginCopy }: Props) {
     return (
         <>
-            <Head title="Log in" />
+            <Head title={loginCopy.submit} />
 
             {/* @chisel-passkeys */}
-            <PasskeyVerify />
+            <PasskeyVerify
+                label={loginCopy.passkey}
+                loadingLabel={loginCopy.passkeyLoading}
+                separator={loginCopy.passkeySeparator}
+            />
             {/* @end-chisel-passkeys */}
 
             <Form
@@ -36,7 +52,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">{loginCopy.email}</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -52,14 +68,16 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
+                                    <Label htmlFor="password">
+                                        {loginCopy.password}
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Forgot your password?
+                                            {loginCopy.forgot}
                                         </TextLink>
                                     )}
                                 </div>
@@ -69,7 +87,9 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Password"
+                                    placeholder={loginCopy.password}
+                                    showLabel={loginCopy.showPassword}
+                                    hideLabel={loginCopy.hidePassword}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -80,7 +100,9 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">Remember me</Label>
+                                <Label htmlFor="remember">
+                                    {loginCopy.remember}
+                                </Label>
                             </div>
 
                             <Button
@@ -91,7 +113,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Log in
+                                {loginCopy.submit}
                             </Button>
                         </div>
                     </>
@@ -106,8 +128,3 @@ export default function Login({ status, canResetPassword }: Props) {
         </>
     );
 }
-
-Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};

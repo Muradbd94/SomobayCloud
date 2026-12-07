@@ -5,9 +5,19 @@ type Props = {
     title: string;
     signIn: string;
     dashboardLabel: string;
+    locale: string;
+    localeAction: string;
+    csrfToken: string;
 };
 
-export default function Welcome({ title, signIn, dashboardLabel }: Props) {
+export default function Welcome({
+    title,
+    signIn,
+    dashboardLabel,
+    locale,
+    localeAction,
+    csrfToken,
+}: Props) {
     const { auth } = usePage().props;
 
     return (
@@ -23,6 +33,16 @@ export default function Welcome({ title, signIn, dashboardLabel }: Props) {
                 >
                     {auth.user ? dashboardLabel : signIn}
                 </Link>
+                <form action={localeAction} method="post" className="mt-3">
+                    <input type="hidden" name="_token" value={csrfToken} />
+                    <button
+                        type="submit"
+                        className="min-h-12 cursor-pointer rounded-xl px-5 font-medium text-[#07583c] underline"
+                        lang={locale === 'bn' ? 'en' : 'bn'}
+                    >
+                        {locale === 'bn' ? 'English' : 'বাংলা'}
+                    </button>
+                </form>
             </section>
         </main>
     );

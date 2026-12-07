@@ -6,7 +6,14 @@ Route::get('/', fn () => inertia('welcome', [
     'title' => __('cooperative.name'),
     'signIn' => __('cooperative.sign_in'),
     'dashboardLabel' => __('cooperative.dashboard'),
+    'locale' => app()->getLocale(),
+    'localeAction' => route('locale.update', ['locale' => app()->isLocale('bn') ? 'en' : 'bn']),
+    'csrfToken' => csrf_token(),
 ]))->name('home');
+
+Route::post('/locale/{locale}', fn (string $locale) => to_route('home')->withCookie(
+    cookie('locale', $locale, 60 * 24 * 365),
+))->whereIn('locale', ['bn', 'en'])->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
