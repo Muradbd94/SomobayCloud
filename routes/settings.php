@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\FirstPasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 /* @chisel-password-confirmation */
@@ -8,6 +9,11 @@ use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('first-password', [FirstPasswordController::class, 'edit'])->name('first-password.edit');
+    Route::put('first-password', [FirstPasswordController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('first-password.update');
+
     Route::redirect('settings', '/settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');

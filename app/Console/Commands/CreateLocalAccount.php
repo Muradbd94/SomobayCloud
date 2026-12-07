@@ -14,7 +14,8 @@ class CreateLocalAccount extends Command
 {
     protected $signature = 'somobay:local-account {name} {email}
         {--mobile= : Optional Bangladesh mobile number}
-        {--member-id= : Optional member identifier}';
+        {--member-id= : Optional member identifier}
+        {--temporary-password : Require a password change at first sign-in}';
 
     protected $description = 'Create a verified sign-in account for local development';
 
@@ -74,7 +75,11 @@ class CreateLocalAccount extends Command
             return self::FAILURE;
         }
 
-        $user = (new User)->forceFill([...$account, 'password' => $password]);
+        $user = (new User)->forceFill([
+            ...$account,
+            'password' => $password,
+            'must_change_password' => $this->option('temporary-password'),
+        ]);
 
         try {
             if (! $user->markEmailAsVerified()) {
