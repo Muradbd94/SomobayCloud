@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Auth\SocietyUserProvider;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        Auth::provider('society-users', fn ($app, array $config) => new SocietyUserProvider($app['hash'], $config['model']));
         Gate::define('permission', fn (User $user, string $code): bool => $user->hasPermission($code));
     }
 

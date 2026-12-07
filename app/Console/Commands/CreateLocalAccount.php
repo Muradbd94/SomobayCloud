@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\LoginIdentifier;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -11,7 +12,9 @@ use Illuminate\Validation\Rules\Password;
 
 class CreateLocalAccount extends Command
 {
-    protected $signature = 'somobay:local-account {name} {email}';
+    protected $signature = 'somobay:local-account {name} {email}
+        {--mobile= : Optional Bangladesh mobile number}
+        {--member-id= : Optional member identifier}';
 
     protected $description = 'Create a verified sign-in account for local development';
 
@@ -27,9 +30,27 @@ class CreateLocalAccount extends Command
             'name' => trim((string) $this->argument('name')),
             'email' => Str::lower(trim((string) $this->argument('email'))),
         ];
+        foreach (['mobile' => 'mobile', 'member-id' => 'member_number'] as $option => $field) {
+            $input = $this->option($option);
+            if ($input === null) {
+                continue;
+            }
+
+            $identifier = LoginIdentifier::parse($input);
+            if ($identifier === null || $identifier['column'] !== $field) {
+                $this->error("Invalid value for --{$option}.");
+
+                return self::FAILURE;
+            }
+
+            $account[$field] = $identifier['value'];
+        }
+
         $identity = Validator::make($account, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'mobile' => ['sometimes', 'unique:users,mobile'],
+            'member_number' => ['sometimes', 'unique:users,member_number'],
         ]);
 
         if ($identity->fails()) {
@@ -53,7 +74,7 @@ class CreateLocalAccount extends Command
             return self::FAILURE;
         }
 
-        $user = new User([...$account, 'password' => $password]);
+        $user = (new User)->forceFill([...$account, 'password' => $password]);
 
         try {
             if (! $user->markEmailAsVerified()) {
@@ -62,7 +83,7 @@ class CreateLocalAccount extends Command
                 return self::FAILURE;
             }
         } catch (UniqueConstraintViolationException) {
-            $this->error('An account already uses this email address.');
+            $this->error('An account already uses one of these sign-in identifiers.');
 
             return self::FAILURE;
         }

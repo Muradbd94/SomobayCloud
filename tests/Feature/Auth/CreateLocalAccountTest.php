@@ -16,13 +16,20 @@ class CreateLocalAccountTest extends TestCase
         $this->app->detectEnvironment(fn () => 'local');
         $password = 'A private local passphrase';
 
-        $this->artisan('somobay:local-account', ['name' => 'Local Operator', 'email' => 'OPERATOR@example.test'])
+        $this->artisan('somobay:local-account', [
+            'name' => 'Local Operator',
+            'email' => 'OPERATOR@example.test',
+            '--mobile' => '+৮৮০১৭০০০০০০০০',
+            '--member-id' => 'kps-১২',
+        ])
             ->expectsQuestion('Password (at least 12 characters)', $password)
             ->expectsQuestion('Confirm password', $password)
             ->assertSuccessful();
 
         $user = User::query()->sole();
         $this->assertSame('operator@example.test', $user->email);
+        $this->assertSame('01700000000', $user->getAttribute('mobile'));
+        $this->assertSame('KPS-12', $user->getAttribute('member_number'));
         $this->assertTrue($user->hasVerifiedEmail());
         $this->assertTrue(Hash::check($password, $user->password));
 

@@ -22,4 +22,6 @@ Create the environment file and SQLite database only on a new checkout using SQL
 
 Public account registration is disabled. To create an account for local development, run `php85 artisan somobay:local-account "Your Name" "you@example.test"` and enter a password at the hidden prompts. The command only runs in the local environment. The default seeder creates no accounts.
 
+Add `--mobile=01700000000 --member-id=KPS-12` when creating a local account to test the alternate sign-in methods. The sign-in form also accepts the Bangladesh country code and Bangla digits.
+
 Run `php85 artisan db:seed` after migrating to install the Kalinagar society record and ten cooperative role titles. The record starts unverified, and each role starts with no permission grants.

@@ -18,7 +18,7 @@ type Props = {
     canResetPassword: boolean;
     loginCopy: {
         submit: string;
-        email: string;
+        identifier: string;
         password: string;
         forgot: string;
         remember: string;
@@ -52,16 +52,19 @@ export default function Login({ status, canResetPassword, loginCopy }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{loginCopy.email}</Label>
+                                <Label htmlFor="email">
+                                    {loginCopy.identifier}
+                                </Label>
                                 <Input
                                     id="email"
-                                    type="email"
+                                    type="text"
                                     name="email"
                                     required
                                     autoFocus
                                     tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
+                                    autoComplete="username"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
                                 />
                                 <InputError message={errors.email} />
                             </div>

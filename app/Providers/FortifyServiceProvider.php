@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Auth\LoginIdentifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -89,7 +90,11 @@ class FortifyServiceProvider extends ServiceProvider
         /* @end-chisel-2fa */
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $input = $request->input(Fortify::username());
+            $identifier = is_string($input) ? LoginIdentifier::parse($input) : null;
+            $throttleKey = $identifier === null
+                ? 'invalid|'.$request->ip()
+                : $identifier['column'].'|'.Str::transliterate($identifier['value']).'|'.$request->ip();
 
             return Limit::perMinute(5)->by($throttleKey);
         });

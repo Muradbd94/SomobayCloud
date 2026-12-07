@@ -10,7 +10,8 @@
 - Added role and permission tables and a server-side gate. Permissions require explicit grants even for users with an administrator role. Role assignment and grant administration remain pending.
 - Added the society and activity authorization records. Checks require verified registration evidence and current, unrevoked evidence for the specific activity. The seed creates the organization without registration or live authorizations.
 - Added effective-dated contribution policy records for the monthly amount in paisa, due day, and share-versus-savings classification. The live contribution check requires both verified collection authorization and an approved policy effective for the contribution period.
-- Pending managed production provisioning, member login identifiers, account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
+- Added password sign-in by email, Bangladesh mobile number, or member ID. Bangla digits and Bangladesh country-code forms normalize before account lookup and rate limiting. The local account command can assign both identifiers. Accounts currently still require an email address.
+- Pending managed production provisioning, accounts without email, account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
 ## Verification
@@ -20,7 +21,8 @@
 - Applied the role and permission migration to local MySQL and seeded the ten role titles without accounts or grants.
 - Applied the society registration migration to local MySQL and seeded the unverified society record. Verified that the `php85` launcher works for the local account command on Windows.
 - Applied the contribution policy migration to local MySQL. No policy or approval records were seeded.
-- `artisan test --compact` passed 53 tests with 227 assertions, including historical policy lookup and the live contribution registration and policy checks.
+- Applied the login identifier migration to local MySQL. Existing email sign-in remains available.
+- `artisan test --compact` passed 57 tests with 258 assertions, including historical policy lookup, mobile and member-ID sign-in, shared rate limiting for mobile aliases, and two-factor challenge enforcement.
 - `npm run build`, `npm run types:check`, and `npm run check` passed. Vite reported that the optional font fallback optimizer was unavailable.
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.
