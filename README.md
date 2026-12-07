@@ -7,17 +7,19 @@ Bilingual cooperative management application for Kalinagar Purbo Para Youth Coop
 Use Herd PHP 8.5, Composer 2, and Node 24. The project is linked locally as `http://somobaycloud.test`. On another machine, link the project in Herd and select PHP 8.5 for the site.
 
 ```powershell
-herd composer install
+$herdBin = Join-Path $env:USERPROFILE '.config\herd\bin'
+$env:Path = (Join-Path $herdBin 'php85') + ';' + $env:Path
+php (Join-Path $herdBin 'composer.phar') install
 Copy-Item .env.example .env
-herd php artisan key:generate
+php artisan key:generate
 New-Item -ItemType File database/database.sqlite
-herd php artisan migrate
+php artisan migrate
 npm.cmd install
 npm.cmd run build
 ```
 
 Create the environment file and SQLite database only on a new checkout using SQLite. Set `APP_URL=http://somobaycloud.test` in the local environment. For local MySQL, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, and `DB_DATABASE=somobaycloud` in `.env` before migrating, along with your local database credentials. Automated tests use in-memory SQLite. Use MySQL or MariaDB for finance concurrency verification.
 
-Public account registration is disabled. To create an account for local development, run `herd php artisan somobay:local-account "Your Name" "you@example.test"` and enter a password at the hidden prompts. The command only runs in the local environment. The default seeder creates no accounts.
+Public account registration is disabled. To create an account for local development, run `php85 artisan somobay:local-account "Your Name" "you@example.test"` and enter a password at the hidden prompts. The command only runs in the local environment. The default seeder creates no accounts.
 
-Run `herd php artisan db:seed` after migrating to install the ten cooperative role titles. Each role starts with no permission grants.
+Run `php85 artisan db:seed` after migrating to install the Kalinagar society record and ten cooperative role titles. The record starts unverified, and each role starts with no permission grants.

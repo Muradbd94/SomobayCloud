@@ -3,12 +3,18 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
+use App\Models\Society;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        Society::query()->firstOrCreate(['code' => 'kalinagar'], [
+            'name_bn' => __('cooperative.name', [], 'bn'),
+            'name_en' => __('cooperative.name', [], 'en'),
+        ]);
+
         foreach ([
             'super-admin' => 'Super Admin',
             'president' => 'President',

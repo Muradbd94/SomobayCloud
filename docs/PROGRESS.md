@@ -8,7 +8,8 @@
 - Added a Bangla and English switch on the landing page. An encrypted browser cookie stores the preference across visits. The selected language applies to the login page and its standard authentication messages.
 - Added an interactive local account command with hidden password entry, confirmation, hashing, duplicate email checks, and local-environment enforcement.
 - Added role and permission tables and a server-side gate. Permissions require explicit grants even for users with an administrator role. Role assignment and grant administration remain pending.
-- Pending managed production provisioning, member login identifiers, account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings, policy versions, and live-operation gates.
+- Added the society and activity authorization records. Checks require verified registration evidence and current, unrevoked evidence for the specific activity. The seed creates the organization without registration or live authorizations.
+- Pending managed production provisioning, member login identifiers, account lifecycle controls, role administration, account-level locale preference, remaining bilingual screens, organization settings and approval screens, effective-dated policy versions, and wiring the registration checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
 ## Verification
@@ -16,7 +17,8 @@
 - `artisan migrate --no-interaction` applied the five starter migrations to the new local SQLite database. Feature tests use in-memory SQLite.
 - Switched the Herd development environment to the local MySQL database `somobaycloud`. All five starter migrations ran successfully on MySQL and were confirmed by `artisan migrate:status --database=mysql`.
 - Applied the role and permission migration to local MySQL and seeded the ten role titles without accounts or grants.
-- `artisan test --compact` passed 49 tests with 211 assertions, including disabled public registration, bilingual login, local account provisioning, and explicit role grants and revocation.
+- Applied the society registration migration to local MySQL and seeded the unverified society record. Verified that the `php85` launcher works for the local account command on Windows.
+- `artisan test --compact` passed 51 tests with 219 assertions, including bilingual login, local account provisioning, explicit role grants, and registration checks for each live activity.
 - `npm run build`, `npm run types:check`, and `npm run check` passed. Vite reported that the optional font fallback optimizer was unavailable.
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.
