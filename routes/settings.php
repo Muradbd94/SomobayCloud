@@ -3,6 +3,7 @@
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\FirstPasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureAccountIsReady;
 /* @chisel-password-confirmation */
@@ -39,6 +40,14 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('settings/preferences', [AccountPreferencesController::class, 'edit'])->name('account-preferences.edit');
     Route::post('settings/preferences/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])
         ->whereIn('locale', ['bn', 'en'])->name('account-preferences.locale');
+
+    Route::middleware(['can:'.RegistrationReviewController::PERMISSION, RequirePassword::using('password.confirm', 600)])
+        ->prefix('settings/registration')->name('registration-review.')->group(function () {
+            Route::get('/', [RegistrationReviewController::class, 'index'])->name('index');
+            Route::post('/', [RegistrationReviewController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::get('{review}/evidence', [RegistrationReviewController::class, 'download'])->name('download');
+            Route::post('{review}/decision', [RegistrationReviewController::class, 'decide'])->name('decide');
+        });
 });
 
 /* @chisel-passkeys */

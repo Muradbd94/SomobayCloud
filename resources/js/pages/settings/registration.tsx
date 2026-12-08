@@ -1,0 +1,113 @@
+import { Form, Head, Link } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { decide, download, store } from '@/routes/registration-review';
+
+type Props = {
+    copy: Record<string, string>;
+    reviews: {
+        data: {
+            id: number;
+            number: string;
+            approved: boolean | null;
+            canDecide: boolean;
+        }[];
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+};
+
+export default function Registration({ copy, reviews }: Props) {
+    return (
+        <>
+            <Head title={copy.title} />
+            <h1 className="text-xl font-semibold">{copy.title}</h1>
+            <Form {...store.form()} resetOnSuccess className="grid gap-3">
+                {({ errors, processing }) => (
+                    <>
+                        <label className="grid gap-1">
+                            {copy.number}
+                            <Input
+                                name="registration_number"
+                                maxLength={255}
+                                required
+                                className="min-h-12"
+                            />
+                            <InputError message={errors.registration_number} />
+                        </label>
+                        <label className="grid gap-1">
+                            {copy.evidence}
+                            <Input
+                                name="evidence"
+                                type="file"
+                                accept="application/pdf"
+                                required
+                                className="min-h-12"
+                            />
+                            <InputError message={errors.evidence} />
+                        </label>
+                        <Button disabled={processing} className="min-h-12">
+                            {copy.submit}
+                        </Button>
+                    </>
+                )}
+            </Form>
+            <ul className="divide-y">
+                {reviews.data.map((review) => (
+                    <li key={review.id} className="space-y-2 py-3">
+                        <p>
+                            {review.number} ·{' '}
+                            {review.approved === null
+                                ? copy.pending
+                                : review.approved
+                                  ? copy.approved
+                                  : copy.rejected}
+                        </p>
+                        <a
+                            href={download(review.id).url}
+                            className="inline-flex min-h-12 items-center underline"
+                        >
+                            {copy.download}
+                        </a>
+                        {review.canDecide && (
+                            <div className="flex flex-wrap gap-2">
+                                <Form {...decide.form(review.id)}>
+                                    <input
+                                        type="hidden"
+                                        name="approved"
+                                        value="1"
+                                    />
+                                    <Button className="min-h-12">
+                                        {copy.approve}
+                                    </Button>
+                                </Form>
+                                <Form {...decide.form(review.id)}>
+                                    <input
+                                        type="hidden"
+                                        name="approved"
+                                        value="0"
+                                    />
+                                    <Button
+                                        variant="outline"
+                                        className="min-h-12"
+                                    >
+                                        {copy.reject}
+                                    </Button>
+                                </Form>
+                            </div>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <div className="flex gap-4">
+                {reviews.prev_page_url && (
+                    <Link href={reviews.prev_page_url}>{copy.previous}</Link>
+                )}
+                {reviews.next_page_url && (
+                    <Link href={reviews.next_page_url}>{copy.next}</Link>
+                )}
+            </div>
+        </>
+    );
+}

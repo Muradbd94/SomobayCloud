@@ -20,7 +20,9 @@
 - Pending production administrator bootstrap, remaining account lifecycle controls, remaining bilingual screens, organization settings and approval screens, and wiring registration and policy checks into live-operation workflows.
 - Phases 2 through 8 are pending. Live operations require human-reviewed registration evidence and approved policies.
 
-Next, build the organization settings and controlled approval screens. Keep statutory registration evidence private and require authorized verification before opening live operations.
+Added a bilingual registration review screen for PDF evidence. A second account with explicit registration access and recent password confirmation must approve a submission before it updates the active registration. Reverification revokes prior activity authorizations so they can be checked against the updated registration.
+
+Next, add independently reviewed collection and investment authorizations, contribution policy approvals, and general organization settings.
 
 ## Verification
 
@@ -41,3 +43,4 @@ Next, build the organization settings and controlled approval screens. Keep stat
 - Herd HTTP checks returned 200 for the landing and login pages and 404 for the registration page.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.
 - `pint --test` and `phpstan analyse --memory-limit=512M --no-progress` passed. The PHPStan memory limit is scoped to the project command.
+- Applied the registration review migration to local MySQL. The 80-test suite passed with 479 assertions, including private evidence access and independent approval.

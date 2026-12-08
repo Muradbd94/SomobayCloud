@@ -8,6 +8,7 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAccountPreferences } from '@/routes/account-preferences';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
+import { index as registrationReview } from '@/routes/registration-review';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
 
@@ -31,7 +32,8 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const { accountPreferencesLabel } = usePage().props;
+    const { accountPreferencesLabel, registrationReviewLabel } =
+        usePage().props;
     const items = [
         ...sidebarNavItems,
         {
@@ -40,6 +42,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             icon: null,
         },
     ];
+    if (registrationReviewLabel) {
+        items.push({
+            title: registrationReviewLabel,
+            href: registrationReview(),
+            icon: null,
+        });
+    }
 
     return (
         <div className="px-4 py-6">

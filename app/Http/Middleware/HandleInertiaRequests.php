@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\Settings\RegistrationReviewController;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appLocale' => app()->getLocale(),
             'accountPreferencesLabel' => __('account-preferences.title'),
+            'registrationReviewLabel' => $request->user()?->hasPermission(RegistrationReviewController::PERMISSION)
+                ? __('registration.title')
+                : null,
             'auth' => [
                 'user' => $request->user(),
                 'manageMemberAccessLabel' => $request->user()?->hasPermission(ManageMemberAccount::PERMISSION)
