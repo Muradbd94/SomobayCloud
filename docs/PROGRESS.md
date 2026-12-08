@@ -22,7 +22,9 @@
 
 Added a bilingual registration review screen for PDF evidence. A second account with explicit registration access and recent password confirmation must approve a submission before it updates the active registration. Reverification revokes prior activity authorizations so they can be checked against the updated registration.
 
-Next, add independently reviewed collection and investment authorizations, contribution policy approvals, and general organization settings.
+Collection and investment authorization evidence now uses the same independent review workflow. Each submission is tied to the verified registration in effect at submission, and a registration replacement prevents approval of evidence tied to the old registration.
+
+Next, add contribution policy approvals and general organization settings.
 
 ## Verification
 

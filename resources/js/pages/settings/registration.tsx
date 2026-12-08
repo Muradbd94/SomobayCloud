@@ -6,10 +6,12 @@ import { decide, download, store } from '@/routes/registration-review';
 
 type Props = {
     copy: Record<string, string>;
+    hasRegistration: boolean;
     reviews: {
         data: {
             id: number;
             number: string;
+            activity: 'collection' | 'investment' | null;
             approved: boolean | null;
             canDecide: boolean;
         }[];
@@ -18,7 +20,11 @@ type Props = {
     };
 };
 
-export default function Registration({ copy, reviews }: Props) {
+export default function Registration({
+    copy,
+    reviews,
+    hasRegistration,
+}: Props) {
     return (
         <>
             <Head title={copy.title} />
@@ -26,12 +32,31 @@ export default function Registration({ copy, reviews }: Props) {
             <Form {...store.form()} resetOnSuccess className="grid gap-3">
                 {({ errors, processing }) => (
                     <>
+                        {hasRegistration && (
+                            <label className="grid gap-1">
+                                {copy.kind}
+                                <select
+                                    name="activity"
+                                    className="min-h-12 rounded-md border bg-background px-3"
+                                >
+                                    <option value="">
+                                        {copy.registration}
+                                    </option>
+                                    <option value="collection">
+                                        {copy.collection}
+                                    </option>
+                                    <option value="investment">
+                                        {copy.investment}
+                                    </option>
+                                </select>
+                                <InputError message={errors.activity} />
+                            </label>
+                        )}
                         <label className="grid gap-1">
                             {copy.number}
                             <Input
                                 name="registration_number"
                                 maxLength={255}
-                                required
                                 className="min-h-12"
                             />
                             <InputError message={errors.registration_number} />
@@ -57,7 +82,10 @@ export default function Registration({ copy, reviews }: Props) {
                 {reviews.data.map((review) => (
                     <li key={review.id} className="space-y-2 py-3">
                         <p>
-                            {review.number} ·{' '}
+                            {review.activity
+                                ? copy[review.activity]
+                                : copy.registration}{' '}
+                            · {review.number} ·{' '}
                             {review.approved === null
                                 ? copy.pending
                                 : review.approved
@@ -79,7 +107,9 @@ export default function Registration({ copy, reviews }: Props) {
                                         value="1"
                                     />
                                     <Button className="min-h-12">
-                                        {copy.approve}
+                                        {review.activity
+                                            ? copy.verify_activity
+                                            : copy.approve}
                                     </Button>
                                 </Form>
                                 <Form {...decide.form(review.id)}>

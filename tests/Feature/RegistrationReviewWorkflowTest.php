@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\LiveActivity;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Models\Permission;
 use App\Models\RegistrationReview;
@@ -28,6 +29,13 @@ class RegistrationReviewWorkflowTest extends TestCase
         $submitter->roles()->attach($role);
         $reviewer->roles()->attach($role);
 
+        $activity = fn (string $kind) => [
+            'activity' => $kind,
+            'evidence' => UploadedFile::fake()->create('authority.pdf', 10, 'application/pdf'),
+        ];
+        $this->actingAs($submitter)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->post(route('registration-review.store'), $activity('collection'))->assertSessionHasErrors('activity');
+
         $this->actingAs($submitter)->withSession(['auth.password_confirmed_at' => now()->timestamp])
             ->post(route('registration-review.store'), [
                 'registration_number' => 'TEST-42',
@@ -46,5 +54,14 @@ class RegistrationReviewWorkflowTest extends TestCase
         $this->post($decision, ['approved' => true])->assertRedirect(route('registration-review.index'));
         $this->post($decision, ['approved' => false])->assertConflict();
         $this->assertSame($reviewer->id, Society::query()->sole()->registration_verified_by);
+
+        $this->actingAs($submitter)->post(route('registration-review.store'), $activity('collection'))->assertRedirect();
+        $collection = RegistrationReview::query()->where('activity', 'collection')->sole();
+        $this->assertFalse(Society::query()->sole()->hasVerifiedAuthorization(LiveActivity::Collection));
+        $this->actingAs($reviewer)->post(route('registration-review.decide', $collection), ['approved' => true])->assertRedirect();
+        $society = Society::query()->sole();
+        $this->assertTrue($society->hasVerifiedAuthorization(LiveActivity::Collection));
+        $this->assertFalse($society->hasVerifiedAuthorization(LiveActivity::Investment));
+        $this->assertFalse($society->canAcceptLiveContributions(now()->startOfMonth()));
     }
 }
