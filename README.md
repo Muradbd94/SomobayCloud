@@ -12,13 +12,14 @@ $env:Path = (Join-Path $herdBin 'php85') + ';' + $env:Path
 php (Join-Path $herdBin 'composer.phar') install
 Copy-Item .env.example .env
 php artisan key:generate
-New-Item -ItemType File database/database.sqlite
 php artisan migrate
 npm.cmd install
 npm.cmd run build
 ```
 
-Create the environment file and SQLite database only on a new checkout using SQLite. Set `APP_URL=http://somobaycloud.test` in the local environment. For local MySQL, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, and `DB_DATABASE=somobaycloud` in `.env` before migrating, along with your local database credentials. Automated tests use in-memory SQLite. Use MySQL or MariaDB for finance concurrency verification.
+On a new checkout, create the MySQL database `somobaycloud` and configure your local MySQL credentials in `.env` before migrating. The example environment uses `127.0.0.1:3306` and `APP_URL=http://somobaycloud.test`.
+
+For automated tests, create a separate MySQL database named `somobaycloud_test` and grant your test user access to that database. Tests rebuild its schema. Run `php artisan test` after building the frontend. Local tests use the MySQL host and credentials in `.env` unless overridden by `.env.testing` or environment variables. GitHub Actions starts its own MySQL 8.4 service.
 
 Public account registration is disabled. To create an account for local development, run `php85 artisan somobay:local-account "Your Name" "you@example.test"` and enter a password at the hidden prompts. The command only runs in the local environment. The default seeder creates no accounts.
 

@@ -26,7 +26,7 @@ Next, add independently reviewed collection and investment authorizations, contr
 
 ## Verification
 
-- `artisan migrate --no-interaction` applied the five starter migrations to the new local SQLite database. Feature tests use in-memory SQLite.
+- The initial bootstrap used SQLite. The local app, automated tests, and GitHub Actions now use MySQL. Automated tests rebuild the dedicated `somobaycloud_test` database and refuse the application schema.
 - Switched the Herd development environment to the local MySQL database `somobaycloud`. All five starter migrations ran successfully on MySQL and were confirmed by `artisan migrate:status --database=mysql`.
 - Applied the role and permission migration to local MySQL and seeded the ten role titles without accounts or grants.
 - Applied the society registration migration to local MySQL and seeded the unverified society record. Verified that the `php85` launcher works for the local account command on Windows.
