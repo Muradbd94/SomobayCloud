@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'appLocale' => app()->getLocale(),
+            'ui' => __('interface'),
             'accountPreferencesLabel' => __('account-preferences.title'),
             'membershipApplicationsLabel' => $request->user()?->can(MembershipReviewController::VIEW)
                 ? __('membership-applications.title')

@@ -1,4 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Languages, Sprout } from 'lucide-react';
+import AppearanceToggleTab from '@/components/appearance-tabs';
+import PortalBrand from '@/components/portal-brand';
 import { dashboard, login } from '@/routes';
 
 type Props = {
@@ -20,41 +23,54 @@ export default function Welcome({
     localeAction,
     csrfToken,
 }: Props) {
-    const { auth } = usePage().props;
+    const { auth, ui } = usePage().props;
 
     return (
-        <main className="grid min-h-svh place-items-center bg-[#f5f7f6] p-6 text-[#17251c]">
+        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 sm:px-10">
             <Head title={title} />
-            <section className="w-full max-w-lg rounded-2xl border border-[#e2e8f0] bg-white p-6 sm:p-10">
-                {logoUrl && (
-                    <img
-                        src={logoUrl}
-                        alt=""
-                        width={96}
-                        height={96}
-                        className="mb-4 size-24 object-contain"
-                    />
-                )}
-                <h1 className="mb-6 text-2xl leading-snug font-semibold">
-                    {title}
-                </h1>
-                <Link
-                    className="inline-flex min-h-12 items-center rounded-xl bg-[#07583c] px-5 font-medium text-white"
-                    href={auth.user ? dashboard() : login()}
-                >
-                    {auth.user ? dashboardLabel : signIn}
-                </Link>
-                <form action={localeAction} method="post" className="mt-3">
-                    <input type="hidden" name="_token" value={csrfToken} />
-                    <button
-                        type="submit"
-                        className="min-h-12 cursor-pointer rounded-xl px-5 font-medium text-[#07583c] underline"
-                        lang={locale === 'bn' ? 'en' : 'bn'}
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b py-4">
+                <PortalBrand name={title} logoUrl={logoUrl} />
+                <div className="flex items-center gap-2">
+                    <form action={localeAction} method="post">
+                        <input type="hidden" name="_token" value={csrfToken} />
+                        <button
+                            type="submit"
+                            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border bg-card px-3 text-sm font-semibold hover:bg-accent"
+                            lang={locale === 'bn' ? 'en' : 'bn'}
+                        >
+                            <Languages className="size-4" aria-hidden />
+                            {locale === 'bn' ? 'English' : 'বাংলা'}
+                        </button>
+                    </form>
+                    <AppearanceToggleTab compact />
+                </div>
+            </header>
+            <main className="grid flex-1 items-center gap-8 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
+                <div className="space-y-6">
+                    <h1 className="max-w-xl text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">
+                        {title}
+                    </h1>
+                    <p className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+                        {ui.portal_description}
+                    </p>
+                    <Link
+                        className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                        href={auth.user ? dashboard() : login()}
                     >
-                        {locale === 'bn' ? 'English' : 'বাংলা'}
-                    </button>
-                </form>
-            </section>
-        </main>
+                        {auth.user ? dashboardLabel : signIn}
+                        <ArrowUpRight className="size-5" aria-hidden />
+                    </Link>
+                </div>
+                <div className="brand-panel flex min-h-64 flex-col justify-between gap-10 rounded-3xl p-7 sm:min-h-96 sm:p-10">
+                    <Sprout
+                        className="size-12 stroke-[1.4] text-emerald-200"
+                        aria-hidden
+                    />
+                    <p className="max-w-sm text-3xl leading-snug font-semibold sm:text-4xl">
+                        {ui.tagline}
+                    </p>
+                </div>
+            </main>
+        </div>
     );
 }

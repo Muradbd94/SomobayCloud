@@ -57,6 +57,7 @@ export default function Login({ status, canResetPassword, loginCopy }: Props) {
                                 </Label>
                                 <Input
                                     id="email"
+                                    className="min-h-12"
                                     type="text"
                                     name="email"
                                     required
@@ -86,6 +87,7 @@ export default function Login({ status, canResetPassword, loginCopy }: Props) {
                                 </div>
                                 <PasswordInput
                                     id="password"
+                                    className="min-h-12"
                                     name="password"
                                     required
                                     tabIndex={2}
@@ -110,7 +112,7 @@ export default function Login({ status, canResetPassword, loginCopy }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="min-h-12 w-full rounded-xl"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"

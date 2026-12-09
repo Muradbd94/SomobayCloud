@@ -1,0 +1,52 @@
+import { usePage } from '@inertiajs/react';
+import {
+    ClipboardList,
+    ContactRound,
+    LayoutGrid,
+    Settings,
+    Shield,
+    UserPlus,
+    Users,
+} from 'lucide-react';
+import { dashboard } from '@/routes';
+import { create as provisionAccount } from '@/routes/account-provision';
+import { index as memberAccountAccess } from '@/routes/member-account-access';
+import { index as memberRegister } from '@/routes/member-register';
+import { index as membershipApplications } from '@/routes/membership-applications';
+import { edit as profile } from '@/routes/profile';
+import { index as roleAccess } from '@/routes/role-access';
+
+export function useWorkspaceNavigation() {
+    const { auth, ui, membershipApplicationsLabel } = usePage().props;
+    const actions = [
+        {
+            title: membershipApplicationsLabel,
+            href: membershipApplications(),
+            icon: ClipboardList,
+        },
+        {
+            title: membershipApplicationsLabel ? ui.member_register : null,
+            href: memberRegister(),
+            icon: ContactRound,
+        },
+        {
+            title: auth.manageMemberAccessLabel,
+            href: memberAccountAccess(),
+            icon: Shield,
+        },
+        { title: auth.manageRoleAccessLabel, href: roleAccess(), icon: Users },
+        {
+            title: auth.provisionAccountLabel,
+            href: provisionAccount(),
+            icon: UserPlus,
+        },
+        { title: ui.settings, href: profile(), icon: Settings },
+    ].filter((item): item is typeof item & { title: string } =>
+        Boolean(item.title),
+    );
+
+    return {
+        actions,
+        overview: { title: ui.overview, href: dashboard(), icon: LayoutGrid },
+    };
+}

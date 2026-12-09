@@ -76,3 +76,5 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - The MySQL suite passed 85 tests with 610 assertions, including private evidence access, document verification, independent admission approval, and rejection of repeat decisions.
 - The MySQL suite passed 85 tests with 658 assertions, including atomic numbered member creation, authorized register access, and search by Bangla name, normalized mobile number, and member ID.
 - The MySQL suite passed 85 tests with 689 assertions, including profile authorization, nominee allocation totals, independent approval, and stale proposal protection.
+- Refreshed the bilingual landing page, authentication layout, navigation, dashboard, and settings with responsive layouts and two persistent appearance choices. Dashboard shortcuts follow the account's existing permissions.
+- Local Chrome verified Bangla and English rendering, mobile and desktop layout, sign-in rendering, and Light/Dark persistence. The MySQL suite passed 85 tests with 689 assertions. Frontend build, type checking, lint, Pint, and PHPStan passed.

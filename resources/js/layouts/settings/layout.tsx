@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAccountPreferences } from '@/routes/account-preferences';
@@ -12,76 +11,56 @@ import { edit } from '@/routes/profile';
 import { index as registrationReview } from '@/routes/registration-review';
 import { edit as editSecurity } from '@/routes/security';
 import { index as societyProfile } from '@/routes/society-profile';
-import type { NavItem } from '@/types';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: edit(),
-        icon: null,
-    },
-    {
-        title: 'Security',
-        href: editSecurity(),
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        href: editAppearance(),
-        icon: null,
-    },
-];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const {
+        ui,
         accountPreferencesLabel,
         contributionPolicyLabel,
         registrationReviewLabel,
         societyProfileLabel,
     } = usePage().props;
     const items = [
-        ...sidebarNavItems,
+        { title: ui.profile, href: edit() },
+        { title: ui.security, href: editSecurity() },
+        { title: ui.appearance, href: editAppearance() },
         {
             title: accountPreferencesLabel,
             href: editAccountPreferences(),
-            icon: null,
         },
     ];
     if (societyProfileLabel) {
         items.push({
             title: societyProfileLabel,
             href: societyProfile(),
-            icon: null,
         });
     }
     if (contributionPolicyLabel) {
         items.push({
             title: contributionPolicyLabel,
             href: contributionPolicy(),
-            icon: null,
         });
     }
     if (registrationReviewLabel) {
         items.push({
             title: registrationReviewLabel,
             href: registrationReview(),
-            icon: null,
         });
     }
 
     return (
-        <div className="px-4 py-6">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-7 lg:px-10">
             <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
+                title={ui.settings}
+                description={ui.settings_description}
             />
 
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
+            <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                <aside className="min-w-0">
                     <nav
-                        className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
+                        className="flex flex-wrap gap-1 rounded-2xl border bg-card p-2 lg:flex-col"
+                        aria-label={ui.settings}
                     >
                         {items.map((item, index) => (
                             <Button
@@ -89,14 +68,22 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                 size="sm"
                                 variant="ghost"
                                 asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
-                                })}
+                                className={cn(
+                                    'min-h-12 max-w-full justify-start rounded-xl whitespace-normal lg:w-full',
+                                    {
+                                        'bg-accent font-semibold text-primary':
+                                            isCurrentOrParentUrl(item.href),
+                                    },
+                                )}
                             >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
+                                <Link
+                                    href={item.href}
+                                    aria-current={
+                                        isCurrentOrParentUrl(item.href)
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                >
                                     {item.title}
                                 </Link>
                             </Button>
@@ -104,9 +91,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     </nav>
                 </aside>
 
-                <Separator className="my-6 lg:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
+                <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-xs sm:p-7">
                     <section className="max-w-xl space-y-12">
                         {children}
                     </section>
