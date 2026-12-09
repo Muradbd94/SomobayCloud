@@ -90,6 +90,12 @@ class MembershipReviewController extends Controller
                 'occurred_at' => now(),
             ]);
             $locked->forceFill(['status' => $decision])->save();
+            if ($decision === 'approved') {
+                $locked->member()->forceCreate([
+                    'society_id' => $locked->society_id,
+                    'member_number' => 'KPS-'.$locked->getKey(),
+                ]);
+            }
         });
 
         return to_route('membership-applications.index');

@@ -5,6 +5,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
+use App\Http\Controllers\Settings\MemberRegisterController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
@@ -35,6 +36,10 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    Route::get('membership/register', [MemberRegisterController::class, 'index'])
+        ->middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
+        ->name('member-register.index');
 
     Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->prefix('membership/applications')->name('membership-applications.')->group(function () {

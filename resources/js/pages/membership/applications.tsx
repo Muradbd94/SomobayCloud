@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { index as memberRegister } from '@/routes/member-register';
 import {
     download,
     review,
@@ -46,6 +47,12 @@ export default function MembershipApplications({
         <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
             <Head title={copy.title} />
             <h1 className="text-2xl font-semibold">{copy.title}</h1>
+            <Link
+                href={memberRegister()}
+                className="inline-flex min-h-12 items-center underline"
+            >
+                {copy.register}
+            </Link>
             {canIntake && (
                 <Form
                     {...store.form()}

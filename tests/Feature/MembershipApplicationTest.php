@@ -57,8 +57,24 @@ class MembershipApplicationTest extends TestCase
         $this->post($decision, ['decision' => 'approved'])->assertRedirect();
         $this->post($decision, ['decision' => 'approved'])->assertConflict();
         $this->assertSame('approved', $application->refresh()->status);
+        $member = $application->member()->sole();
+        $this->assertSame('KPS-'.$application->id, $member->member_number);
+        $this->assertSame('approved', $member->status);
+        foreach (['আবেদন', '+৮৮০১৭০০০০০০৪২', $member->member_number] as $search) {
+            $this->get(route('member-register.index', ['q' => $search]))
+                ->assertInertia(fn (AssertableInertia $page) => $page
+                    ->component('membership/register')
+                    ->has('members.data', 1)
+                    ->where('members.data.0.number', $member->member_number)
+                    ->missing('members.data.0.national_id'));
+        }
+        $this->get(route('member-register.index', ['q' => '%']))->assertInertia(
+            fn (AssertableInertia $page) => $page->has('members.data', 0),
+        );
+        $this->actingAs(User::factory()->create())->get(route('member-register.index'))->assertForbidden();
+        $this->assertDatabaseCount('members', 1);
         $this->assertDatabaseCount('membership_application_events', 2);
-        $this->assertDatabaseCount('users', 3);
+        $this->assertDatabaseCount('users', 4);
     }
 
     public function test_intake_is_authorized_and_keeps_national_id_private(): void

@@ -43,7 +43,8 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - Added a bilingual staff membership intake form and pending application list. The workflow can accept applications before registration is approved. It creates neither a sign-in account nor a live financial record.
 - National ID values are encrypted. A keyed digest detects duplicate IDs within the society. Neither value is sent to the application list, and validation excludes the submitted ID from session input. Coordinate digest regeneration with any future APP_KEY rotation to preserve duplicate detection.
 - Added private PDF evidence and admitted/rejected decisions. Uploaded documents must exist before verification and approval. The final reviewer cannot be the submitter, an evidence uploader, or the person who verified the documents. The decision history is recorded separately from the application.
-- Next, create member records and nominee workflows. Admission approval alone creates neither a login nor a financial posting.
+- Added numbered member records and a searchable register. Approval creates the record in the same transaction as the decision. Previously approved applications with an approval event are backfilled by the migration. A member number is assigned as `KPS-<application ID>` and points to the original application for identity data.
+- Next, add nominee management and member profiles. Admission approval creates neither a login nor a financial posting.
 
 ## Verification
 
@@ -72,3 +73,4 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - The MySQL suite passed 83 tests with 573 assertions, including approved date display and explicit, idempotent local administrator settings grants.
 - The MySQL suite passed 84 tests with 597 assertions, including authorized member intake, encrypted National IDs, duplicate detection, and exclusion of IDs from the application list and validation session data.
 - The MySQL suite passed 85 tests with 610 assertions, including private evidence access, document verification, independent admission approval, and rejection of repeat decisions.
+- The MySQL suite passed 85 tests with 658 assertions, including atomic numbered member creation, authorized register access, and search by Bangla name, normalized mobile number, and member ID.
