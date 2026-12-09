@@ -35,6 +35,8 @@ The member account access page is available to staff with the explicit `accounts
 
 To exercise role administration locally, seed the database, create a local account with email, and run `php85 artisan somobay:local-role-admin "you@example.test"`. The interactive bootstrap is available only in the local environment and only while the Super Admin role is unused. The resulting account can open **Roles and permissions** to assign eligible roles to other accounts and delegate permissions it already holds.
 
+Run the same command with `--enable-settings` for the existing local administrator to enable organization profile, registration, and contribution policy management. An independent reviewer must still approve submitted changes.
+
 Staff with `accounts.provision` can open **Create an account** to issue a temporary password after verifying the account holder’s identity. Staff can assign only roles whose permissions they already hold. For a local administrator set up before provisioning was released, seed the permission and rerun the local bootstrap with `--enable-provisioning`.
 
 Open **Settings → Language and sign-in history** to save an account language or review successful sign-ins. Times are displayed in Dhaka time. The history shows a masked network prefix.

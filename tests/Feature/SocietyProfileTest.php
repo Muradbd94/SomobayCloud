@@ -39,10 +39,14 @@ class SocietyProfileTest extends TestCase
         $store = route('society-profile.store');
         $this->post($store, [...$fields, 'fiscal_start_month' => 2, 'fiscal_start_day' => 29])
             ->assertSessionHasErrors('fiscal_start_day');
-        $this->post($store, [...$fields, 'default_locale' => 'en', 'logo' => UploadedFile::fake()->create('logo.png', 20, 'image/png')])->assertRedirect();
+        $this->post($store, [...$fields, 'date_style' => 'custom'])->assertSessionHasErrors('date_style');
+        $this->post($store, [...$fields, 'date_style' => 'long', 'default_locale' => 'en', 'logo' => UploadedFile::fake()->create('logo.png', 20, 'image/png')])->assertRedirect();
         $this->post($store, [...$fields, 'name_en' => 'Stale proposal'])->assertRedirect();
         [$first, $second] = SocietyProfileReview::query()->orderBy('id')->get()->all();
         $this->assertSame(0, Society::query()->sole()->profile_revision);
+        $this->get(route('account-preferences.edit'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('dateStyle', 'medium'),
+        );
         $this->get(route('society-logo.show'))->assertNotFound();
         $this->post(route('society-profile.decide', $first), ['approved' => true])->assertForbidden();
 
@@ -56,6 +60,9 @@ class SocietyProfileTest extends TestCase
         $this->post($store, $fields)->assertSessionHasErrors('revision');
         $this->assertSame('Test Cooperative', Society::query()->sole()->name_en);
         $this->get(route('society-logo.show'))->assertOk();
+        $this->get(route('account-preferences.edit'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('dateStyle', 'long'),
+        );
         $this->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('title', 'Test Cooperative')
                 ->where('locale', 'en')->where('logoUrl', route('society-logo.show')),

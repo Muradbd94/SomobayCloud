@@ -23,7 +23,7 @@ class SocietyProfileController extends Controller
 
     private const FIELDS = [
         'name_bn', 'name_en', 'address_bn', 'address_en', 'contact_email', 'contact_phone',
-        'fiscal_start_month', 'fiscal_start_day', 'default_locale',
+        'fiscal_start_month', 'fiscal_start_day', 'default_locale', 'date_style',
     ];
 
     public function index(Request $request): Response
@@ -70,6 +70,7 @@ class SocietyProfileController extends Controller
             'fiscal_start_month' => ['required', 'integer', 'between:1,12'],
             'fiscal_start_day' => ['required', 'integer', 'between:1,31'],
             'default_locale' => ['sometimes', 'required', 'in:bn,en'],
+            'date_style' => ['sometimes', 'required', 'in:short,medium,long'],
             'logo' => ['nullable', File::types(['png', 'jpg', 'jpeg', 'webp'])->max(2048)],
         ]);
         $data['fiscal_start_month'] = (int) $data['fiscal_start_month'];

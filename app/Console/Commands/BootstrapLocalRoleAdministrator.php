@@ -5,6 +5,9 @@ namespace App\Console\Commands;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\Settings\ContributionPolicyController;
+use App\Http\Controllers\Settings\RegistrationReviewController;
+use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -15,7 +18,8 @@ use Illuminate\Support\Str;
 class BootstrapLocalRoleAdministrator extends Command
 {
     protected $signature = 'somobay:local-role-admin {email}
-        {--enable-provisioning : Add account provisioning to the existing local role administrator}';
+        {--enable-provisioning : Add account provisioning to the existing local role administrator}
+        {--enable-settings : Add organization, registration and contribution policy permissions}';
 
     protected $description = 'Grant initial role administration access to a local development account';
 
@@ -35,15 +39,24 @@ class BootstrapLocalRoleAdministrator extends Command
             return self::FAILURE;
         }
 
-        $enableProvisioning = (bool) $this->option('enable-provisioning');
-        $confirmation = $enableProvisioning
-            ? 'Grant account provisioning to the existing local role administrator?'
-            : 'Grant role administration, account provisioning and member recovery to this local account?';
+        $additional = [];
+        $areas = [];
+        if ($this->option('enable-provisioning')) {
+            $additional[] = ProvisionAccount::PERMISSION;
+            $areas[] = 'account provisioning';
+        }
+        if ($this->option('enable-settings')) {
+            $additional = [...$additional, SocietyProfileController::PERMISSION, RegistrationReviewController::PERMISSION, ContributionPolicyController::PERMISSION];
+            $areas[] = 'organization settings, registration and contribution policy access';
+        }
+        $confirmation = $additional === []
+            ? 'Grant role administration, account provisioning and member recovery to this local account?'
+            : 'Grant '.implode(' and ', $areas).' to the existing local role administrator?';
         if (! $this->confirm($confirmation)) {
             return self::FAILURE;
         }
 
-        $created = DB::transaction(function () use ($user, $enableProvisioning): bool {
+        $created = DB::transaction(function () use ($user, $additional): bool {
             $authority = Permission::query()->where('code', ManageRoleAccess::PERMISSION)->lockForUpdate()->firstOrFail();
             $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
             $role = Role::query()->where('code', 'super-admin')->firstOrFail();
@@ -54,13 +67,20 @@ class BootstrapLocalRoleAdministrator extends Command
             $provisioning = Permission::query()->where('code', ProvisionAccount::PERMISSION)->firstOrFail();
             $roleHolders = DB::table('role_user')->where('role_id', $role->getKey());
             $hasAuthority = $role->permissions()->whereKey($authority->getKey())->exists();
-            if ($enableProvisioning) {
+            if ($additional !== []) {
                 if (! $hasAuthority || (int) $roleHolders->count() !== 1
                     || ! $roleHolders->where('user_id', $user->id)->exists()) {
                     return false;
                 }
 
-                $changes = $role->permissions()->syncWithoutDetaching([$provisioning->getKey()]);
+                $permissionIds = Permission::query()->whereIn('code', $additional)->pluck('id');
+                if ($permissionIds->count() !== count($additional)) {
+                    $this->error('Run the database seeder before enabling additional permissions.');
+
+                    return false;
+                }
+
+                $changes = $role->permissions()->syncWithoutDetaching($permissionIds->all());
                 $this->recordGrants($user, $role, $changes['attached']);
 
                 return true;
@@ -87,7 +107,7 @@ class BootstrapLocalRoleAdministrator extends Command
         });
 
         if (! $created) {
-            $this->error($enableProvisioning
+            $this->error($additional !== []
                 ? 'Select the sole existing local Super Admin.'
                 : 'Bootstrap is available only for an unassigned account and an unused Super Admin role.');
 

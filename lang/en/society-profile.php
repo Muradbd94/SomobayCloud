@@ -3,6 +3,10 @@
 return [
     'title' => 'Organization profile',
     'default_locale' => 'Default language',
+    'date_style' => 'Date display',
+    'date_short' => 'Numeric date',
+    'date_medium' => 'Abbreviated month',
+    'date_long' => 'Full month name',
     'logo' => 'Organization logo (PNG, JPEG or WebP)',
     'name_bn' => 'Bangla name',
     'name_en' => 'English name',

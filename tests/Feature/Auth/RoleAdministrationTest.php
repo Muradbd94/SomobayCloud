@@ -5,6 +5,9 @@ namespace Tests\Feature\Auth;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\Settings\ContributionPolicyController;
+use App\Http\Controllers\Settings\RegistrationReviewController;
+use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -104,6 +107,27 @@ class RoleAdministrationTest extends TestCase
 
         $this->assertTrue($admin->hasPermission(ProvisionAccount::PERMISSION));
         $this->assertDatabaseCount('role_access_events', 1);
+    }
+
+    public function test_local_settings_grants_are_explicit_and_idempotent(): void
+    {
+        $this->seed();
+        $admin = $this->administrator();
+        $other = User::factory()->create();
+        $this->app->detectEnvironment(fn () => 'local');
+        $phrase = 'Grant organization settings, registration and contribution policy access to the existing local role administrator?';
+
+        $this->artisan('somobay:local-role-admin', ['email' => $other->email, '--enable-settings' => true])
+            ->expectsConfirmation($phrase, 'yes')->assertFailed();
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $this->artisan('somobay:local-role-admin', ['email' => $admin->email, '--enable-settings' => true])
+                ->expectsConfirmation($phrase, 'yes')->assertSuccessful();
+        }
+
+        $this->assertTrue($admin->hasPermission(ContributionPolicyController::PERMISSION));
+        $this->assertTrue($admin->hasPermission(RegistrationReviewController::PERMISSION));
+        $this->assertTrue($admin->hasPermission(SocietyProfileController::PERMISSION));
+        $this->assertDatabaseCount('role_access_events', 3);
     }
 
     private function administrator(): User

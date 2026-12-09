@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\LoginHistory;
+use App\Models\Society;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class AccountPreferencesController extends Controller
             'copy' => __('account-preferences'),
             'history' => $history,
             'locale' => app()->getLocale(),
+            'dateStyle' => Society::query()->where('code', 'kalinagar')->value('date_style') ?? 'medium',
             'csrfToken' => csrf_token(),
         ]);
     }

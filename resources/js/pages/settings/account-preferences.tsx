@@ -5,6 +5,7 @@ import { locale as saveLocale } from '@/routes/account-preferences';
 type Props = {
     copy: Record<string, string>;
     locale: 'bn' | 'en';
+    dateStyle: 'short' | 'medium' | 'long';
     csrfToken: string;
     history: {
         data: {
@@ -21,11 +22,12 @@ type Props = {
 export default function AccountPreferences({
     copy,
     locale,
+    dateStyle,
     csrfToken,
     history,
 }: Props) {
     const formatTime = new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
+        dateStyle,
         timeStyle: 'short',
         timeZone: 'Asia/Dhaka',
     });

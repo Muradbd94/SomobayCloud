@@ -18,7 +18,10 @@ const fields = [
 type Profile = Record<
     (typeof fields)[number]['name'],
     string | number | null
-> & { default_locale?: 'bn' | 'en' | null };
+> & {
+    default_locale?: 'bn' | 'en' | null;
+    date_style?: 'short' | 'medium' | 'long';
+};
 type Review = {
     id: number;
     profile: Profile;
@@ -90,6 +93,21 @@ export default function SocietyProfile({
                             <InputError message={errors.default_locale} />
                         </label>
                         <label className="grid gap-1">
+                            {copy.date_style}
+                            <select
+                                name="date_style"
+                                defaultValue={profile.date_style ?? 'medium'}
+                                className="min-h-12 rounded-md border bg-background px-3"
+                            >
+                                <option value="short">{copy.date_short}</option>
+                                <option value="medium">
+                                    {copy.date_medium}
+                                </option>
+                                <option value="long">{copy.date_long}</option>
+                            </select>
+                            <InputError message={errors.date_style} />
+                        </label>
+                        <label className="grid gap-1">
                             {copy.logo}
                             {logoUrl && (
                                 <img
@@ -136,6 +154,12 @@ export default function SocietyProfile({
                                 {review.profile.default_locale === 'en'
                                     ? 'English'
                                     : 'বাংলা'}
+                            </p>
+                        )}
+                        {review.profile.date_style && (
+                            <p className="text-sm">
+                                {copy.date_style} ·{' '}
+                                {copy[`date_${review.profile.date_style}`]}
                             </p>
                         )}
                         {review.logoUrl && (

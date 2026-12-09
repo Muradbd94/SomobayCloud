@@ -32,7 +32,11 @@ Added independent policy rejection with a recorded reason. A rejected proposal s
 
 Added reviewed organization logo and default-language changes. Pending logos stay private, while the landing page shows the approved logo. Personal locale preferences and browser choices take precedence over the organization default.
 
-Next, finish date display settings and move into membership. Reverting the rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
+Added approved date display styles to the organization profile. Sign-in history uses the approved display style, the viewer's selected language, and Dhaka time.
+
+The interactive local administrator command can explicitly enable the three organization-settings permissions, with audited and idempotent grants. The normal role interface can delegate those permissions to a second staff account for review.
+
+Next, start membership applications and admission records. Reverting the policy rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
 
 ## Verification
 
@@ -58,3 +62,4 @@ Next, finish date display settings and move into membership. Reverting the rejec
 - The organization profile review migration ran on local MySQL. The suite passed 82 tests with 530 assertions, including independent decisions, stale proposal protection, and use of the approved name on the landing page.
 - The policy rejection migration ran on local MySQL. The suite passed 82 tests with 541 assertions, including rejection history, same-month replacement, and protection of approved versions.
 - The branding migration ran on local MySQL. The suite passed 82 tests with 548 assertions, including private logo review, public display after approval, and the approved default language.
+- The MySQL suite passed 83 tests with 573 assertions, including approved date display and explicit, idempotent local administrator settings grants.
