@@ -5,6 +5,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
+use App\Http\Controllers\Settings\MemberProfileController;
 use App\Http\Controllers\Settings\MemberRegisterController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
@@ -40,6 +41,14 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('membership/register', [MemberRegisterController::class, 'index'])
         ->middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->name('member-register.index');
+    Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
+        ->prefix('membership/register/{member}')->name('member-register.')->group(function () {
+            Route::get('/', [MemberProfileController::class, 'show'])->name('show');
+            Route::post('nominees', [MemberProfileController::class, 'store'])
+                ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('nominees-store');
+            Route::post('nominees/{proposal}/decision', [MemberProfileController::class, 'decide'])
+                ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('nominees-decide');
+        });
 
     Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->prefix('membership/applications')->name('membership-applications.')->group(function () {

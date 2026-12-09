@@ -71,7 +71,28 @@ class MembershipApplicationTest extends TestCase
         $this->get(route('member-register.index', ['q' => '%']))->assertInertia(
             fn (AssertableInertia $page) => $page->has('members.data', 0),
         );
+        $profile = route('member-register.show', $member);
+        $store = route('member-register.nominees-store', $member);
+        $nominees = [
+            ['name' => 'Test Nominee A', 'relationship' => 'Sibling', 'share' => 6000],
+            ['name' => 'Test Nominee B', 'relationship' => 'Parent', 'share' => 4000],
+        ];
+        $this->post($store, ['revision' => 0, 'nominees' => [$nominees[0]]])->assertSessionHasErrors('nominees');
+        $this->post($store, ['revision' => 0, 'nominees' => $nominees])->assertRedirect($profile);
+        $proposal = $member->nomineeProposals()->sole();
+        $decision = route('member-register.nominees-decide', [$member, $proposal]);
+        $this->post($decision, ['approved' => true])->assertForbidden();
+        $this->actingAs($intake)->post($store, ['revision' => 0, 'nominees' => $nominees])->assertRedirect($profile);
+        $stale = $member->nomineeProposals()->latest('id')->firstOrFail();
+        $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page->has('nominees', 0));
+        $this->post($decision, ['approved' => true])->assertRedirect($profile);
+        $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('membership/profile')->has('nominees', 2)->where('nominees.0.share', 6000)
+            ->missing('member.national_id'));
+        $this->actingAs($approver)->post(route('member-register.nominees-decide', [$member, $stale]), ['approved' => true])
+            ->assertConflict();
         $this->actingAs(User::factory()->create())->get(route('member-register.index'))->assertForbidden();
+        $this->get($profile)->assertForbidden();
         $this->assertDatabaseCount('members', 1);
         $this->assertDatabaseCount('membership_application_events', 2);
         $this->assertDatabaseCount('users', 4);

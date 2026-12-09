@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Member profile',
+    'register' => 'Member register',
+    'current' => 'Approved nominees',
+    'none' => 'No nominees have been approved.',
+    'propose' => 'Propose nominee changes',
+    'history' => 'Nominee history',
+    'name' => 'Name',
+    'relationship' => 'Relationship',
+    'share' => 'Share (basis points, 10,000 = 100%)',
+    'add' => 'Add nominee',
+    'remove' => 'Remove last nominee',
+    'submit' => 'Submit for review',
+    'approve' => 'Approve nominees',
+    'reject' => 'Reject proposal',
+    'approved' => 'Approved',
+    'rejected' => 'Rejected',
+    'pending' => 'Pending',
+    'stale' => 'A newer nominee list is active.',
+    'invalid_total' => 'Nominee shares must total 10,000 basis points.',
+    'previous' => 'Previous',
+    'next' => 'Next',
+];

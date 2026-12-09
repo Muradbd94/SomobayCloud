@@ -9,4 +9,5 @@ return [
     'previous' => 'Previous',
     'next' => 'Next',
     'approved' => 'Admission approved',
+    'profile' => 'Open member profile',
 ];

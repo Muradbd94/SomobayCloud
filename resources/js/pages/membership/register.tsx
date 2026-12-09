@@ -1,7 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { index } from '@/routes/member-register';
+import { index, show } from '@/routes/member-register';
 import { index as applications } from '@/routes/membership-applications';
 
 type Props = {
@@ -60,6 +60,12 @@ export default function MemberRegister({ copy, search, members }: Props) {
                             <p className="text-sm text-muted-foreground">
                                 {copy[member.status]}
                             </p>
+                            <Link
+                                href={show(member.id)}
+                                className="inline-flex min-h-12 items-center underline"
+                            >
+                                {copy.profile}
+                            </Link>
                         </li>
                     ))}
                 </ul>

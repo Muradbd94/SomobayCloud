@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Settings;
+
+use App\Http\Controllers\Controller;
+use App\Models\Member;
+use App\Models\NomineeProposal;
+use App\Models\Society;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MemberProfileController extends Controller
+{
+    public function show(Request $request, Member $member): Response
+    {
+        $current = $this->current($member);
+        $canManage = $request->user()->hasPermission(MembershipReviewController::PERMISSION);
+
+        return Inertia::render('membership/profile', [
+            'copy' => __('member-profile'),
+            'member' => [
+                'id' => $current->getKey(),
+                'number' => $current->member_number,
+                'status' => $current->status,
+                'nameBn' => $current->application?->name_bn,
+                'nameEn' => $current->application?->name_en,
+                'mobile' => $current->application?->mobile,
+            ],
+            'revision' => $current->nominee_revision,
+            'canManage' => $canManage,
+            'nominees' => $current->nominee_revision === 0 ? [] : $current->nomineeProposals()
+                ->where('approved_revision', $current->nominee_revision)->firstOrFail()->nominees,
+            'proposals' => $current->nomineeProposals()->latest('id')->paginate(10)->through(
+                fn (NomineeProposal $proposal) => [
+                    'id' => $proposal->getKey(),
+                    'nominees' => $proposal->nominees,
+                    'approved' => $proposal->approved,
+                    'current' => $proposal->base_revision === $current->nominee_revision,
+                    'canReview' => $canManage && $proposal->reviewed_by === null && $proposal->submitted_by !== $request->user()->id,
+                ],
+            ),
+        ]);
+    }
+
+    public function store(Request $request, Member $member): RedirectResponse
+    {
+        $input = $request->input('nominees');
+        if (is_array($input)) {
+            foreach ($input as &$row) {
+                if (is_array($row) && is_string($row['share'] ?? null)) {
+                    $row['share'] = strtr($row['share'], [
+                        '০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4',
+                        '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9',
+                    ]);
+                }
+            }
+            unset($row);
+            $request->merge(['nominees' => $input]);
+        }
+
+        $data = $request->validate([
+            'revision' => ['required', 'integer', 'min:0'],
+            'nominees' => ['required', 'array', 'list', 'min:1', 'max:20'],
+            'nominees.*' => ['required', 'array:name,relationship,share'],
+            'nominees.*.name' => ['required', 'string', 'max:255'],
+            'nominees.*.relationship' => ['required', 'string', 'max:100'],
+            'nominees.*.share' => ['required', 'integer', 'between:1,10000'],
+        ]);
+        $nominees = array_map(fn (array $nominee): array => [...$nominee, 'share' => (int) $nominee['share']], $data['nominees']);
+        if (array_sum(array_column($nominees, 'share')) !== 10000) {
+            throw ValidationException::withMessages(['nominees' => __('member-profile.invalid_total')]);
+        }
+
+        DB::transaction(function () use ($member, $data, $nominees, $request): void {
+            $current = $this->current($member, lock: true);
+            abort_if($current->nominee_revision !== (int) $data['revision'], 409);
+            $current->nomineeProposals()->forceCreate([
+                'base_revision' => $current->nominee_revision,
+                'nominees' => $nominees,
+                'submitted_by' => $request->user()->id,
+            ]);
+        });
+
+        return to_route('member-register.show', $member);
+    }
+
+    public function decide(Request $request, Member $member, NomineeProposal $proposal): RedirectResponse
+    {
+        $request->validate(['approved' => ['required', 'boolean']]);
+        DB::transaction(function () use ($member, $proposal, $request): void {
+            $current = $this->current($member, lock: true);
+            $review = $current->nomineeProposals()->whereKey($proposal->getKey())->lockForUpdate()->firstOrFail();
+            abort_if($review->submitted_by === $request->user()->id, 403);
+            abort_if($review->reviewed_by !== null, 409);
+            $approved = $request->boolean('approved');
+            if ($approved) {
+                abort_if($review->base_revision !== $current->nominee_revision, 409);
+                $current->increment('nominee_revision');
+            }
+
+            $review->forceFill([
+                'approved_revision' => $approved ? $current->nominee_revision : null,
+                'approved' => $approved,
+                'reviewed_at' => now(),
+                'reviewed_by' => $request->user()->id,
+            ])->save();
+        });
+
+        return to_route('member-register.show', $member);
+    }
+
+    private function current(Member $member, bool $lock = false): Member
+    {
+        return Member::query()->whereKey($member->getKey())
+            ->where('society_id', Society::query()->where('code', 'kalinagar')->firstOrFail()->id)
+            ->when($lock, fn ($query) => $query->lockForUpdate())->firstOrFail();
+    }
+}

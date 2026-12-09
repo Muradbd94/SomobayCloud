@@ -1,0 +1,260 @@
+import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { index, nomineesDecide, nomineesStore } from '@/routes/member-register';
+
+type Nominee = { name: string; relationship: string; share: number };
+type Copy = Record<string, string>;
+type Props = {
+    copy: Copy;
+    member: {
+        id: number;
+        number: string;
+        status: string;
+        nameBn: string;
+        nameEn: string | null;
+        mobile: string;
+    };
+    revision: number;
+    canManage: boolean;
+    nominees: Nominee[];
+    proposals: {
+        data: {
+            id: number;
+            nominees: Nominee[];
+            approved: boolean | null;
+            current: boolean;
+            canReview: boolean;
+        }[];
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+};
+
+function NomineeList({ copy, nominees }: { copy: Copy; nominees: Nominee[] }) {
+    return (
+        <ul className="divide-y">
+            {nominees.map((nominee, row) => (
+                <li
+                    key={row}
+                    className="grid gap-1 py-2 text-sm sm:grid-cols-3"
+                >
+                    <span className="font-medium">{nominee.name}</span>
+                    <span>{nominee.relationship}</span>
+                    <span>
+                        {copy.share} · {(nominee.share / 100).toFixed(2)}%
+                    </span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function NomineeForm({
+    copy,
+    member,
+    revision,
+    nominees,
+}: Pick<Props, 'copy' | 'member' | 'revision' | 'nominees'>) {
+    const [count, setCount] = useState(Math.max(1, nominees.length));
+    return (
+        <Form
+            {...nomineesStore.form(member.id)}
+            className="grid gap-3 rounded-lg border p-4"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <input type="hidden" name="revision" value={revision} />
+                    <InputError message={errors.nominees} />
+                    <InputError message={errors.revision} />
+                    {Array.from({ length: count }, (_, row) => (
+                        <fieldset
+                            key={row}
+                            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
+                        >
+                            {(['name', 'relationship', 'share'] as const).map(
+                                (field) => (
+                                    <label
+                                        key={field}
+                                        className="grid gap-1 text-sm"
+                                    >
+                                        {copy[field]}
+                                        <Input
+                                            name={`nominees[${row}][${field}]`}
+                                            defaultValue={
+                                                nominees[row]?.[field] ?? ''
+                                            }
+                                            required
+                                            inputMode={
+                                                field === 'share'
+                                                    ? 'numeric'
+                                                    : undefined
+                                            }
+                                            className="min-h-12"
+                                        />
+                                        <InputError
+                                            message={
+                                                errors[
+                                                    `nominees.${row}.${field}`
+                                                ]
+                                            }
+                                        />
+                                    </label>
+                                ),
+                            )}
+                        </fieldset>
+                    ))}
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={count >= 20}
+                            onClick={() => setCount(count + 1)}
+                            className="min-h-12"
+                        >
+                            {copy.add}
+                        </Button>
+                        {count > 1 && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setCount(count - 1)}
+                                className="min-h-12"
+                            >
+                                {copy.remove}
+                            </Button>
+                        )}
+                    </div>
+                    <Button disabled={processing} className="min-h-12">
+                        {copy.submit}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
+
+export default function MemberProfile({
+    copy,
+    member,
+    revision,
+    canManage,
+    nominees,
+    proposals,
+}: Props) {
+    return (
+        <main className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
+            <Head title={copy.title} />
+            <h1 className="text-2xl font-semibold">{member.nameBn}</h1>
+            {member.nameEn && <p>{member.nameEn}</p>}
+            <p className="text-sm">
+                <bdi>{member.number}</bdi> · <bdi>{member.mobile}</bdi>
+            </p>
+            <Link
+                href={index()}
+                className="inline-flex min-h-12 items-center underline"
+            >
+                {copy.register}
+            </Link>
+            <section className="space-y-2">
+                <h2 className="text-lg font-medium">{copy.current}</h2>
+                {nominees.length ? (
+                    <NomineeList copy={copy} nominees={nominees} />
+                ) : (
+                    <p>{copy.none}</p>
+                )}
+            </section>
+            {canManage && (
+                <section className="space-y-2">
+                    <h2 className="text-lg font-medium">{copy.propose}</h2>
+                    <NomineeForm
+                        key={revision}
+                        copy={copy}
+                        member={member}
+                        revision={revision}
+                        nominees={nominees}
+                    />
+                </section>
+            )}
+            <section className="space-y-2">
+                <h2 className="text-lg font-medium">{copy.history}</h2>
+                {proposals.data.map((proposal) => (
+                    <article
+                        key={proposal.id}
+                        className="space-y-2 rounded-lg border p-3"
+                    >
+                        <p className="font-medium">
+                            {proposal.approved === null
+                                ? copy.pending
+                                : proposal.approved
+                                  ? copy.approved
+                                  : copy.rejected}
+                        </p>
+                        <NomineeList copy={copy} nominees={proposal.nominees} />
+                        {proposal.canReview && (
+                            <div className="flex flex-wrap gap-2">
+                                {proposal.current ? (
+                                    <Form
+                                        {...nomineesDecide.form({
+                                            member: member.id,
+                                            proposal: proposal.id,
+                                        })}
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="approved"
+                                            value="1"
+                                        />
+                                        <Button className="min-h-12">
+                                            {copy.approve}
+                                        </Button>
+                                    </Form>
+                                ) : (
+                                    <p>{copy.stale}</p>
+                                )}
+                                <Form
+                                    {...nomineesDecide.form({
+                                        member: member.id,
+                                        proposal: proposal.id,
+                                    })}
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="approved"
+                                        value="0"
+                                    />
+                                    <Button
+                                        variant="outline"
+                                        className="min-h-12"
+                                    >
+                                        {copy.reject}
+                                    </Button>
+                                </Form>
+                            </div>
+                        )}
+                    </article>
+                ))}
+                <div className="flex gap-4">
+                    {proposals.prev_page_url && (
+                        <Link
+                            href={proposals.prev_page_url}
+                            className="inline-flex min-h-12 items-center underline"
+                        >
+                            {copy.previous}
+                        </Link>
+                    )}
+                    {proposals.next_page_url && (
+                        <Link
+                            href={proposals.next_page_url}
+                            className="inline-flex min-h-12 items-center underline"
+                        >
+                            {copy.next}
+                        </Link>
+                    )}
+                </div>
+            </section>
+        </main>
+    );
+}
