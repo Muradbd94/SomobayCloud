@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
+use App\Models\MemberUndertaking;
 use App\Models\NomineeProposal;
 use App\Models\Society;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,24 @@ class MemberProfileController extends Controller
         $current = $this->current($member);
         $canManage = $request->user()->hasPermission(MembershipReviewController::PERMISSION);
 
+        $undertakingRevision = $current->undertakingRevision();
+
         return Inertia::render('membership/profile', [
+            'undertakingCopy' => __('member-undertaking'),
+            'undertakingRevision' => $undertakingRevision,
+            'currentUndertakingId' => $undertakingRevision === 0 ? null : $current->undertakings()
+                ->where('approved_revision', $undertakingRevision)->value('id'),
+            'undertakings' => $current->undertakings()->latest('id')->paginate(10, pageName: 'undertakings_page')
+                ->withQueryString()->through(fn (MemberUndertaking $record) => [
+                    'id' => $record->getKey(),
+                    'templateReference' => $record->template_reference,
+                    'acceptedOn' => $record->accepted_on,
+                    'revision' => $record->approved_revision,
+                    'pending' => $record->reviewed_by === null,
+                    'rejectionReason' => $record->rejection_reason,
+                    'canReview' => $canManage && $record->reviewed_by === null && $record->submitted_by !== $request->user()->id,
+                    'canApprove' => $record->base_revision === $undertakingRevision,
+                ]),
             'copy' => __('member-profile'),
             'member' => [
                 'id' => $current->getKey(),
@@ -34,7 +52,7 @@ class MemberProfileController extends Controller
             'canManage' => $canManage,
             'nominees' => $current->nominee_revision === 0 ? [] : $current->nomineeProposals()
                 ->where('approved_revision', $current->nominee_revision)->firstOrFail()->nominees,
-            'proposals' => $current->nomineeProposals()->latest('id')->paginate(10)->through(
+            'proposals' => $current->nomineeProposals()->latest('id')->paginate(10)->withQueryString()->through(
                 fn (NomineeProposal $proposal) => [
                     'id' => $proposal->getKey(),
                     'nominees' => $proposal->nominees,

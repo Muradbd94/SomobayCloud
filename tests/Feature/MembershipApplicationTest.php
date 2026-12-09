@@ -91,7 +91,51 @@ class MembershipApplicationTest extends TestCase
             ->missing('member.national_id'));
         $this->actingAs($approver)->post(route('member-register.nominees-decide', [$member, $stale]), ['approved' => true])
             ->assertConflict();
+        $storeUndertaking = route('member-register.undertakings-store', $member);
+        $evidence = [
+            'revision' => 0,
+            'template_reference' => 'Board resolution U-1',
+            'accepted_on' => today()->toDateString(),
+            'signed_evidence' => UploadedFile::fake()->create('signed.pdf', 10, 'application/pdf'),
+        ];
+        $this->post($storeUndertaking, [...$evidence, 'accepted_on' => today()->addDay()->toDateString()])
+            ->assertSessionHasErrors('accepted_on');
+        $this->post($storeUndertaking, $evidence)->assertRedirect($profile);
+        $record = $member->undertakings()->sole();
+        $reviewUndertaking = route('member-register.undertakings-decide', [$member, $record]);
+        $downloadUndertaking = route('member-register.undertakings-download', [$member, $record]);
+        $this->post($reviewUndertaking, ['decision' => 'approve'])->assertForbidden();
+        $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('undertakingRevision', 0)
+            ->where('currentUndertakingId', null)
+            ->missing('undertakings.data.0.path'));
+        $this->actingAs($intake)->get($downloadUndertaking)->assertDownload('signed-undertaking.pdf');
+        $this->post($storeUndertaking, $evidence)->assertRedirect($profile);
+        $pending = $member->undertakings()->latest('id')->firstOrFail();
+        $this->post($reviewUndertaking, ['decision' => 'approve'])->assertRedirect($profile);
+        $this->post($reviewUndertaking, ['decision' => 'approve'])->assertConflict();
+        $this->post($storeUndertaking, $evidence)->assertConflict();
+        $this->assertDatabaseCount('member_undertakings', 2);
+        $this->assertCount(2, Storage::disk('local')->allFiles('member-undertakings'));
+        Storage::disk('local')->assertExists([$record->path, $pending->path]);
+        $staleReview = route('member-register.undertakings-decide', [$member, $pending]);
+        $this->actingAs($approver)->post($staleReview, ['decision' => 'approve'])->assertConflict();
+        $this->post($staleReview, ['decision' => 'reject'])->assertSessionHasErrors('reason');
+        $this->post($staleReview, ['decision' => 'reject', 'reason' => 'Superseded'])->assertRedirect($profile);
+        $this->post($storeUndertaking, [...$evidence, 'revision' => 1])->assertRedirect($profile);
+        $replacement = $member->undertakings()->latest('id')->firstOrFail();
+        $this->actingAs($intake)->post(
+            route('member-register.undertakings-decide', [$member, $replacement]),
+            ['decision' => 'approve'],
+        )->assertRedirect($profile);
+        $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('undertakingRevision', 2)
+            ->where('currentUndertakingId', $replacement->getKey())
+            ->where('undertakings.data.1.rejectionReason', 'Superseded')
+            ->where('undertakings.data.2.revision', 1));
+
         $this->actingAs(User::factory()->create())->get(route('member-register.index'))->assertForbidden();
+        $this->get($downloadUndertaking)->assertForbidden();
         $this->get($profile)->assertForbidden();
         $this->assertDatabaseCount('members', 1);
         $this->assertDatabaseCount('membership_application_events', 2);

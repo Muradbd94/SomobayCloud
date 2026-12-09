@@ -1,4 +1,4 @@
-﻿# Progress
+# Progress
 
 ## Phase 1 in progress
 
@@ -45,7 +45,9 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - Added private PDF evidence and admitted/rejected decisions. Uploaded documents must exist before verification and approval. The final reviewer cannot be the submitter, an evidence uploader, or the person who verified the documents. The decision history is recorded separately from the application.
 - Added numbered member records and a searchable register. Approval creates the record in the same transaction as the decision. Previously approved applications with an approval event are backfilled by the migration. A member number is assigned as `KPS-<application ID>` and points to the original application for identity data.
 - Added staff member profiles and versioned nominee lists. Shares must total 100%, and another authorized staff member must approve a proposed list before it replaces the current one. Stale proposals cannot overwrite an approved list.
-- Next, extend the membership profile and collect versioned undertaking evidence. Admission approval creates neither a login nor a financial posting.
+- Added private signed undertaking PDFs to the bilingual member profile. Staff record the template or resolution reference and signature date. Independent decisions retain rejected and superseded records, and the profile links directly to the current approved version.
+- Undertaking evidence uses the existing membership permissions and recent password confirmation. Staff must use a society-approved template. The upload workflow records evidence and review, while template drafting and printable forms are pending.
+- Next, continue the remaining membership profile fields, lifecycle and activation controls, and printable forms. Admission alone leaves the member in approved status.
 
 ## Verification
 
@@ -78,3 +80,4 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - The MySQL suite passed 85 tests with 689 assertions, including profile authorization, nominee allocation totals, independent approval, and stale proposal protection.
 - Refreshed the bilingual landing page, authentication layout, navigation, dashboard, and settings with responsive layouts and two persistent appearance choices. Dashboard shortcuts follow the account's existing permissions.
 - Local Chrome verified Bangla and English rendering, mobile and desktop layout, sign-in rendering, and Light/Dark persistence. The MySQL suite passed 85 tests with 689 assertions. Frontend build, type checking, lint, Pint, and PHPStan passed.
+- Applied the undertaking migration to local MySQL. The MySQL suite passed 85 tests with 740 assertions, including private downloads, independent decisions, stale submissions, preservation of older PDFs, and replacement of the current version. Build, type checking, lint, Pint, and PHPStan passed.

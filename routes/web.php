@@ -9,6 +9,7 @@ use App\Http\Controllers\Settings\MemberProfileController;
 use App\Http\Controllers\Settings\MemberRegisterController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
+use App\Http\Controllers\Settings\MemberUndertakingController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Controllers\Settings\SocietyProfileController;
@@ -43,6 +44,11 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->name('member-register.index');
     Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->prefix('membership/register/{member}')->name('member-register.')->group(function () {
+            Route::post('undertakings', [MemberUndertakingController::class, 'store'])
+                ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('undertakings-store');
+            Route::get('undertakings/{undertaking}', [MemberUndertakingController::class, 'download'])->name('undertakings-download');
+            Route::post('undertakings/{undertaking}/decision', [MemberUndertakingController::class, 'decide'])
+                ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('undertakings-decide');
             Route::get('/', [MemberProfileController::class, 'show'])->name('show');
             Route::post('nominees', [MemberProfileController::class, 'store'])
                 ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('nominees-store');

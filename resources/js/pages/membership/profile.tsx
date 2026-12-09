@@ -1,13 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
+import UndertakingsPanel from '@/components/member-undertakings-panel';
+import type { UndertakingsProps } from '@/components/member-undertakings-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index, nomineesDecide, nomineesStore } from '@/routes/member-register';
 
 type Nominee = { name: string; relationship: string; share: number };
 type Copy = Record<string, string>;
-type Props = {
+type Props = UndertakingsProps & {
     copy: Copy;
     member: {
         id: number;
@@ -143,6 +145,7 @@ export default function MemberProfile({
     canManage,
     nominees,
     proposals,
+    ...undertakings
 }: Props) {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
@@ -158,6 +161,11 @@ export default function MemberProfile({
             >
                 {copy.register}
             </Link>
+            <UndertakingsPanel
+                {...undertakings}
+                memberId={member.id}
+                canManage={canManage}
+            />
             <section className="space-y-2">
                 <h2 className="text-lg font-medium">{copy.current}</h2>
                 {nominees.length ? (
