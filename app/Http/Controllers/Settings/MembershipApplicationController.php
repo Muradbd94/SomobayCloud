@@ -17,12 +17,28 @@ class MembershipApplicationController extends Controller
 {
     public const PERMISSION = 'membership.intake';
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $actor = $request->user();
+        $canIntake = $actor->hasPermission(self::PERMISSION);
+        $canReview = $actor->hasPermission(MembershipReviewController::PERMISSION);
+
         return Inertia::render('membership/applications', [
             'copy' => __('membership-applications'),
+            'canIntake' => $canIntake,
             'applications' => MembershipApplication::query()->where('society_id', $this->societyId())
-                ->latest('id')->paginate(20, ['id', 'name_bn', 'name_en', 'status']),
+                ->with(['documents:id,membership_application_id,uploaded_by', 'events:id,membership_application_id,actor_id,to_status'])
+                ->latest('id')->paginate(20, ['id', 'name_bn', 'name_en', 'status', 'submitted_by'])
+                ->through(fn (MembershipApplication $application) => [
+                    ...$application->only(['id', 'name_bn', 'name_en', 'status']),
+                    'documentIds' => $application->documents->modelKeys(),
+                    'canUpload' => $canIntake && $application->status === 'pending',
+                    'canVerify' => $canReview && $application->status === 'pending' && $application->documents->isNotEmpty(),
+                    'canDecide' => $canReview && $application->status === 'verified'
+                        && $application->submitted_by !== $actor->id
+                        && ! $application->documents->contains('uploaded_by', $actor->id)
+                        && ! $application->events->where('to_status', 'verified')->contains('actor_id', $actor->id),
+                ]),
         ]);
     }
 

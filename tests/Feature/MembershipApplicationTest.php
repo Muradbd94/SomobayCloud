@@ -3,18 +3,63 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Settings\MembershipApplicationController;
+use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Models\MembershipApplication;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class MembershipApplicationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_document_verification_and_independent_admission_review(): void
+    {
+        $this->seed();
+        Storage::fake('local');
+        $intake = User::factory()->create();
+        $approver = User::factory()->create();
+        $intakeRole = Role::query()->where('code', 'general-secretary')->firstOrFail();
+        $approverRole = Role::query()->where('code', 'president')->firstOrFail();
+        $review = Permission::query()->where('code', MembershipReviewController::PERMISSION)->firstOrFail();
+        $intakeRole->permissions()->attach([
+            $review->getKey(),
+            Permission::query()->where('code', MembershipApplicationController::PERMISSION)->firstOrFail()->getKey(),
+        ]);
+        $approverRole->permissions()->attach($review);
+        $intake->roles()->attach($intakeRole);
+        $approver->roles()->attach($approverRole);
+        $this->actingAs($intake)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $this->post(route('membership-applications.store'), [
+            'name_bn' => 'আবেদনকারী', 'mobile' => '01700000042',
+            'date_of_birth' => '1990-01-02', 'national_id' => '0123456789',
+        ])->assertRedirect();
+        $application = MembershipApplication::query()->sole();
+        $decision = route('membership-applications.review', $application);
+        $this->post($decision, ['decision' => 'verified'])->assertConflict();
+        $this->post(route('membership-applications.upload', $application), [
+            'evidence' => UploadedFile::fake()->create('evidence.pdf', 10, 'application/pdf'),
+        ])->assertRedirect();
+        $document = $application->documents()->sole();
+        Storage::disk('local')->assertExists($document->path);
+        $this->post($decision, ['decision' => 'verified'])->assertRedirect();
+        $this->post($decision, ['decision' => 'approved'])->assertForbidden();
+
+        $download = route('membership-applications.download', [$application, $document]);
+        $this->actingAs(User::factory()->create())->get($download)->assertForbidden();
+        $this->actingAs($approver)->get($download)->assertDownload('membership-evidence.pdf');
+        $this->post($decision, ['decision' => 'approved'])->assertRedirect();
+        $this->post($decision, ['decision' => 'approved'])->assertConflict();
+        $this->assertSame('approved', $application->refresh()->status);
+        $this->assertDatabaseCount('membership_application_events', 2);
+        $this->assertDatabaseCount('users', 3);
+    }
 
     public function test_intake_is_authorized_and_keeps_national_id_private(): void
     {

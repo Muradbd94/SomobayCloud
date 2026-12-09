@@ -7,6 +7,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
+use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Models\Permission;
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ProvisionAccount::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ContributionPolicyController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipApplicationController::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => MembershipReviewController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => SocietyProfileController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => RegistrationReviewController::PERMISSION]);
 

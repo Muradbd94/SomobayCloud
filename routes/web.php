@@ -6,6 +6,7 @@ use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
+use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Controllers\Settings\SocietyProfileController;
@@ -35,10 +36,16 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
-    Route::middleware(['can:'.MembershipApplicationController::PERMISSION, RequirePassword::using('password.confirm', 600)])
+    Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->prefix('membership/applications')->name('membership-applications.')->group(function () {
             Route::get('/', [MembershipApplicationController::class, 'index'])->name('index');
-            Route::post('/', [MembershipApplicationController::class, 'store'])->middleware('throttle:20,1')->name('store');
+            Route::post('/', [MembershipApplicationController::class, 'store'])
+                ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('store');
+            Route::post('{application}/documents', [MembershipReviewController::class, 'upload'])
+                ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('upload');
+            Route::get('{application}/documents/{document}', [MembershipReviewController::class, 'download'])->name('download');
+            Route::post('{application}/decision', [MembershipReviewController::class, 'review'])
+                ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('review');
         });
 
     Route::middleware(['can:'.ProvisionAccount::PERMISSION, RequirePassword::using('password.confirm', 600)])

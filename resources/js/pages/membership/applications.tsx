@@ -2,7 +2,12 @@ import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { store } from '@/routes/membership-applications';
+import {
+    download,
+    review,
+    store,
+    upload,
+} from '@/routes/membership-applications';
 
 const fields = [
     { name: 'name_bn', type: 'text', required: true },
@@ -15,55 +20,66 @@ const fields = [
 
 type Props = {
     copy: Record<string, string>;
+    canIntake: boolean;
     applications: {
         data: {
             id: number;
             name_bn: string;
             name_en: string | null;
             status: string;
+            documentIds: number[];
+            canUpload: boolean;
+            canVerify: boolean;
+            canDecide: boolean;
         }[];
         prev_page_url: string | null;
         next_page_url: string | null;
     };
 };
 
-export default function MembershipApplications({ copy, applications }: Props) {
+export default function MembershipApplications({
+    copy,
+    applications,
+    canIntake,
+}: Props) {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
             <Head title={copy.title} />
             <h1 className="text-2xl font-semibold">{copy.title}</h1>
-            <Form
-                {...store.form()}
-                resetOnSuccess
-                resetOnError={['national_id']}
-                className="grid gap-3 rounded-lg border p-4"
-            >
-                {({ errors, processing }) => (
-                    <>
-                        {fields.map(({ name, type, required }) => (
-                            <label key={name} className="grid gap-1">
-                                {copy[name]}
-                                <Input
-                                    name={name}
-                                    type={type}
-                                    required={required}
-                                    autoComplete="off"
-                                    inputMode={
-                                        name === 'national_id'
-                                            ? 'numeric'
-                                            : undefined
-                                    }
-                                    className="min-h-12"
-                                />
-                                <InputError message={errors[name]} />
-                            </label>
-                        ))}
-                        <Button disabled={processing} className="min-h-12">
-                            {copy.submit}
-                        </Button>
-                    </>
-                )}
-            </Form>
+            {canIntake && (
+                <Form
+                    {...store.form()}
+                    resetOnSuccess
+                    resetOnError={['national_id']}
+                    className="grid gap-3 rounded-lg border p-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            {fields.map(({ name, type, required }) => (
+                                <label key={name} className="grid gap-1">
+                                    {copy[name]}
+                                    <Input
+                                        name={name}
+                                        type={type}
+                                        required={required}
+                                        autoComplete="off"
+                                        inputMode={
+                                            name === 'national_id'
+                                                ? 'numeric'
+                                                : undefined
+                                        }
+                                        className="min-h-12"
+                                    />
+                                    <InputError message={errors[name]} />
+                                </label>
+                            ))}
+                            <Button disabled={processing} className="min-h-12">
+                                {copy.submit}
+                            </Button>
+                        </>
+                    )}
+                </Form>
+            )}
             <section className="space-y-3">
                 <h2 className="text-lg font-medium">{copy.applications}</h2>
                 {applications.data.length === 0 ? (
@@ -80,6 +96,109 @@ export default function MembershipApplications({ copy, applications }: Props) {
                                 <p className="text-sm text-muted-foreground">
                                     {copy[application.status]}
                                 </p>
+                                {application.documentIds.map(
+                                    (document, index) => (
+                                        <a
+                                            key={document}
+                                            href={
+                                                download({
+                                                    application: application.id,
+                                                    document,
+                                                }).url
+                                            }
+                                            className="mr-4 inline-flex min-h-12 items-center underline"
+                                        >
+                                            {copy.download} {index + 1}
+                                        </a>
+                                    ),
+                                )}
+                                {application.canUpload && (
+                                    <Form
+                                        {...upload.form(application.id)}
+                                        resetOnSuccess
+                                        className="grid gap-2 py-2"
+                                    >
+                                        {({ processing, errors }) => (
+                                            <>
+                                                <label className="grid gap-1">
+                                                    {copy.evidence}
+                                                    <Input
+                                                        type="file"
+                                                        name="evidence"
+                                                        accept="application/pdf"
+                                                        required
+                                                        className="min-h-12"
+                                                    />
+                                                </label>
+                                                <InputError
+                                                    message={errors.evidence}
+                                                />
+                                                <Button
+                                                    disabled={processing}
+                                                    className="min-h-12"
+                                                >
+                                                    {copy.upload}
+                                                </Button>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
+                                {(application.canVerify ||
+                                    application.canDecide) && (
+                                    <Form
+                                        {...review.form(application.id)}
+                                        className="py-2"
+                                    >
+                                        <input
+                                            name="decision"
+                                            type="hidden"
+                                            value={
+                                                application.canVerify
+                                                    ? 'verified'
+                                                    : 'approved'
+                                            }
+                                        />
+                                        <Button className="min-h-12">
+                                            {application.canVerify
+                                                ? copy.verify
+                                                : copy.approve}
+                                        </Button>
+                                    </Form>
+                                )}
+                                {application.canDecide && (
+                                    <Form
+                                        {...review.form(application.id)}
+                                        className="grid gap-2 py-2"
+                                    >
+                                        {({ errors }) => (
+                                            <>
+                                                <input
+                                                    name="decision"
+                                                    type="hidden"
+                                                    value="rejected"
+                                                />
+                                                <label className="grid gap-1">
+                                                    {copy.reason}
+                                                    <Input
+                                                        name="reason"
+                                                        required
+                                                        maxLength={500}
+                                                        className="min-h-12"
+                                                    />
+                                                </label>
+                                                <InputError
+                                                    message={errors.reason}
+                                                />
+                                                <Button
+                                                    variant="outline"
+                                                    className="min-h-12"
+                                                >
+                                                    {copy.reject}
+                                                </Button>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
                             </li>
                         ))}
                     </ul>
