@@ -44,6 +44,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::get('/', [SocietyProfileController::class, 'index'])->name('index');
             Route::post('/', [SocietyProfileController::class, 'store'])->middleware('throttle:10,1')->name('store');
             Route::post('{review}/decision', [SocietyProfileController::class, 'decide'])->name('decide');
+            Route::get('{review}/logo', [SocietyProfileController::class, 'reviewLogo'])->name('logo');
         });
     Route::middleware(['can:'.ContributionPolicyController::PERMISSION, RequirePassword::using('password.confirm', 600)])
         ->prefix('settings/contribution-policy')->name('contribution-policy.')->group(function () {

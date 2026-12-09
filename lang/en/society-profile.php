@@ -2,6 +2,8 @@
 
 return [
     'title' => 'Organization profile',
+    'default_locale' => 'Default language',
+    'logo' => 'Organization logo (PNG, JPEG or WebP)',
     'name_bn' => 'Bangla name',
     'name_en' => 'English name',
     'address_bn' => 'Bangla address',

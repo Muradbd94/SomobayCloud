@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Society;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ class SetLocale
     {
         $user = $request->user();
         $locale = ($user instanceof User ? $user->locale : null) ?? $request->cookie('locale');
+        $locale ??= Society::query()->where('code', 'kalinagar')->value('default_locale');
         $default = App::getLocale();
 
         App::setLocale(in_array($locale, ['bn', 'en'], true) ? $locale : $default);

@@ -30,7 +30,9 @@ Added organization profile proposals for bilingual names and addresses, contacts
 
 Added independent policy rejection with a recorded reason. A rejected proposal stays in the audit history and releases its effective month for a corrected submission. MySQL still permits only one pending or approved proposal per month and society.
 
-Next, finish the remaining organization settings before starting membership. Reverting the rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
+Added reviewed organization logo and default-language changes. Pending logos stay private, while the landing page shows the approved logo. Personal locale preferences and browser choices take precedence over the organization default.
+
+Next, finish date display settings and move into membership. Reverting the rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
 
 ## Verification
 
@@ -55,3 +57,4 @@ Next, finish the remaining organization settings before starting membership. Rev
 - The MySQL suite passed 81 tests with 500 assertions, including policy submission with Bangla digits, rejection of invalid share units, duplicate dates, and independent approval.
 - The organization profile review migration ran on local MySQL. The suite passed 82 tests with 530 assertions, including independent decisions, stale proposal protection, and use of the approved name on the landing page.
 - The policy rejection migration ran on local MySQL. The suite passed 82 tests with 541 assertions, including rejection history, same-month replacement, and protection of approved versions.
+- The branding migration ran on local MySQL. The suite passed 82 tests with 548 assertions, including private logo review, public display after approval, and the approved default language.

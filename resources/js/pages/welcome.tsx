@@ -3,6 +3,7 @@ import { dashboard, login } from '@/routes';
 
 type Props = {
     title: string;
+    logoUrl: string | null;
     signIn: string;
     dashboardLabel: string;
     locale: string;
@@ -12,6 +13,7 @@ type Props = {
 
 export default function Welcome({
     title,
+    logoUrl,
     signIn,
     dashboardLabel,
     locale,
@@ -24,6 +26,15 @@ export default function Welcome({
         <main className="grid min-h-svh place-items-center bg-[#f5f7f6] p-6 text-[#17251c]">
             <Head title={title} />
             <section className="w-full max-w-lg rounded-2xl border border-[#e2e8f0] bg-white p-6 sm:p-10">
+                {logoUrl && (
+                    <img
+                        src={logoUrl}
+                        alt=""
+                        width={96}
+                        height={96}
+                        className="mb-4 size-24 object-contain"
+                    />
+                )}
                 <h1 className="mb-6 text-2xl leading-snug font-semibold">
                     {title}
                 </h1>

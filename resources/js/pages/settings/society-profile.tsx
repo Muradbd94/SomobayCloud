@@ -15,18 +15,23 @@ const fields = [
     { name: 'fiscal_start_day', inputMode: 'numeric', required: true },
 ] as const;
 
-type Profile = Record<(typeof fields)[number]['name'], string | number | null>;
+type Profile = Record<
+    (typeof fields)[number]['name'],
+    string | number | null
+> & { default_locale?: 'bn' | 'en' | null };
 type Review = {
     id: number;
     profile: Profile;
     approved: boolean | null;
     current: boolean;
     canDecide: boolean;
+    logoUrl: string | null;
 };
 type Props = {
     copy: Record<string, string>;
     profile: Profile;
     revision: number;
+    logoUrl: string | null;
     reviews: {
         data: Review[];
         prev_page_url: string | null;
@@ -38,6 +43,7 @@ export default function SocietyProfile({
     copy,
     profile,
     revision,
+    logoUrl,
     reviews,
 }: Props) {
     return (
@@ -67,6 +73,39 @@ export default function SocietyProfile({
                                 <InputError message={errors[field.name]} />
                             </label>
                         ))}
+                        <label className="grid gap-1">
+                            {copy.default_locale}
+                            <select
+                                name="default_locale"
+                                defaultValue={profile.default_locale ?? 'bn'}
+                                className="min-h-12 rounded-md border bg-background px-3"
+                            >
+                                <option value="bn" lang="bn">
+                                    বাংলা
+                                </option>
+                                <option value="en" lang="en">
+                                    English
+                                </option>
+                            </select>
+                            <InputError message={errors.default_locale} />
+                        </label>
+                        <label className="grid gap-1">
+                            {copy.logo}
+                            {logoUrl && (
+                                <img
+                                    src={logoUrl}
+                                    alt=""
+                                    className="size-20 object-contain"
+                                />
+                            )}
+                            <Input
+                                name="logo"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="min-h-12"
+                            />
+                            <InputError message={errors.logo} />
+                        </label>
                         <Button disabled={processing} className="min-h-12">
                             {copy.submit}
                         </Button>
@@ -91,6 +130,21 @@ export default function SocietyProfile({
                                 </div>
                             ))}
                         </dl>
+                        {review.profile.default_locale && (
+                            <p className="text-sm">
+                                {copy.default_locale} ·{' '}
+                                {review.profile.default_locale === 'en'
+                                    ? 'English'
+                                    : 'বাংলা'}
+                            </p>
+                        )}
+                        {review.logoUrl && (
+                            <img
+                                src={review.logoUrl}
+                                alt={copy.logo}
+                                className="size-20 object-contain"
+                            />
+                        )}
                         {review.canDecide && (
                             <div className="flex flex-wrap gap-2">
                                 {review.current ? (

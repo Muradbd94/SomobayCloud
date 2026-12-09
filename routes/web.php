@@ -7,14 +7,20 @@ use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
+use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use App\Models\Society;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
+Route::get('society-logo', [SocietyProfileController::class, 'showLogo'])->name('society-logo.show');
+
 Route::get('/', fn () => inertia('welcome', [
     'title' => Society::query()->where('code', 'kalinagar')->value(app()->isLocale('bn') ? 'name_bn' : 'name_en')
         ?? __('cooperative.name'),
+    'logoUrl' => Society::query()->where('code', 'kalinagar')->whereNotNull('logo_path')->exists()
+        ? route('society-logo.show')
+        : null,
     'signIn' => __('cooperative.sign_in'),
     'dashboardLabel' => __('cooperative.dashboard'),
     'locale' => app()->getLocale(),
