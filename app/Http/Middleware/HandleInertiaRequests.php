@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -44,6 +45,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appLocale' => app()->getLocale(),
             'accountPreferencesLabel' => __('account-preferences.title'),
+            'contributionPolicyLabel' => $request->user()?->hasPermission(ContributionPolicyController::PERMISSION)
+                ? __('contribution-policy.title')
+                : null,
             'registrationReviewLabel' => $request->user()?->hasPermission(RegistrationReviewController::PERMISSION)
                 ? __('registration.title')
                 : null,

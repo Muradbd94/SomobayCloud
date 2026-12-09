@@ -7,6 +7,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAccountPreferences } from '@/routes/account-preferences';
 import { edit as editAppearance } from '@/routes/appearance';
+import { index as contributionPolicy } from '@/routes/contribution-policy';
 import { edit } from '@/routes/profile';
 import { index as registrationReview } from '@/routes/registration-review';
 import { edit as editSecurity } from '@/routes/security';
@@ -32,8 +33,11 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const { accountPreferencesLabel, registrationReviewLabel } =
-        usePage().props;
+    const {
+        accountPreferencesLabel,
+        contributionPolicyLabel,
+        registrationReviewLabel,
+    } = usePage().props;
     const items = [
         ...sidebarNavItems,
         {
@@ -42,6 +46,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             icon: null,
         },
     ];
+    if (contributionPolicyLabel) {
+        items.push({
+            title: contributionPolicyLabel,
+            href: contributionPolicy(),
+            icon: null,
+        });
+    }
     if (registrationReviewLabel) {
         items.push({
             title: registrationReviewLabel,

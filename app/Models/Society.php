@@ -41,7 +41,7 @@ class Society extends Model
     public function canAcceptLiveContributions(CarbonInterface $period): bool
     {
         return $this->hasVerifiedAuthorization(LiveActivity::Collection)
-            && $this->effectiveContributionPolicy($period) !== null;
+            && $this->effectiveContributionPolicy($period)?->hasValidShareUnits() === true;
     }
 
     public function hasVerifiedAuthorization(LiveActivity $activity): bool

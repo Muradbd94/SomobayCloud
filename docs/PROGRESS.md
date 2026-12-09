@@ -24,7 +24,9 @@ Added a bilingual registration review screen for PDF evidence. A second account 
 
 Collection and investment authorization evidence now uses the same independent review workflow. Each submission is tied to the verified registration in effect at submission, and a registration replacement prevents approval of evidence tied to the old registration.
 
-Next, add contribution policy approvals and general organization settings.
+Added bilingual contribution policy proposals and independent approval. Staff enter effective months, integer-paisa amounts, due dates, share allocations, share unit values, and a resolution reference. Live collections require both authorization and a valid approved policy.
+
+Next, add general organization settings. Policy rejection and replacement of unapproved proposals also remain pending.
 
 ## Verification
 
@@ -46,3 +48,4 @@ Next, add contribution policy approvals and general organization settings.
 - The landing page and main login form use shared Bangla and English copy. Password recovery, two-factor challenges, account settings, and some validation messages still contain starter-kit English copy.
 - `pint --test` and `phpstan analyse --memory-limit=512M --no-progress` passed. The PHPStan memory limit is scoped to the project command.
 - Applied the registration review migration to local MySQL. The 80-test suite passed with 479 assertions, including private evidence access and independent approval.
+- The MySQL suite passed 81 tests with 500 assertions, including policy submission with Bangla digits, rejection of invalid share units, duplicate dates, and independent approval.

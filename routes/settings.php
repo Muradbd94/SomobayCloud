@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\AccountPreferencesController;
+use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\FirstPasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
@@ -37,6 +38,12 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+    Route::middleware(['can:'.ContributionPolicyController::PERMISSION, RequirePassword::using('password.confirm', 600)])
+        ->prefix('settings/contribution-policy')->name('contribution-policy.')->group(function () {
+            Route::get('/', [ContributionPolicyController::class, 'index'])->name('index');
+            Route::post('/', [ContributionPolicyController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::post('{policy}/approve', [ContributionPolicyController::class, 'approve'])->name('approve');
+        });
     Route::get('settings/preferences', [AccountPreferencesController::class, 'edit'])->name('account-preferences.edit');
     Route::post('settings/preferences/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])
         ->whereIn('locale', ['bn', 'en'])->name('account-preferences.locale');

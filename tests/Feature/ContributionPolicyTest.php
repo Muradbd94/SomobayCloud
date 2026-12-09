@@ -3,6 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\LiveActivity;
+use App\Http\Controllers\Settings\ContributionPolicyController;
+use App\Models\ContributionPolicyVersion;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\Society;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -12,6 +16,41 @@ use Tests\TestCase;
 class ContributionPolicyTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_policy_submissions_require_independent_approval(): void
+    {
+        $this->seed();
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->where('code', ContributionPolicyController::PERMISSION)->firstOrFail());
+        $maker = User::factory()->create();
+        $reviewer = User::factory()->create();
+        $maker->roles()->attach($role);
+        $reviewer->roles()->attach($role);
+        $period = now()->startOfMonth();
+        $payload = [
+            'effective_from' => $period->toDateString(),
+            'monthly_amount_paisa' => '১০০০০০',
+            'due_day' => '১০',
+            'share_basis_points' => '১০০০০',
+            'share_unit_paisa' => '৩০০০০',
+            'approval_reference' => 'Test resolution 42',
+        ];
+        $this->actingAs($maker)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $this->post(route('contribution-policy.store'), $payload)->assertSessionHasErrors('share_unit_paisa');
+        $payload['share_unit_paisa'] = '২৫০০০';
+        $this->post(route('contribution-policy.store'), $payload)->assertRedirect(route('contribution-policy.index'));
+        $this->post(route('contribution-policy.store'), $payload)->assertSessionHasErrors('effective_from');
+
+        $policy = ContributionPolicyVersion::query()->sole();
+        $society = Society::query()->sole();
+        $this->assertNull($society->effectiveContributionPolicy($period));
+        $url = route('contribution-policy.approve', $policy);
+        $this->post($url)->assertForbidden();
+        $this->actingAs($reviewer)->post($url)->assertRedirect(route('contribution-policy.index'));
+        $this->post($url)->assertConflict();
+        $this->assertSame($policy->id, $society->effectiveContributionPolicy($period)?->id);
+        $this->assertFalse($society->canAcceptLiveContributions($period));
+    }
 
     public function test_it_selects_the_approved_classification_effective_for_the_requested_period(): void
     {
