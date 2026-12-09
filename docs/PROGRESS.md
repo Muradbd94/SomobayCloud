@@ -36,7 +36,13 @@ Added approved date display styles to the organization profile. Sign-in history 
 
 The interactive local administrator command can explicitly enable the three organization-settings permissions, with audited and idempotent grants. The normal role interface can delegate those permissions to a second staff account for review.
 
-Next, start membership applications and admission records. Reverting the policy rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
+Reverting the policy rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
+
+## Phase 2 started
+
+- Added a bilingual staff membership intake form and pending application list. The workflow can accept applications before registration is approved. It creates neither a sign-in account nor a live financial record.
+- National ID values are encrypted. A keyed digest detects duplicate IDs within the society. Neither value is sent to the application list, and validation excludes the submitted ID from session input. Coordinate digest regeneration with any future APP_KEY rotation to preserve duplicate detection.
+- Next, add document verification, independent admission approval, nominees, and member records.
 
 ## Verification
 
@@ -63,3 +69,4 @@ Next, start membership applications and admission records. Reverting the policy 
 - The policy rejection migration ran on local MySQL. The suite passed 82 tests with 541 assertions, including rejection history, same-month replacement, and protection of approved versions.
 - The branding migration ran on local MySQL. The suite passed 82 tests with 548 assertions, including private logo review, public display after approval, and the approved default language.
 - The MySQL suite passed 83 tests with 573 assertions, including approved date display and explicit, idempotent local administrator settings grants.
+- The MySQL suite passed 84 tests with 597 assertions, including authorized member intake, encrypted National IDs, duplicate detection, and exclusion of IDs from the application list and validation session data.

@@ -37,6 +37,8 @@ To exercise role administration locally, seed the database, create a local accou
 
 Run the same command with `--enable-settings` for the existing local administrator to enable organization profile, registration, and contribution policy management. An independent reviewer must still approve submitted changes.
 
+Use `--enable-membership` to enable staff membership intake for the local administrator. The administrator can delegate the intake permission to a staff role through **Roles and permissions**.
+
 Staff with `accounts.provision` can open **Create an account** to issue a temporary password after verifying the account holder’s identity. Staff can assign only roles whose permissions they already hold. For a local administrator set up before provisioning was released, seed the permission and rerun the local bootstrap with `--enable-provisioning`.
 
 Open **Settings → Language and sign-in history** to save an account language or review successful sign-ins. Times are displayed in Dhaka time. The history shows a masked network prefix.

@@ -6,6 +6,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Http\Controllers\Settings\ContributionPolicyController;
+use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SocietyProfileController;
 use Illuminate\Http\Request;
@@ -46,6 +47,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appLocale' => app()->getLocale(),
             'accountPreferencesLabel' => __('account-preferences.title'),
+            'membershipApplicationsLabel' => $request->user()?->hasPermission(MembershipApplicationController::PERMISSION)
+                ? __('membership-applications.title')
+                : null,
             'societyProfileLabel' => $request->user()?->hasPermission(SocietyProfileController::PERMISSION)
                 ? __('society-profile.title')
                 : null,

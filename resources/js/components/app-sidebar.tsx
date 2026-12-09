@@ -23,6 +23,7 @@ import {
 import { dashboard } from '@/routes';
 import { create as provisionAccount } from '@/routes/account-provision';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
+import { index as membershipApplications } from '@/routes/membership-applications';
 import { index as roleAccess } from '@/routes/role-access';
 import type { NavItem } from '@/types';
 
@@ -48,8 +49,15 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { auth, membershipApplicationsLabel } = usePage().props;
     const items = [...mainNavItems];
+    if (membershipApplicationsLabel) {
+        items.push({
+            title: membershipApplicationsLabel,
+            href: membershipApplications(),
+            icon: Users,
+        });
+    }
     if (auth.manageMemberAccessLabel) {
         items.push({
             title: auth.manageMemberAccessLabel,

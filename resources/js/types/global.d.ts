@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             appLocale: 'bn' | 'en';
             accountPreferencesLabel: string;
+            membershipApplicationsLabel: string | null;
             societyProfileLabel: string | null;
             contributionPolicyLabel: string | null;
             registrationReviewLabel: string | null;
