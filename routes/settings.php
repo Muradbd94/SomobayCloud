@@ -6,6 +6,7 @@ use App\Http\Controllers\Settings\FirstPasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Http\Middleware\EnsureAccountIsReady;
 /* @chisel-password-confirmation */
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -38,6 +39,12 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+    Route::middleware(['can:'.SocietyProfileController::PERMISSION, RequirePassword::using('password.confirm', 600)])
+        ->prefix('settings/society-profile')->name('society-profile.')->group(function () {
+            Route::get('/', [SocietyProfileController::class, 'index'])->name('index');
+            Route::post('/', [SocietyProfileController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::post('{review}/decision', [SocietyProfileController::class, 'decide'])->name('decide');
+        });
     Route::middleware(['can:'.ContributionPolicyController::PERMISSION, RequirePassword::using('password.confirm', 600)])
         ->prefix('settings/contribution-policy')->name('contribution-policy.')->group(function () {
             Route::get('/', [ContributionPolicyController::class, 'index'])->name('index');

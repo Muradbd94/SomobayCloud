@@ -11,6 +11,7 @@ import { index as contributionPolicy } from '@/routes/contribution-policy';
 import { edit } from '@/routes/profile';
 import { index as registrationReview } from '@/routes/registration-review';
 import { edit as editSecurity } from '@/routes/security';
+import { index as societyProfile } from '@/routes/society-profile';
 import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
@@ -37,6 +38,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         accountPreferencesLabel,
         contributionPolicyLabel,
         registrationReviewLabel,
+        societyProfileLabel,
     } = usePage().props;
     const items = [
         ...sidebarNavItems,
@@ -46,6 +48,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             icon: null,
         },
     ];
+    if (societyProfileLabel) {
+        items.push({
+            title: societyProfileLabel,
+            href: societyProfile(),
+            icon: null,
+        });
+    }
     if (contributionPolicyLabel) {
         items.push({
             title: contributionPolicyLabel,

@@ -8,11 +8,13 @@ use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Middleware\EnsureAccountIsReady;
+use App\Models\Society;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => inertia('welcome', [
-    'title' => __('cooperative.name'),
+    'title' => Society::query()->where('code', 'kalinagar')->value(app()->isLocale('bn') ? 'name_bn' : 'name_en')
+        ?? __('cooperative.name'),
     'signIn' => __('cooperative.sign_in'),
     'dashboardLabel' => __('cooperative.dashboard'),
     'locale' => app()->getLocale(),

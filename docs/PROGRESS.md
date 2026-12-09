@@ -26,7 +26,9 @@ Collection and investment authorization evidence now uses the same independent r
 
 Added bilingual contribution policy proposals and independent approval. Staff enter effective months, integer-paisa amounts, due dates, share allocations, share unit values, and a resolution reference. Live collections require both authorization and a valid approved policy.
 
-Next, add general organization settings. Policy rejection and replacement of unapproved proposals also remain pending.
+Added organization profile proposals for bilingual names and addresses, contacts, and the fiscal year start. Independent approval applies the profile and makes the approved organization name visible on the landing page. Stale proposals cannot overwrite a newer profile.
+
+Next, finish the remaining organization settings and support rejection or replacement of unapproved contribution policies.
 
 ## Verification
 
@@ -49,3 +51,4 @@ Next, add general organization settings. Policy rejection and replacement of una
 - `pint --test` and `phpstan analyse --memory-limit=512M --no-progress` passed. The PHPStan memory limit is scoped to the project command.
 - Applied the registration review migration to local MySQL. The 80-test suite passed with 479 assertions, including private evidence access and independent approval.
 - The MySQL suite passed 81 tests with 500 assertions, including policy submission with Bangla digits, rejection of invalid share units, duplicate dates, and independent approval.
+- The organization profile review migration ran on local MySQL. The suite passed 82 tests with 530 assertions, including independent decisions, stale proposal protection, and use of the approved name on the landing page.

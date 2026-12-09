@@ -1,0 +1,138 @@
+import { Form, Head, Link } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { decide, store } from '@/routes/society-profile';
+
+const fields = [
+    { name: 'name_bn', required: true },
+    { name: 'name_en', required: true },
+    { name: 'address_bn', required: false },
+    { name: 'address_en', required: false },
+    { name: 'contact_email', type: 'email', required: false },
+    { name: 'contact_phone', type: 'tel', required: false },
+    { name: 'fiscal_start_month', inputMode: 'numeric', required: true },
+    { name: 'fiscal_start_day', inputMode: 'numeric', required: true },
+] as const;
+
+type Profile = Record<(typeof fields)[number]['name'], string | number | null>;
+type Review = {
+    id: number;
+    profile: Profile;
+    approved: boolean | null;
+    current: boolean;
+    canDecide: boolean;
+};
+type Props = {
+    copy: Record<string, string>;
+    profile: Profile;
+    revision: number;
+    reviews: {
+        data: Review[];
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+};
+
+export default function SocietyProfile({
+    copy,
+    profile,
+    revision,
+    reviews,
+}: Props) {
+    return (
+        <>
+            <Head title={copy.title} />
+            <h1 className="text-xl font-semibold">{copy.title}</h1>
+            <Form key={revision} {...store.form()} className="grid gap-3">
+                {({ errors, processing }) => (
+                    <>
+                        <input type="hidden" name="revision" value={revision} />
+                        <InputError message={errors.revision} />
+                        {fields.map((field) => (
+                            <label key={field.name} className="grid gap-1">
+                                {copy[field.name]}
+                                <Input
+                                    name={field.name}
+                                    defaultValue={profile[field.name] ?? ''}
+                                    required={field.required}
+                                    type={'type' in field ? field.type : 'text'}
+                                    inputMode={
+                                        'inputMode' in field
+                                            ? field.inputMode
+                                            : undefined
+                                    }
+                                    className="min-h-12"
+                                />
+                                <InputError message={errors[field.name]} />
+                            </label>
+                        ))}
+                        <Button disabled={processing} className="min-h-12">
+                            {copy.submit}
+                        </Button>
+                    </>
+                )}
+            </Form>
+            <ul className="divide-y">
+                {reviews.data.map((review) => (
+                    <li key={review.id} className="space-y-3 py-3">
+                        <p className="font-medium">
+                            {review.approved === null
+                                ? copy.pending
+                                : review.approved
+                                  ? copy.approved
+                                  : copy.rejected}
+                        </p>
+                        <dl className="grid grid-cols-2 gap-2 text-sm">
+                            {fields.map(({ name }) => (
+                                <div key={name}>
+                                    <dt>{copy[name]}</dt>
+                                    <dd>{review.profile[name] ?? '—'}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        {review.canDecide && (
+                            <div className="flex flex-wrap gap-2">
+                                {review.current ? (
+                                    <Form {...decide.form(review.id)}>
+                                        <input
+                                            type="hidden"
+                                            name="approved"
+                                            value="1"
+                                        />
+                                        <Button className="min-h-12">
+                                            {copy.approve}
+                                        </Button>
+                                    </Form>
+                                ) : (
+                                    <p className="text-sm">{copy.stale}</p>
+                                )}
+                                <Form {...decide.form(review.id)}>
+                                    <input
+                                        type="hidden"
+                                        name="approved"
+                                        value="0"
+                                    />
+                                    <Button
+                                        className="min-h-12"
+                                        variant="outline"
+                                    >
+                                        {copy.reject}
+                                    </Button>
+                                </Form>
+                            </div>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <div className="flex gap-4">
+                {reviews.prev_page_url && (
+                    <Link href={reviews.prev_page_url}>{copy.previous}</Link>
+                )}
+                {reviews.next_page_url && (
+                    <Link href={reviews.next_page_url}>{copy.next}</Link>
+                )}
+            </div>
+        </>
+    );
+}

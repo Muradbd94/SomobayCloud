@@ -8,6 +8,7 @@ use App\Actions\ProvisionAccount;
 use App\Auth\SocietyUserProvider;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
+use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define(ManageRoleAccess::PERMISSION, fn (User $user): bool => $user->hasPermission(ManageRoleAccess::PERMISSION));
         Gate::define(ProvisionAccount::PERMISSION, fn (User $user): bool => $user->hasPermission(ProvisionAccount::PERMISSION));
         Gate::define(ContributionPolicyController::PERMISSION, fn (User $user): bool => $user->hasPermission(ContributionPolicyController::PERMISSION));
+        Gate::define(SocietyProfileController::PERMISSION, fn (User $user): bool => $user->hasPermission(SocietyProfileController::PERMISSION));
         Gate::define(RegistrationReviewController::PERMISSION, fn (User $user): bool => $user->hasPermission(RegistrationReviewController::PERMISSION));
     }
 
