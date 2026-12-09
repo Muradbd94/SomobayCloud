@@ -21,7 +21,7 @@ class ContributionPolicyController extends Controller
     {
         return Inertia::render('settings/contribution-policy', [
             'copy' => __('contribution-policy'),
-            'versions' => $this->society()->contributionPolicies()->latest('effective_from')->paginate(20)->through(
+            'versions' => $this->society()->contributionPolicies()->latest('effective_from')->latest('id')->paginate(20)->through(
                 fn (ContributionPolicyVersion $version) => [
                     'id' => $version->getKey(),
                     'effectiveFrom' => $version->effective_from->toDateString(),
@@ -31,7 +31,9 @@ class ContributionPolicyController extends Controller
                     'shareUnit' => $version->share_unit_paisa,
                     'reference' => $version->approval_reference,
                     'approved' => $version->approved_at !== null,
-                    'canApprove' => $version->approved_at === null && $version->submitted_by !== null
+                    'rejected' => $version->rejected_at !== null,
+                    'rejectionReason' => $version->rejection_reason,
+                    'canApprove' => $version->approved_at === null && $version->rejected_at === null && $version->submitted_by !== null
                         && $version->submitted_by !== $request->user()->id,
                 ],
             ),
@@ -80,11 +82,26 @@ class ContributionPolicyController extends Controller
 
     public function approve(Request $request, ContributionPolicyVersion $policy): RedirectResponse
     {
-        DB::transaction(function () use ($request, $policy): void {
+        return $this->decide($request, $policy, null);
+    }
+
+    public function reject(Request $request, ContributionPolicyVersion $policy): RedirectResponse
+    {
+        $request->validate(['rejection_reason' => ['required', 'string', 'max:500']]);
+
+        return $this->decide($request, $policy, $request->string('rejection_reason')->toString());
+    }
+
+    private function decide(Request $request, ContributionPolicyVersion $policy, ?string $reason): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $policy, $reason): void {
             $version = $this->society()->contributionPolicies()->whereKey($policy->getKey())->lockForUpdate()->firstOrFail();
             abort_if($version->submitted_by === null || $version->submitted_by === $request->user()->id, 403);
-            abort_if($version->approved_at !== null, 409);
-            $version->forceFill(['approved_at' => now(), 'approved_by' => $request->user()->id])->save();
+            abort_if($version->approved_at !== null || $version->rejected_at !== null, 409);
+            $version->forceFill($reason === null
+                ? ['approved_at' => now(), 'approved_by' => $request->user()->id]
+                : ['rejected_at' => now(), 'rejected_by' => $request->user()->id, 'rejection_reason' => $reason]
+            )->save();
         });
 
         return to_route('contribution-policy.index');

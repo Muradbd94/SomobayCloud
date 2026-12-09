@@ -28,7 +28,9 @@ Added bilingual contribution policy proposals and independent approval. Staff en
 
 Added organization profile proposals for bilingual names and addresses, contacts, and the fiscal year start. Independent approval applies the profile and makes the approved organization name visible on the landing page. Stale proposals cannot overwrite a newer profile.
 
-Next, finish the remaining organization settings and support rejection or replacement of unapproved contribution policies.
+Added independent policy rejection with a recorded reason. A rejected proposal stays in the audit history and releases its effective month for a corrected submission. MySQL still permits only one pending or approved proposal per month and society.
+
+Next, finish the remaining organization settings before starting membership. Reverting the rejection migration after replacements exist requires a reviewed data migration because the earlier schema cannot represent several proposals for the same month.
 
 ## Verification
 
@@ -52,3 +54,4 @@ Next, finish the remaining organization settings and support rejection or replac
 - Applied the registration review migration to local MySQL. The 80-test suite passed with 479 assertions, including private evidence access and independent approval.
 - The MySQL suite passed 81 tests with 500 assertions, including policy submission with Bangla digits, rejection of invalid share units, duplicate dates, and independent approval.
 - The organization profile review migration ran on local MySQL. The suite passed 82 tests with 530 assertions, including independent decisions, stale proposal protection, and use of the approved name on the landing page.
+- The policy rejection migration ran on local MySQL. The suite passed 82 tests with 541 assertions, including rejection history, same-month replacement, and protection of approved versions.

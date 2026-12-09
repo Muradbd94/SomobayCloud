@@ -30,6 +30,7 @@ class Society extends Model
             ->where('effective_from', '<', $period->toImmutable()->addDay()->toDateString())
             ->where('approved_at', '<=', $knownAt ?? Date::now())
             ->whereNotNull('approved_by')
+            ->whereNull('rejected_at')
             ->where('approval_reference', '<>', '')
             ->where('monthly_amount_paisa', '>', 0)
             ->whereBetween('due_day', [1, 31])

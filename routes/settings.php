@@ -50,6 +50,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::get('/', [ContributionPolicyController::class, 'index'])->name('index');
             Route::post('/', [ContributionPolicyController::class, 'store'])->middleware('throttle:10,1')->name('store');
             Route::post('{policy}/approve', [ContributionPolicyController::class, 'approve'])->name('approve');
+            Route::post('{policy}/reject', [ContributionPolicyController::class, 'reject'])->name('reject');
         });
     Route::get('settings/preferences', [AccountPreferencesController::class, 'edit'])->name('account-preferences.edit');
     Route::post('settings/preferences/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])

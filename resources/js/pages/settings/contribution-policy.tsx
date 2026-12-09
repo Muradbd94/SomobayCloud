@@ -2,7 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { approve, store } from '@/routes/contribution-policy';
+import { approve, reject, store } from '@/routes/contribution-policy';
 
 const fields = [
     { name: 'effective_from', type: 'date' },
@@ -22,6 +22,8 @@ type Policy = {
     shareUnit: number | null;
     reference: string | null;
     approved: boolean;
+    rejected: boolean;
+    rejectionReason: string | null;
     canApprove: boolean;
 };
 
@@ -79,8 +81,18 @@ export default function ContributionPolicy({
                     <li className="space-y-2 py-3" key={version.id}>
                         <p className="font-medium">
                             {version.effectiveFrom} ·{' '}
-                            {version.approved ? copy.approved : copy.pending}
+                            {version.approved
+                                ? copy.approved
+                                : version.rejected
+                                  ? copy.rejected
+                                  : copy.pending}
                         </p>
+                        {version.rejectionReason && (
+                            <p className="text-sm">
+                                {copy.rejection_reason} ·{' '}
+                                {version.rejectionReason}
+                            </p>
+                        )}
                         <dl className="grid grid-cols-2 gap-2 text-sm">
                             {Object.entries({
                                 monthly_amount_paisa: version.amount,
@@ -104,6 +116,36 @@ export default function ContributionPolicy({
                                     >
                                         {copy.approve}
                                     </Button>
+                                )}
+                            </Form>
+                        )}
+                        {version.canApprove && (
+                            <Form
+                                {...reject.form(version.id)}
+                                className="grid gap-2"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <label className="grid gap-1 text-sm">
+                                            {copy.rejection_reason}
+                                            <Input
+                                                name="rejection_reason"
+                                                required
+                                                maxLength={500}
+                                                className="min-h-12"
+                                            />
+                                        </label>
+                                        <InputError
+                                            message={errors.rejection_reason}
+                                        />
+                                        <Button
+                                            className="min-h-12"
+                                            variant="outline"
+                                            disabled={processing}
+                                        >
+                                            {copy.reject}
+                                        </Button>
+                                    </>
                                 )}
                             </Form>
                         )}

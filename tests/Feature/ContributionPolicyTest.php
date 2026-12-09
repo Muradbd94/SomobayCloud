@@ -46,9 +46,23 @@ class ContributionPolicyTest extends TestCase
         $this->assertNull($society->effectiveContributionPolicy($period));
         $url = route('contribution-policy.approve', $policy);
         $this->post($url)->assertForbidden();
-        $this->actingAs($reviewer)->post($url)->assertRedirect(route('contribution-policy.index'));
+        $reject = route('contribution-policy.reject', $policy);
+        $this->post($reject, ['rejection_reason' => 'Invalid reference'])->assertForbidden();
+        $this->actingAs($reviewer)->post($reject)->assertSessionHasErrors('rejection_reason');
+        $this->post($reject, ['rejection_reason' => 'Invalid reference'])->assertRedirect(route('contribution-policy.index'));
         $this->post($url)->assertConflict();
-        $this->assertSame($policy->id, $society->effectiveContributionPolicy($period)?->id);
+        $this->assertNull($society->effectiveContributionPolicy($period));
+        $this->assertDatabaseHas('contribution_policy_versions', [
+            'id' => $policy->id, 'rejected_by' => $reviewer->id, 'rejection_reason' => 'Invalid reference',
+        ]);
+        $this->actingAs($maker)->post(route('contribution-policy.store'), [
+            ...$payload, 'approval_reference' => 'Corrected resolution 43',
+        ])->assertRedirect(route('contribution-policy.index'));
+        $replacement = ContributionPolicyVersion::query()->whereNull('rejected_at')->sole();
+        $this->actingAs($reviewer)->post(route('contribution-policy.approve', $replacement))->assertRedirect();
+        $this->post(route('contribution-policy.reject', $replacement), ['rejection_reason' => 'Too late'])->assertConflict();
+        $this->post(route('contribution-policy.store'), $payload)->assertSessionHasErrors('effective_from');
+        $this->assertSame($replacement->id, $society->effectiveContributionPolicy($period)?->id);
         $this->assertFalse($society->canAcceptLiveContributions($period));
     }
 
