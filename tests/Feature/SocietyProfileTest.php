@@ -40,7 +40,21 @@ class SocietyProfileTest extends TestCase
         $this->post($store, [...$fields, 'fiscal_start_month' => 2, 'fiscal_start_day' => 29])
             ->assertSessionHasErrors('fiscal_start_day');
         $this->post($store, [...$fields, 'date_style' => 'custom'])->assertSessionHasErrors('date_style');
-        $this->post($store, [...$fields, 'date_style' => 'long', 'default_locale' => 'en', 'logo' => UploadedFile::fake()->create('logo.png', 20, 'image/png')])->assertRedirect();
+        $favicon = route('society-media.show', 'favicon');
+        $banner = route('society-media.show', 'landing_image');
+        $loader = route('society-media.show', 'loader');
+        $this->post($store, [...$fields, 'favicon' => UploadedFile::fake()->create('bad.svg', 10, 'image/svg+xml')])
+            ->assertSessionHasErrors('favicon');
+        $this->post($store, [
+            ...$fields, 'date_style' => 'long', 'default_locale' => 'en',
+            'logo' => UploadedFile::fake()->create('logo.png', 20, 'image/png'),
+            'favicon' => UploadedFile::fake()->create('tab.png', 20, 'image/png'),
+            'landing_image' => UploadedFile::fake()->create('banner.jpg', 20, 'image/jpeg'),
+            'loader' => UploadedFile::fake()->create('loader.gif', 20, 'image/gif'),
+        ])->assertRedirect();
+        $this->get($favicon)->assertRedirect(asset('favicon.ico'));
+        $this->get($banner)->assertNotFound();
+        $this->get($loader)->assertRedirect(asset('images/tree-growth.gif'));
         $this->post($store, [...$fields, 'name_en' => 'Stale proposal'])->assertRedirect();
         [$first, $second] = SocietyProfileReview::query()->orderBy('id')->get()->all();
         $this->assertSame(0, Society::query()->sole()->profile_revision);
@@ -54,18 +68,35 @@ class SocietyProfileTest extends TestCase
             fn (AssertableInertia $page) => $page->component('settings/society-profile')->has('reviews.data', 2),
         );
         $this->get(route('society-profile.logo', $first))->assertOk();
+        $previewFavicon = route('society-profile.media', [$first, 'favicon']);
+        $this->get($previewFavicon)->assertOk();
+        $this->actingAs(User::factory()->create())->get($previewFavicon)->assertForbidden();
+        $this->actingAs($reviewer);
         $this->post(route('society-profile.decide', $first), ['approved' => true])->assertRedirect();
         $this->post(route('society-profile.decide', $second), ['approved' => true])->assertConflict();
         $this->post(route('society-profile.decide', $second), ['approved' => false])->assertRedirect();
         $this->post($store, $fields)->assertSessionHasErrors('revision');
         $this->assertSame('Test Cooperative', Society::query()->sole()->name_en);
         $this->get(route('society-logo.show'))->assertOk();
+        $this->get($favicon)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get($banner)->assertOk();
+        $this->get($loader)->assertOk();
         $this->get(route('account-preferences.edit'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('dateStyle', 'long'),
         );
         $this->get(route('home'))->assertInertia(
             fn (AssertableInertia $page) => $page->where('title', 'Test Cooperative')
-                ->where('locale', 'en')->where('logoUrl', route('society-logo.show')),
+                ->where('locale', 'en')->where('logoUrl', route('society-logo.show'))
+                ->where('landingImageUrl', $banner),
         );
+
+        $this->actingAs($maker)->post($store, [
+            ...$fields, 'revision' => 1, 'reset_media' => ['favicon' => true],
+        ])->assertRedirect();
+        $reset = SocietyProfileReview::query()->latest('id')->firstOrFail();
+        $this->get($favicon)->assertOk();
+        $this->actingAs($reviewer)->post(route('society-profile.decide', $reset), ['approved' => true])->assertRedirect();
+        $this->get($favicon)->assertRedirect(asset('favicon.ico'));
+        $this->get($banner)->assertOk();
     }
 }

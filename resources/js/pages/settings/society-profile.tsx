@@ -4,6 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { decide, store } from '@/routes/society-profile';
 
+const mediaSlots = [
+    { name: 'logo', accept: 'image/png,image/jpeg,image/webp' },
+    { name: 'favicon', accept: 'image/png,.ico' },
+    { name: 'touch_icon', accept: 'image/png' },
+    { name: 'landing_image', accept: 'image/png,image/jpeg,image/webp' },
+    { name: 'loader', accept: 'image/gif' },
+] as const;
+type Media = Record<(typeof mediaSlots)[number]['name'], string | null>;
+
 const fields = [
     { name: 'name_bn', required: true },
     { name: 'name_en', required: true },
@@ -28,13 +37,13 @@ type Review = {
     approved: boolean | null;
     current: boolean;
     canDecide: boolean;
-    logoUrl: string | null;
+    media: Media;
 };
 type Props = {
     copy: Record<string, string>;
     profile: Profile;
     revision: number;
-    logoUrl: string | null;
+    media: Media;
     reviews: {
         data: Review[];
         prev_page_url: string | null;
@@ -46,7 +55,7 @@ export default function SocietyProfile({
     copy,
     profile,
     revision,
-    logoUrl,
+    media,
     reviews,
 }: Props) {
     return (
@@ -107,23 +116,48 @@ export default function SocietyProfile({
                             </select>
                             <InputError message={errors.date_style} />
                         </label>
-                        <label className="grid gap-1">
-                            {copy.logo}
-                            {logoUrl && (
-                                <img
-                                    src={logoUrl}
-                                    alt=""
-                                    className="size-20 object-contain"
-                                />
-                            )}
-                            <Input
-                                name="logo"
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp"
-                                className="min-h-12"
-                            />
-                            <InputError message={errors.logo} />
-                        </label>
+                        <fieldset className="grid min-w-0 gap-4 rounded-2xl border p-4">
+                            <legend className="px-2 font-semibold">
+                                {copy.brand_media}
+                            </legend>
+                            <p className="text-sm text-muted-foreground">
+                                {copy.media_help}
+                            </p>
+                            {mediaSlots.map(({ name, accept }) => (
+                                <div
+                                    className="grid min-w-0 gap-2 border-b pb-3 last:border-0 last:pb-0"
+                                    key={name}
+                                >
+                                    <label className="grid gap-1">
+                                        {copy[name]}
+                                        {media[name] && (
+                                            <img
+                                                src={media[name]}
+                                                alt=""
+                                                loading="lazy"
+                                                className="h-16 max-w-full rounded-lg object-contain object-left"
+                                            />
+                                        )}
+                                        <Input
+                                            name={name}
+                                            type="file"
+                                            accept={accept}
+                                        />
+                                        <InputError message={errors[name]} />
+                                    </label>
+                                    {media[name] && (
+                                        <label className="flex min-h-12 items-center gap-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                name={`reset_media[${name}]`}
+                                                value="1"
+                                            />
+                                            {copy.reset_media_slot}
+                                        </label>
+                                    )}
+                                </div>
+                            ))}
+                        </fieldset>
                         <Button disabled={processing} className="min-h-12">
                             {copy.submit}
                         </Button>
@@ -162,13 +196,30 @@ export default function SocietyProfile({
                                 {copy[`date_${review.profile.date_style}`]}
                             </p>
                         )}
-                        {review.logoUrl && (
-                            <img
-                                src={review.logoUrl}
-                                alt={copy.logo}
-                                className="size-20 object-contain"
-                            />
-                        )}
+                        <div className="flex flex-wrap gap-3">
+                            {mediaSlots.map(
+                                ({ name }) =>
+                                    review.media[name] && (
+                                        <figure
+                                            key={name}
+                                            className="space-y-1 rounded-lg border p-2"
+                                        >
+                                            <img
+                                                src={
+                                                    review.media[name] ??
+                                                    undefined
+                                                }
+                                                alt=""
+                                                loading="lazy"
+                                                className="size-16 object-contain"
+                                            />
+                                            <figcaption className="text-xs">
+                                                {copy[name]}
+                                            </figcaption>
+                                        </figure>
+                                    ),
+                            )}
+                        </div>
                         {review.canDecide && (
                             <div className="flex flex-wrap gap-2">
                                 {review.current ? (

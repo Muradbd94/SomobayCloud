@@ -9,9 +9,8 @@
             html.dark { color-scheme: dark; background: #101b17; }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" href="{{ route('society-media.show', 'favicon') }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ route('society-media.show', 'touch_icon') }}">
 
         @fonts
 
@@ -30,7 +29,7 @@
         <template data-page-loader-image>
             <picture>
                 <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/tree-growth-still.png') }}">
-                <img src="{{ asset('images/tree-growth.gif') }}" alt="" width="64" height="64">
+                <img src="{{ route('society-media.show', 'loader') }}" alt="" width="64" height="64">
             </picture>
         </template>
     </body>

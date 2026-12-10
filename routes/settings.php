@@ -45,6 +45,8 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::post('/', [SocietyProfileController::class, 'store'])->middleware('throttle:10,1')->name('store');
             Route::post('{review}/decision', [SocietyProfileController::class, 'decide'])->name('decide');
             Route::get('{review}/logo', [SocietyProfileController::class, 'reviewLogo'])->name('logo');
+            Route::get('{review}/media/{slot}', [SocietyProfileController::class, 'reviewMedia'])
+                ->whereIn('slot', SocietyProfileController::MEDIA)->name('media');
         });
     Route::middleware(['can:'.ContributionPolicyController::PERMISSION, RequirePassword::using('password.confirm', 600)])
         ->prefix('settings/contribution-policy')->name('contribution-policy.')->group(function () {

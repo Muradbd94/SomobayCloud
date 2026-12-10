@@ -8,6 +8,7 @@ import { dashboard, login } from '@/routes';
 type Props = {
     title: string;
     logoUrl: string | null;
+    landingImageUrl: string | null;
     signIn: string;
     dashboardLabel: string;
     locale: string;
@@ -18,6 +19,7 @@ type Props = {
 export default function Welcome({
     title,
     logoUrl,
+    landingImageUrl,
     signIn,
     dashboardLabel,
     locale,
@@ -56,15 +58,25 @@ export default function Welcome({
                         <ArrowUpRight className="size-5" aria-hidden />
                     </Link>
                 </div>
-                <div className="brand-panel flex min-h-64 flex-col justify-between gap-10 rounded-3xl p-7 sm:min-h-96 sm:p-10">
-                    <Sprout
-                        className="size-12 stroke-[1.4] text-emerald-200"
-                        aria-hidden
+                {landingImageUrl ? (
+                    <img
+                        src={landingImageUrl}
+                        alt=""
+                        width={960}
+                        height={640}
+                        className="aspect-[3/2] w-full rounded-3xl bg-card object-cover"
                     />
-                    <p className="max-w-sm text-3xl leading-snug font-semibold sm:text-4xl">
-                        {ui.tagline}
-                    </p>
-                </div>
+                ) : (
+                    <div className="brand-panel flex min-h-64 flex-col justify-between gap-10 rounded-3xl p-7 sm:min-h-96 sm:p-10">
+                        <Sprout
+                            className="size-12 stroke-[1.4] text-emerald-200"
+                            aria-hidden
+                        />
+                        <p className="max-w-sm text-3xl leading-snug font-semibold sm:text-4xl">
+                            {ui.tagline}
+                        </p>
+                    </div>
+                )}
             </main>
         </div>
     );
