@@ -8,6 +8,7 @@ use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
 use App\Http\Controllers\Settings\MemberRegisterController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
+use App\Http\Controllers\Settings\MembershipPrintController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\MemberUndertakingController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
@@ -50,6 +51,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::post('undertakings/{undertaking}/decision', [MemberUndertakingController::class, 'decide'])
                 ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('undertakings-decide');
             Route::get('/', [MemberProfileController::class, 'show'])->name('show');
+            Route::get('print', [MembershipPrintController::class, 'member'])->name('print');
             Route::post('nominees', [MemberProfileController::class, 'store'])
                 ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('nominees-store');
             Route::post('nominees/{proposal}/decision', [MemberProfileController::class, 'decide'])
@@ -59,6 +61,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])
         ->prefix('membership/applications')->name('membership-applications.')->group(function () {
             Route::get('/', [MembershipApplicationController::class, 'index'])->name('index');
+            Route::get('{application}/print', [MembershipPrintController::class, 'application'])->name('print');
             Route::post('/', [MembershipApplicationController::class, 'store'])
                 ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('store');
             Route::post('{application}/documents', [MembershipReviewController::class, 'upload'])

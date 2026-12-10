@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Membership applications',
+    'print' => 'Print summary',
     'register' => 'Member register',
     'name_bn' => 'Bangla name',
     'name_en' => 'English name',

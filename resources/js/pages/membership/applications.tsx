@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { index as memberRegister } from '@/routes/member-register';
 import {
     download,
+    print as printApplication,
     review,
     store,
     upload,
@@ -103,6 +104,12 @@ export default function MembershipApplications({
                                 <p className="text-sm text-muted-foreground">
                                     {copy[application.status]}
                                 </p>
+                                <a
+                                    href={printApplication(application.id).url}
+                                    className="mr-4 inline-flex min-h-12 items-center font-medium text-primary underline"
+                                >
+                                    {copy.print}
+                                </a>
                                 {application.documentIds.map(
                                     (document, index) => (
                                         <a

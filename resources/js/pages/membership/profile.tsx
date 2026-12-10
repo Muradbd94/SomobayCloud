@@ -5,7 +5,12 @@ import UndertakingsPanel from '@/components/member-undertakings-panel';
 import type { UndertakingsProps } from '@/components/member-undertakings-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { index, nomineesDecide, nomineesStore } from '@/routes/member-register';
+import {
+    index,
+    nomineesDecide,
+    nomineesStore,
+    print as printMember,
+} from '@/routes/member-register';
 
 type Nominee = { name: string; relationship: string; share: number };
 type Copy = Record<string, string>;
@@ -161,6 +166,12 @@ export default function MemberProfile({
             >
                 {copy.register}
             </Link>
+            <a
+                href={printMember(member.id).url}
+                className="ml-4 inline-flex min-h-12 items-center font-medium text-primary underline"
+            >
+                {copy.print}
+            </a>
             <UndertakingsPanel
                 {...undertakings}
                 memberId={member.id}

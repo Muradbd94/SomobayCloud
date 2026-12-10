@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Member profile',
+    'print' => 'Print summary',
     'register' => 'Member register',
     'current' => 'Approved nominees',
     'none' => 'No nominees have been approved.',

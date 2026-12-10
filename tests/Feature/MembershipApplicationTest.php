@@ -72,6 +72,16 @@ class MembershipApplicationTest extends TestCase
             fn (AssertableInertia $page) => $page->has('members.data', 0),
         );
         $profile = route('member-register.show', $member);
+        $applicationPrint = route('membership-applications.print', $application);
+        $memberPrint = route('member-register.print', $member);
+        $this->get($applicationPrint)->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex')
+            ->assertSee('lang="bn"', escape: false)
+            ->assertSeeText($application->name_bn)
+            ->assertDontSee('0123456789');
+        $this->get($memberPrint)->assertOk()
+            ->assertSeeText($member->member_number)
+            ->assertDontSee('0123456789');
         $store = route('member-register.nominees-store', $member);
         $nominees = [
             ['name' => 'Test Nominee A', 'relationship' => 'Sibling', 'share' => 6000],
@@ -136,7 +146,11 @@ class MembershipApplicationTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get(route('member-register.index'))->assertForbidden();
         $this->get($downloadUndertaking)->assertForbidden();
+        $this->get($applicationPrint)->assertForbidden();
+        $this->get($memberPrint)->assertForbidden();
         $this->get($profile)->assertForbidden();
+        $this->actingAs($intake)->withSession(['auth.password_confirmed_at' => 0])
+            ->get($memberPrint)->assertRedirect(route('password.confirm'));
         $this->assertDatabaseCount('members', 1);
         $this->assertDatabaseCount('membership_application_events', 2);
         $this->assertDatabaseCount('users', 4);
