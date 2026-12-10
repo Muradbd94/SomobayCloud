@@ -40,6 +40,14 @@ class MemberProfileController extends Controller
                     'canApprove' => $record->base_revision === $undertakingRevision,
                 ]),
             'copy' => __('member-profile'),
+            'details' => collect($current->application?->only([
+                'father_name', 'mother_name', 'spouse_name', 'occupation',
+                'alternate_mobile', 'present_address', 'permanent_address',
+            ]) ?? [])->filter(fn ($value): bool => filled($value))
+                ->map(fn (string $value, string $field): array => [
+                    'label' => __('membership-applications.'.$field),
+                    'value' => $value,
+                ])->values()->all(),
             'member' => [
                 'id' => $current->getKey(),
                 'number' => $current->member_number,

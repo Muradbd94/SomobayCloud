@@ -22,6 +22,16 @@ const fields = [
     { name: 'national_id', type: 'text', required: true },
 ] as const;
 
+const additionalFields = [
+    { name: 'father_name', maxLength: 255 },
+    { name: 'mother_name', maxLength: 255 },
+    { name: 'spouse_name', maxLength: 255 },
+    { name: 'occupation', maxLength: 120 },
+    { name: 'alternate_mobile', maxLength: 25 },
+    { name: 'present_address', maxLength: 500 },
+    { name: 'permanent_address', maxLength: 500 },
+] as const;
+
 type Props = {
     copy: Record<string, string>;
     canIntake: boolean;
@@ -84,6 +94,36 @@ export default function MembershipApplications({
                                     <InputError message={errors[name]} />
                                 </label>
                             ))}
+                            <details className="rounded-xl border px-3 sm:col-span-2">
+                                <summary className="min-h-12 cursor-pointer py-3 font-medium">
+                                    {copy.additional_details}
+                                </summary>
+                                <div className="grid gap-3 pb-4 sm:grid-cols-2">
+                                    {additionalFields.map(
+                                        ({ name, maxLength }) => (
+                                            <label
+                                                key={name}
+                                                className="grid gap-1"
+                                            >
+                                                {copy[name]}
+                                                <Input
+                                                    name={name}
+                                                    type={
+                                                        name ===
+                                                        'alternate_mobile'
+                                                            ? 'tel'
+                                                            : 'text'
+                                                    }
+                                                    maxLength={maxLength}
+                                                />
+                                                <InputError
+                                                    message={errors[name]}
+                                                />
+                                            </label>
+                                        ),
+                                    )}
+                                </div>
+                            </details>
                             <Button disabled={processing} className="min-h-12">
                                 {copy.submit}
                             </Button>

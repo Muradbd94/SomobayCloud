@@ -39,8 +39,13 @@ class MembershipApplicationTest extends TestCase
         $this->post(route('membership-applications.store'), [
             'name_bn' => 'আবেদনকারী', 'mobile' => '01700000042',
             'date_of_birth' => '1990-01-02', 'national_id' => '0123456789',
+            'occupation' => 'Grower', 'alternate_mobile' => '+৮৮০১৮০০০০০০৪২',
+            'present_address' => 'Private test address',
         ])->assertRedirect();
         $application = MembershipApplication::query()->sole();
+        $this->assertSame('01800000042', $application->alternate_mobile);
+        $this->get(route('membership-applications.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('applications.data.0.present_address')->missing('applications.data.0.alternate_mobile'));
         $decision = route('membership-applications.review', $application);
         $this->post($decision, ['decision' => 'verified'])->assertConflict();
         $this->post(route('membership-applications.upload', $application), [
@@ -77,6 +82,11 @@ class MembershipApplicationTest extends TestCase
             fn (AssertableInertia $page) => $page->has('members.data', 0),
         );
         $profile = route('member-register.show', $member);
+        $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('details', 3)
+            ->where('details.0.value', 'Grower')
+            ->where('details.1.value', '01800000042')
+            ->where('details.2.value', 'Private test address'));
         $applicationPrint = route('membership-applications.print', $application);
         $memberPrint = route('member-register.print', $member);
         $this->get($applicationPrint)->assertOk()
@@ -86,6 +96,7 @@ class MembershipApplicationTest extends TestCase
             ->assertDontSee('0123456789');
         $this->get($memberPrint)->assertOk()
             ->assertSeeText($member->member_number)
+            ->assertDontSee('Private test address')
             ->assertDontSee('0123456789');
         $store = route('member-register.nominees-store', $member);
         $nominees = [

@@ -16,6 +16,7 @@ import {
 type Nominee = { name: string; relationship: string; share: number };
 type Copy = Record<string, string>;
 type Props = UndertakingsProps & {
+    details: { label: string; value: string }[];
     copy: Copy;
     member: {
         id: number;
@@ -151,6 +152,7 @@ export default function MemberProfile({
     canManage,
     nominees,
     proposals,
+    details,
     ...undertakings
 }: Props) {
     return (
@@ -174,6 +176,28 @@ export default function MemberProfile({
             >
                 {copy.print}
             </a>
+            {details.length > 0 && (
+                <section
+                    className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6"
+                    aria-labelledby="member-details"
+                >
+                    <h2 id="member-details" className="text-lg font-semibold">
+                        {copy.details}
+                    </h2>
+                    <dl className="grid gap-3 sm:grid-cols-2">
+                        {details.map(({ label, value }) => (
+                            <div key={label} className="min-w-0 border-t pt-2">
+                                <dt className="text-sm text-muted-foreground">
+                                    {label}
+                                </dt>
+                                <dd className="break-words">
+                                    <bdi>{value}</bdi>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            )}
             <UndertakingsPanel
                 {...undertakings}
                 memberId={member.id}

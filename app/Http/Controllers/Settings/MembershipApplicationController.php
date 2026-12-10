@@ -44,10 +44,12 @@ class MembershipApplicationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $mobile = $request->input('mobile');
-        $identifier = is_string($mobile) ? LoginIdentifier::parse($mobile) : null;
-        if ($identifier !== null && $identifier['column'] === 'mobile') {
-            $request->merge(['mobile' => $identifier['value']]);
+        foreach (['mobile', 'alternate_mobile'] as $field) {
+            $mobile = $request->input($field);
+            $identifier = is_string($mobile) ? LoginIdentifier::parse($mobile) : null;
+            if ($identifier !== null && $identifier['column'] === 'mobile') {
+                $request->merge([$field => $identifier['value']]);
+            }
         }
 
         $nationalId = $request->input('national_id');
@@ -64,6 +66,13 @@ class MembershipApplicationController extends Controller
             'mobile' => ['required', 'string', 'regex:/^01[0-9]{9}$/D'],
             'email' => ['nullable', 'email', 'max:255'],
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before:today'],
+            'father_name' => ['nullable', 'string', 'max:255'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'spouse_name' => ['nullable', 'string', 'max:255'],
+            'occupation' => ['nullable', 'string', 'max:120'],
+            'alternate_mobile' => ['nullable', 'string', 'regex:/^01[0-9]{9}$/D', 'different:mobile'],
+            'present_address' => ['nullable', 'string', 'max:500'],
+            'permanent_address' => ['nullable', 'string', 'max:500'],
             'national_id' => ['required', 'string', 'regex:/^(?:[0-9]{10}|[0-9]{13}|[0-9]{17})$/D'],
         ]);
 

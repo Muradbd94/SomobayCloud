@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'details' => 'Member details',
     'title' => 'Member profile',
     'print' => 'Print summary',
     'register' => 'Member register',
