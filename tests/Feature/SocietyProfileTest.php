@@ -54,7 +54,7 @@ class SocietyProfileTest extends TestCase
         ])->assertRedirect();
         $this->get($favicon)->assertRedirect(asset('favicon.ico'));
         $this->get($banner)->assertNotFound();
-        $this->get($loader)->assertRedirect(asset('images/tree-growth.gif'));
+        $this->get($loader)->assertRedirect(asset('images/cooperative-loader.jpg'));
         $this->post($store, [...$fields, 'name_en' => 'Stale proposal'])->assertRedirect();
         [$first, $second] = SocietyProfileReview::query()->orderBy('id')->get()->all();
         $this->assertSame(0, Society::query()->sole()->profile_revision);

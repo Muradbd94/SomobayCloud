@@ -26,7 +26,7 @@ class SocietyProfileController extends Controller
     private const MEDIA_DEFAULTS = [
         'favicon' => 'favicon.ico',
         'touch_icon' => 'apple-touch-icon.png',
-        'loader' => 'images/tree-growth.gif',
+        'loader' => 'images/cooperative-loader.jpg',
     ];
 
     private const FIELDS = [

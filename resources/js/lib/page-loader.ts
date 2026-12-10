@@ -43,7 +43,7 @@ export function startPageLoader() {
         timer = undefined;
         if (!loader.hidden) {
             loader.hidden = true;
-            loader.querySelector('picture')?.remove();
+            loader.querySelector('[data-page-loader-art]')?.remove();
             status.textContent = '';
         }
     };

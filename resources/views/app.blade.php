@@ -27,10 +27,12 @@
             <span data-page-loader-label></span>
         </div>
         <template data-page-loader-image>
-            <picture>
-                <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/tree-growth-still.png') }}">
-                <img src="{{ route('society-media.show', 'loader') }}" alt="" width="64" height="64">
-            </picture>
+            <span class="page-loader-mark" data-page-loader-art>
+                <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/cooperative-loader.jpg') }}">
+                    <img src="{{ route('society-media.show', 'loader') }}" alt="" width="44" height="44">
+                </picture>
+            </span>
         </template>
     </body>
 </html>
