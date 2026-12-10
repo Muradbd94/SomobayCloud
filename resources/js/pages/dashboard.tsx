@@ -11,7 +11,7 @@ export default function Dashboard() {
             <Head title={ui.overview} />
             <section className="brand-panel flex items-start justify-between gap-4 rounded-3xl p-6 sm:p-9">
                 <div className="min-w-0 space-y-2">
-                    <p className="text-sm font-semibold text-emerald-100">
+                    <p className="text-sm font-semibold text-[#f5dfae]">
                         {ui.welcome}
                     </p>
                     <h1 className="text-3xl font-semibold break-words sm:text-5xl">
@@ -32,7 +32,7 @@ export default function Dashboard() {
                         <Link
                             key={href.url}
                             href={href}
-                            className="group flex min-h-20 items-center gap-3 rounded-2xl border bg-card p-4 font-semibold shadow-xs transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            className="group flex min-h-18 items-center gap-3 rounded-2xl border bg-card p-4 font-semibold shadow-xs transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
                                 <Icon className="size-5" aria-hidden />

@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
+import WorkspacePageHeader from '@/components/workspace-page-header';
+import WorkspaceStatus from '@/components/workspace-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index as memberRegister } from '@/routes/member-register';
@@ -45,21 +47,22 @@ export default function MembershipApplications({
     canIntake,
 }: Props) {
     return (
-        <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
+        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-7">
             <Head title={copy.title} />
-            <h1 className="text-2xl font-semibold">{copy.title}</h1>
-            <Link
-                href={memberRegister()}
-                className="inline-flex min-h-12 items-center underline"
-            >
-                {copy.register}
-            </Link>
+            <WorkspacePageHeader
+                title={copy.title}
+                action={
+                    <Button variant="outline" asChild>
+                        <Link href={memberRegister()}>{copy.register}</Link>
+                    </Button>
+                }
+            />
             {canIntake && (
                 <Form
                     {...store.form()}
                     resetOnSuccess
                     resetOnError={['national_id']}
-                    className="grid gap-3 rounded-lg border p-4"
+                    className="grid gap-4 rounded-2xl border bg-card p-4 shadow-xs sm:grid-cols-2 sm:p-6"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -93,17 +96,26 @@ export default function MembershipApplications({
                 {applications.data.length === 0 ? (
                     <p>{copy.empty}</p>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="grid gap-3">
                         {applications.data.map((application) => (
-                            <li key={application.id} className="p-4">
-                                <p className="font-medium">
+                            <li
+                                key={application.id}
+                                className="min-w-0 rounded-2xl border bg-card p-4 shadow-xs"
+                            >
+                                <p className="font-semibold break-words">
                                     {application.name_bn}
                                     {application.name_en &&
                                         ` · ${application.name_en}`}
                                 </p>
-                                <p className="text-sm text-muted-foreground">
-                                    {copy[application.status]}
-                                </p>
+                                <div className="mt-2">
+                                    <WorkspaceStatus
+                                        label={
+                                            copy[application.status] ??
+                                            application.status
+                                        }
+                                        status={application.status}
+                                    />
+                                </div>
                                 <a
                                     href={printApplication(application.id).url}
                                     className="mr-4 inline-flex min-h-12 items-center font-medium text-primary underline"
@@ -236,6 +248,6 @@ export default function MembershipApplications({
                     )}
                 </div>
             </section>
-        </main>
+        </div>
     );
 }

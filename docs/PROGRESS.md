@@ -83,3 +83,9 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - Local Chrome verified Bangla and English rendering, mobile and desktop layout, sign-in rendering, and Light/Dark persistence. The MySQL suite passed 85 tests with 689 assertions. Frontend build, type checking, lint, Pint, and PHPStan passed.
 - Applied the undertaking migration to local MySQL. The MySQL suite passed 85 tests with 740 assertions, including private downloads, independent decisions, stale submissions, preservation of older PDFs, and replacement of the current version. Build, type checking, lint, Pint, and PHPStan passed.
 - Chrome exported a one-page PDF from a synthetic Bangla member summary. The MySQL suite passed 85 tests with 753 assertions, including print authorization, password confirmation, and National ID exclusion. Build, type checking, lint, Pint, and PHPStan passed for this slice.
+
+## Mobile-first redesign
+
+- Applied the emerald palette and bundled Hind Siliguri and Inter. Added mobile bottom navigation for the routes available to each account and kept the desktop sidebar, Light, and Dark options.
+- Updated member register cards, application forms and status labels, and member profile headings. Financial dashboard sections and member banking navigation depend on the corresponding modules.
+- Chrome checked the landing page, sign-in, dashboard, appearance settings, register, and applications at 320, 360, 375, 390, 414, 768, 1024, and 1440 pixels. The mobile drawer and Dark mode passed. The build, TypeScript, Pint, and PHPStan passed. MySQL ran 85 tests with 753 assertions.

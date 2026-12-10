@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,10 +14,11 @@ import {
 import { useWorkspaceNavigation } from '@/hooks/use-workspace-navigation';
 
 export function AppSidebar() {
+    const { ui } = usePage().props;
     const { actions, overview } = useWorkspaceNavigation();
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" mobileLabel={ui.workspace}>
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

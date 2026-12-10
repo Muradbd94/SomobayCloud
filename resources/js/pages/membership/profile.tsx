@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
+import WorkspacePageHeader from '@/components/workspace-page-header';
 import UndertakingsPanel from '@/components/member-undertakings-panel';
 import type { UndertakingsProps } from '@/components/member-undertakings-panel';
 import { Button } from '@/components/ui/button';
@@ -153,22 +154,23 @@ export default function MemberProfile({
     ...undertakings
 }: Props) {
     return (
-        <main className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
+        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
             <Head title={copy.title} />
-            <h1 className="text-2xl font-semibold">{member.nameBn}</h1>
+            <WorkspacePageHeader
+                title={member.nameBn}
+                action={
+                    <Button variant="outline" asChild>
+                        <Link href={index()}>{copy.register}</Link>
+                    </Button>
+                }
+            />
             {member.nameEn && <p>{member.nameEn}</p>}
             <p className="text-sm">
                 <bdi>{member.number}</bdi> · <bdi>{member.mobile}</bdi>
             </p>
-            <Link
-                href={index()}
-                className="inline-flex min-h-12 items-center underline"
-            >
-                {copy.register}
-            </Link>
             <a
                 href={printMember(member.id).url}
-                className="ml-4 inline-flex min-h-12 items-center font-medium text-primary underline"
+                className="inline-flex min-h-12 items-center font-medium text-primary underline"
             >
                 {copy.print}
             </a>
@@ -274,6 +276,6 @@ export default function MemberProfile({
                     )}
                 </div>
             </section>
-        </main>
+        </div>
     );
 }
