@@ -1,0 +1,9 @@
+# Accounting rules
+
+Journal lines are the source of truth for posted balances. Positive integer paisa values carry either a debit or a credit. Each entry balances, records its effective date separately from its posting timestamp, and belongs to one society and one explicitly opened accounting month.
+
+An entry uses one line per account. Workflow services combine amounts for the same account before posting. A line can hold up to 1,000,000,000,000 paisa, and an entry can hold up to 1,000 lines. The source reference is a case-insensitive identifier scoped to the society. A retry with the same date and lines returns the existing entry, while a changed payload under the same reference is rejected.
+
+Posting requires the explicit `accounting.post` permission. The seeder creates the permission without granting it. Posts for a society are serialized and cash accounts flagged for nonnegative balances are checked at every affected effective date, including dates after a backdated posting. A missing period, review period, closed period, or locked period rejects a new post.
+
+The posting action currently has no public route or live collection integration. Approved chart configuration, period administration, linked reversals, admission fee and share posting, and reconciliation remain pending. Workflow-specific authorization, approved recognition rules, and independent review are required before connecting a live financial workflow.

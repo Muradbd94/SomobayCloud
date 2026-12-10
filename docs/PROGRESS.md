@@ -103,3 +103,9 @@ Reverting the policy rejection migration after replacements exist requires a rev
 - Applied the optional profile columns to local MySQL. All 88 tests passed with 846 assertions, including mobile normalization and private profile display. Build, types, lint, Pint, and PHPStan passed.
 - Added a bilingual admission timeline to authorized member profiles. It shows submission, document verification, independent approval, the current member status, and links to evidence through the existing protected download route. Activation remains pending the authorized admission fee and share processing workflow.
 - The MySQL suite passed 88 tests with 856 assertions. The final date serialization change was rechecked by both membership feature tests with 236 assertions. Build, type checking, Pint, lint, and PHPStan passed.
+
+## Accounting foundation
+
+- Added the minimum ledger foundation ahead of admission fee and share processing. MySQL now has ledger accounts, monthly periods, journal entries, and journal lines. The posting action enforces authorization, balanced whole-paisa amounts, society and period checks, idempotent source references, and nonnegative effective-day cash balances.
+- Applied the empty tables and registered the ungranted ledger permission in local MySQL. The MySQL suite passed 92 tests with 868 assertions. Pint and PHPStan passed.
+- Approved chart setup, period management, linked reversals, and reconciliation remain pending. No live operation uses the posting action yet.

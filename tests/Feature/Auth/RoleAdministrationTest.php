@@ -52,7 +52,7 @@ class RoleAdministrationTest extends TestCase
         $role = Role::query()->where('code', 'general-secretary')->firstOrFail();
         $member = Role::query()->where('code', 'member')->firstOrFail();
         $authority = Permission::query()->where('code', ManageRoleAccess::PERMISSION)->firstOrFail();
-        $unheld = Permission::query()->create(['code' => 'accounting.post']);
+        $unheld = Permission::query()->where('code', 'accounting.post')->firstOrFail();
         $subject->roles()->attach($member);
 
         $this->actingAs($subject)->get(route('role-access.index'))->assertForbidden();
