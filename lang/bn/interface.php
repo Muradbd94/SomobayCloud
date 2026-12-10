@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'loading_page' => 'পেজ লোড হচ্ছে…',
     'light' => 'আলোকিত',
     'dark' => 'অন্ধকার',
     'theme' => 'থিম',

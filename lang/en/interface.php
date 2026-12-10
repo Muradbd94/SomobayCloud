@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'loading_page' => 'Loading page…',
     'light' => 'Light',
     'dark' => 'Dark',
     'theme' => 'Appearance',

@@ -23,5 +23,15 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        <span class="sr-only" role="status" aria-atomic="true" data-page-loader-status></span>
+        <div class="page-loader" data-page-loader data-bn="{{ __('interface.loading_page', [], 'bn') }}" data-en="{{ __('interface.loading_page', [], 'en') }}" aria-hidden="true" hidden>
+            <span data-page-loader-label></span>
+        </div>
+        <template data-page-loader-image>
+            <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/tree-growth-still.png') }}">
+                <img src="{{ asset('images/tree-growth.gif') }}" alt="" width="64" height="64">
+            </picture>
+        </template>
     </body>
 </html>
