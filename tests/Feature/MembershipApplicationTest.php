@@ -58,6 +58,11 @@ class MembershipApplicationTest extends TestCase
         $this->post($decision, ['decision' => 'approved'])->assertConflict();
         $this->assertSame('approved', $application->refresh()->status);
         $member = $application->member()->sole();
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('dashboard')
+            ->where('membershipOverview.registered', 1)
+            ->where('membershipOverview.awaitingVerification', 0)
+            ->where('membershipOverview.awaitingDecision', 0));
         $this->assertSame('KPS-'.$application->id, $member->member_number);
         $this->assertSame('approved', $member->status);
         foreach (['আবেদন', '+৮৮০১৭০০০০০০৪২', $member->member_number] as $search) {
@@ -149,6 +154,8 @@ class MembershipApplicationTest extends TestCase
         $this->get($applicationPrint)->assertForbidden();
         $this->get($memberPrint)->assertForbidden();
         $this->get($profile)->assertForbidden();
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('dashboard')->where('membershipOverview', null));
         $this->actingAs($intake)->withSession(['auth.password_confirmed_at' => 0])
             ->get($memberPrint)->assertRedirect(route('password.confirm'));
         $this->assertDatabaseCount('members', 1);

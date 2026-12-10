@@ -3,6 +3,7 @@
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -43,7 +44,7 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
     ->whereIn('locale', ['bn', 'en'])->name('locale.update');
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('membership/register', [MemberRegisterController::class, 'index'])
         ->middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])

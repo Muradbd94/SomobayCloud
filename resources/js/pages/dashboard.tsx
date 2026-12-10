@@ -1,49 +1,144 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Sprout } from 'lucide-react';
+import {
+    ArrowUpRight,
+    ClipboardCheck,
+    ClipboardList,
+    Sprout,
+    Users,
+} from 'lucide-react';
 import { useWorkspaceNavigation } from '@/hooks/use-workspace-navigation';
+import { index as membershipApplications } from '@/routes/membership-applications';
 
-export default function Dashboard() {
-    const { auth, ui } = usePage().props;
+type Props = {
+    membershipOverview: {
+        registered: number;
+        awaitingVerification: number;
+        awaitingDecision: number;
+    } | null;
+};
+
+export default function Dashboard({ membershipOverview }: Props) {
+    const { auth, appLocale, ui, societyBrand } = usePage().props;
     const { actions } = useWorkspaceNavigation();
+    const number = new Intl.NumberFormat(
+        appLocale === 'bn' ? 'bn-BD' : 'en-BD',
+    );
+    const memberNumber =
+        typeof auth.user.member_number === 'string'
+            ? auth.user.member_number
+            : null;
 
     return (
-        <div className="mx-auto w-full max-w-7xl space-y-8 p-4 sm:p-7 lg:p-10">
+        <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:space-y-7 sm:p-7 lg:p-10">
             <Head title={ui.overview} />
-            <section className="brand-panel flex items-start justify-between gap-4 rounded-3xl p-6 sm:p-9">
-                <div className="min-w-0 space-y-2">
-                    <p className="text-sm font-semibold text-[#f5dfae]">
+
+            <header className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="text-sm font-medium text-muted-foreground">
                         {ui.welcome}
                     </p>
-                    <h1 className="text-3xl font-semibold break-words sm:text-5xl">
+                    <h1 className="text-2xl leading-snug font-semibold break-words sm:text-3xl">
                         {auth.user.name}
                     </h1>
                 </div>
-                <Sprout
-                    className="size-11 shrink-0 stroke-[1.4] text-emerald-200 sm:size-16"
-                    aria-hidden
-                />
-            </section>
-            <section className="space-y-4" aria-labelledby="dashboard-actions">
-                <h2 id="dashboard-actions" className="text-xl font-semibold">
+                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent text-primary md:size-12">
+                    {societyBrand.logoUrl ? (
+                        <img
+                            src={societyBrand.logoUrl}
+                            alt=""
+                            className="size-full bg-white object-contain p-1"
+                        />
+                    ) : (
+                        <Sprout className="size-6" aria-hidden />
+                    )}
+                </span>
+            </header>
+
+            {membershipOverview ? (
+                <section
+                    className="space-y-3"
+                    aria-labelledby="membership-overview"
+                >
+                    <div className="brand-panel flex items-center justify-between gap-3 rounded-2xl p-5 sm:p-7">
+                        <div className="min-w-0">
+                            <h2
+                                id="membership-overview"
+                                className="text-sm font-semibold text-emerald-100"
+                            >
+                                {ui.registered_members}
+                            </h2>
+                            <p className="mt-1 text-4xl font-semibold tabular-nums sm:text-5xl">
+                                {number.format(membershipOverview.registered)}
+                            </p>
+                        </div>
+                        <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-white/25 bg-white/10 text-emerald-100">
+                            <Users className="size-7" aria-hidden />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                        {[
+                            {
+                                label: ui.awaiting_verification,
+                                value: membershipOverview.awaitingVerification,
+                                Icon: ClipboardList,
+                            },
+                            {
+                                label: ui.awaiting_decision,
+                                value: membershipOverview.awaitingDecision,
+                                Icon: ClipboardCheck,
+                            },
+                        ].map(({ label, value, Icon }) => (
+                            <Link
+                                key={label}
+                                href={membershipApplications()}
+                                className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border bg-card p-3 shadow-xs hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring sm:p-4"
+                            >
+                                <Icon
+                                    className="size-5 text-primary"
+                                    aria-hidden
+                                />
+                                <span className="text-sm leading-snug font-medium break-words text-muted-foreground">
+                                    {label}
+                                </span>
+                                <span className="text-xl font-semibold tabular-nums">
+                                    {number.format(value)}
+                                </span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            ) : (
+                memberNumber && (
+                    <section className="brand-panel rounded-2xl p-5 sm:p-7">
+                        <h2 className="text-sm font-semibold text-emerald-100">
+                            {ui.member_number}
+                        </h2>
+                        <p className="mt-1 text-2xl font-semibold break-words tabular-nums">
+                            <bdi>{memberNumber}</bdi>
+                        </p>
+                    </section>
+                )
+            )}
+
+            <section className="space-y-3" aria-labelledby="dashboard-actions">
+                <h2 id="dashboard-actions" className="text-lg font-semibold">
                     {ui.quick_actions}
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
                     {actions.map(({ title, href, icon: Icon }) => (
                         <Link
                             key={href.url}
                             href={href}
-                            className="group flex min-h-18 items-center gap-3 rounded-2xl border bg-card p-4 font-semibold shadow-xs transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            className="group flex min-h-22 min-w-0 flex-col items-start justify-center gap-2 rounded-2xl border bg-accent p-3 text-sm leading-snug font-semibold text-accent-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring sm:p-4"
                         >
-                            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-                                <Icon className="size-5" aria-hidden />
+                            <span className="flex w-full items-center justify-between gap-2 text-primary">
+                                <Icon className="size-5 shrink-0" aria-hidden />
+                                <ArrowUpRight
+                                    className="size-4 shrink-0"
+                                    aria-hidden
+                                />
                             </span>
-                            <span className="min-w-0 flex-1 break-words">
-                                {title}
-                            </span>
-                            <ArrowUpRight
-                                className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
-                                aria-hidden
-                            />
+                            <span className="break-words">{title}</span>
                         </Link>
                     ))}
                 </div>
