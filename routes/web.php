@@ -3,6 +3,7 @@
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Settings\MemberUndertakingController;
 use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Controllers\Settings\SocietyProfileController;
+use App\Http\Controllers\SocietyProfitLossController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use App\Models\Society;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -45,6 +47,10 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('reports/profit-loss', SocietyProfitLossController::class)
+        ->middleware(["can:permission,'".SocietyProfitLoss::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('reports.profit-loss.index');
 
     Route::get('membership/register', [MemberRegisterController::class, 'index'])
         ->middleware(['can:'.MembershipReviewController::VIEW, RequirePassword::using('password.confirm', 600)])

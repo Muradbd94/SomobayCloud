@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
@@ -58,6 +59,9 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'profitLossLabel' => $request->user()?->hasPermission(SocietyProfitLoss::PERMISSION)
+                ? __('profit-loss.title')
+                : null,
             'accountPreferencesLabel' => __('account-preferences.title'),
             'membershipApplicationsLabel' => $request->user()?->can(MembershipReviewController::VIEW)
                 ? __('membership-applications.title')

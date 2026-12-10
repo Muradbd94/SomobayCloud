@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    ChartNoAxesCombined,
     ClipboardList,
     ContactRound,
     LayoutGrid,
@@ -14,11 +15,18 @@ import { index as memberAccountAccess } from '@/routes/member-account-access';
 import { index as memberRegister } from '@/routes/member-register';
 import { index as membershipApplications } from '@/routes/membership-applications';
 import { edit as profile } from '@/routes/profile';
+import { index as profitLoss } from '@/routes/reports/profit-loss';
 import { index as roleAccess } from '@/routes/role-access';
 
 export function useWorkspaceNavigation() {
-    const { auth, ui, membershipApplicationsLabel } = usePage().props;
+    const { auth, ui, membershipApplicationsLabel, profitLossLabel } =
+        usePage().props;
     const actions = [
+        {
+            title: profitLossLabel,
+            href: profitLoss(),
+            icon: ChartNoAxesCombined,
+        },
         {
             title: membershipApplicationsLabel,
             href: membershipApplications(),

@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             localeCsrfToken: string;
             societyBrand: { name: string; logoUrl: string | null };
             ui: Record<string, string>;
+            profitLossLabel: string | null;
             auth: Auth;
             appLocale: 'bn' | 'en';
             accountPreferencesLabel: string;

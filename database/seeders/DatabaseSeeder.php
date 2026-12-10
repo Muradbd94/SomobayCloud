@@ -6,6 +6,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
+use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
@@ -24,6 +25,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ManageRoleAccess::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ProvisionAccount::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => PostJournal::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => SocietyProfitLoss::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ContributionPolicyController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipApplicationController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipReviewController::PERMISSION]);

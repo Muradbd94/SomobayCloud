@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\PostJournal;
+use App\Actions\SocietyProfitLoss;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Society;
@@ -12,6 +13,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -111,6 +113,55 @@ class JournalPostingTest extends TestCase
             $this->assertDatabaseCount('journal_entries', 0);
             $this->assertDatabaseCount('journal_lines', 0);
         }
+    }
+
+    public function test_society_profit_and_loss_uses_only_posted_income_and_expense_in_the_selected_dates(): void
+    {
+        $profit = app(SocietyProfitLoss::class);
+        $poster = app(PostJournal::class);
+        $accounts = [];
+        foreach (['income', 'expense', 'asset', 'liability'] as $type) {
+            $accounts[$type] = DB::table('ledger_accounts')->insertGetId([
+                'society_id' => $this->society->id, 'code' => $type, 'name' => $type, 'type' => $type,
+            ]);
+        }
+
+        $poster->handle($this->society, $this->treasurer, $this->date, 'opening-shares', $this->lines(18_000_000));
+        foreach ([
+            ['savings', $this->cash, $accounts['liability'], 100_000],
+            ['investment', $accounts['asset'], $this->cash, 10_000_000],
+            ['principal-recovery', $this->cash, $accounts['asset'], 4_000_000],
+            ['sales', $this->cash, $accounts['income'], 2_000_000],
+            ['cost', $accounts['expense'], $this->cash, 500_000],
+            ['income-adjustment', $accounts['income'], $this->cash, 1],
+        ] as [$reference, $debit, $credit, $amount]) {
+            $poster->handle($this->society, $this->treasurer, $this->date, $reference, [
+                ['ledger_account_id' => $debit, 'side' => 'debit', 'amount_paisa' => $amount],
+                ['ledger_account_id' => $credit, 'side' => 'credit', 'amount_paisa' => $amount],
+            ]);
+        }
+
+        $poster->handle($this->society, $this->treasurer, $this->date->addDay(), 'impairment', [
+            ['ledger_account_id' => $accounts['expense'], 'side' => 'debit', 'amount_paisa' => 1_000_000],
+            ['ledger_account_id' => $accounts['asset'], 'side' => 'credit', 'amount_paisa' => 1_000_000],
+        ]);
+        $this->assertSame(
+            ['revenue' => '1999999', 'expenses' => '500000', 'net' => '1499999', 'entries' => 3],
+            $profit->calculate($this->society, $this->date, $this->date),
+        );
+        $this->assertSame('-1000000', $profit->calculate($this->society, $this->date->addDay(), $this->date->addDay())['net']);
+        $this->assertSame('0', $profit->calculate($this->society, $this->date->subDay(), $this->date->subDay())['net']);
+
+        $url = route('reports.profit-loss.index', ['from' => '2026-12-10', 'through' => '2026-12-11']);
+        $this->actingAs($this->treasurer)->get($url)->assertForbidden();
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->where('code', SocietyProfitLoss::PERMISSION)->firstOrFail());
+        $this->get($url)->assertRedirect(route('password.confirm'));
+        $this->withSession(['auth.password_confirmed_at' => now()->timestamp])->get($url)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('reports/profit-loss')
+                ->where('totals.net', '499999')
+                ->where('totals.entries', 4));
     }
 
     private function lines(int $amount, bool $outflow = false): array
