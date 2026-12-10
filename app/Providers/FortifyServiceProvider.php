@@ -5,8 +5,13 @@ namespace App\Providers;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Auth\LoginIdentifier;
 use App\Models\User;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +41,23 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        Event::listen(Login::class, function (Login $event): void {
+            $request = request();
+            if ($event->guard !== config('fortify.guard') || ! $request->hasSession()) {
+                return;
+            }
+
+            $request->session()->forget('auth.password_confirmed_at');
+            $guard = Auth::guard($event->guard);
+            if ($guard instanceof SessionGuard && ! $guard->viaRemember()
+                && $request->routeIs('login.store', 'two-factor.login.store')
+                && $event->user instanceof User
+                && ! $event->user->must_change_password
+                && ! $event->user->require_password_reconfirmation) {
+                $request->session()->put('auth.password_confirmed_at', Date::now()->unix());
+            }
+        });
     }
 
     /**

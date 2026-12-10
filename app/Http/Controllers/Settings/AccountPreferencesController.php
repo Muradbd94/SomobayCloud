@@ -27,10 +27,24 @@ class AccountPreferencesController extends Controller
         return Inertia::render('settings/account-preferences', [
             'copy' => __('account-preferences'),
             'history' => $history,
+            'requirePasswordReconfirmation' => (bool) $request->user()->require_password_reconfirmation,
             'locale' => app()->getLocale(),
             'dateStyle' => Society::query()->where('code', 'kalinagar')->value('date_style') ?? 'medium',
             'csrfToken' => csrf_token(),
         ]);
+    }
+
+    public function updatePasswordConfirmation(Request $request): RedirectResponse
+    {
+        $request->validate(['require_reconfirmation' => ['required', 'boolean']]);
+        $enabled = $request->boolean('require_reconfirmation');
+        $request->user()->forceFill(['require_password_reconfirmation' => $enabled])->save();
+
+        if ($enabled) {
+            $request->session()->forget('auth.password_confirmed_at');
+        }
+
+        return to_route('account-preferences.edit');
     }
 
     public function updateLocale(Request $request, string $locale): RedirectResponse

@@ -54,6 +54,8 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::post('{policy}/reject', [ContributionPolicyController::class, 'reject'])->name('reject');
         });
     Route::get('settings/preferences', [AccountPreferencesController::class, 'edit'])->name('account-preferences.edit');
+    Route::patch('settings/preferences/password-confirmation', [AccountPreferencesController::class, 'updatePasswordConfirmation'])
+        ->name('account-preferences.password-confirmation');
     Route::post('settings/preferences/locale/{locale}', [AccountPreferencesController::class, 'updateLocale'])
         ->whereIn('locale', ['bn', 'en'])->name('account-preferences.locale');
 

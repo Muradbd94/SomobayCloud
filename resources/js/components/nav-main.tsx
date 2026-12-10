@@ -30,7 +30,6 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             <Link
                                 href={item.href}
                                 onClick={() => setOpenMobile(false)}
-                                prefetch
                             >
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>

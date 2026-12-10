@@ -1,12 +1,17 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import LanguageSwitcher from '@/components/language-switcher';
-import { locale as saveLocale } from '@/routes/account-preferences';
+import { Button } from '@/components/ui/button';
+import {
+    locale as saveLocale,
+    passwordConfirmation,
+} from '@/routes/account-preferences';
 
 type Props = {
     copy: Record<string, string>;
     locale: 'bn' | 'en';
     dateStyle: 'short' | 'medium' | 'long';
     csrfToken: string;
+    requirePasswordReconfirmation: boolean;
     history: {
         data: {
             id: number;
@@ -24,6 +29,7 @@ export default function AccountPreferences({
     locale,
     dateStyle,
     csrfToken,
+    requirePasswordReconfirmation,
     history,
 }: Props) {
     const formatTime = new Intl.DateTimeFormat(locale, {
@@ -46,6 +52,38 @@ export default function AccountPreferences({
                     csrfToken={csrfToken}
                     locale={locale}
                 />
+            </section>
+            <section className="space-y-3">
+                <h2 className="text-lg font-semibold">{copy.reconfirmation}</h2>
+                <p
+                    id="reconfirmation-help"
+                    className="text-sm text-muted-foreground"
+                >
+                    {copy.reconfirmation_help}
+                </p>
+                <Form {...passwordConfirmation.form()}>
+                    {({ processing }) => (
+                        <>
+                            <input
+                                type="hidden"
+                                name="require_reconfirmation"
+                                value={
+                                    requirePasswordReconfirmation ? '0' : '1'
+                                }
+                            />
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={processing}
+                                aria-describedby="reconfirmation-help"
+                            >
+                                {requirePasswordReconfirmation
+                                    ? copy.reuse_login_password
+                                    : copy.require_separate_confirmation}
+                            </Button>
+                        </>
+                    )}
+                </Form>
             </section>
             <section className="space-y-3">
                 <h2 className="text-lg font-semibold">{copy.history}</h2>
