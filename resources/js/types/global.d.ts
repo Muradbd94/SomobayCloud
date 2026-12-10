@@ -10,6 +10,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            localeCsrfToken: string;
+            societyBrand: { name: string; logoUrl: string | null };
             ui: Record<string, string>;
             auth: Auth;
             appLocale: 'bn' | 'en';

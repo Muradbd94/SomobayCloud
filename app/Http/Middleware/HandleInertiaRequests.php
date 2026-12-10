@@ -9,6 +9,7 @@ use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SocietyProfileController;
+use App\Models\Society;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,6 +46,16 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'localeCsrfToken' => fn () => $request->session()->token(),
+            'societyBrand' => function (): array {
+                $society = Society::query()->where('code', 'kalinagar')
+                    ->first(['name_bn', 'name_en', 'logo_path']);
+
+                return [
+                    'name' => (app()->isLocale('bn') ? $society?->name_bn : $society?->name_en) ?? __('cooperative.name'),
+                    'logoUrl' => $society?->logo_path === null ? null : route('society-logo.show'),
+                ];
+            },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
             'accountPreferencesLabel' => __('account-preferences.title'),

@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
+import LanguageSwitcher from '@/components/language-switcher';
 import { locale as saveLocale } from '@/routes/account-preferences';
 
 type Props = {
@@ -41,17 +41,11 @@ export default function AccountPreferences({
                 <p className="text-sm text-muted-foreground">
                     {copy.language_help}
                 </p>
-                <form action={saveLocale(alternate).url} method="post">
-                    <input name="_token" type="hidden" value={csrfToken} />
-                    <Button
-                        type="submit"
-                        variant="outline"
-                        className="min-h-12"
-                        lang={alternate}
-                    >
-                        {alternate === 'en' ? 'English' : 'বাংলা'}
-                    </Button>
-                </form>
+                <LanguageSwitcher
+                    action={saveLocale(alternate).url}
+                    csrfToken={csrfToken}
+                    locale={locale}
+                />
             </section>
             <section className="space-y-3">
                 <h2 className="text-lg font-semibold">{copy.history}</h2>

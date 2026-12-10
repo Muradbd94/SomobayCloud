@@ -28,6 +28,15 @@ class AccountPreferencesTest extends TestCase
 
         $this->post(route('locale.update', ['locale' => 'bn']))->assertRedirect(route('home'));
         $this->assertSame('bn', $user->refresh()->locale);
+
+        $this->from(route('dashboard'))
+            ->post(route('account-preferences.locale', ['locale' => 'en']), ['stay_on_page' => '1'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertSame('en', $user->refresh()->locale);
+
+        $this->from('https://example.com/dashboard')
+            ->post(route('account-preferences.locale', ['locale' => 'bn']), ['stay_on_page' => '1'])
+            ->assertRedirect(route('account-preferences.edit'));
     }
 
     public function test_sign_in_history_records_only_successes_and_exposes_only_the_current_account(): void

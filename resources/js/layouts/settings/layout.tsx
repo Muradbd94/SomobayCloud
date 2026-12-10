@@ -1,4 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
+import {
+    Building2,
+    CalendarClock,
+    ChevronRight,
+    FileCheck2,
+    Languages,
+    ShieldCheck,
+    SunMoon,
+    UserRound,
+} from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -22,30 +32,34 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         societyProfileLabel,
     } = usePage().props;
     const items = [
-        { title: ui.profile, href: edit() },
-        { title: ui.security, href: editSecurity() },
-        { title: ui.appearance, href: editAppearance() },
+        { title: ui.profile, href: edit(), Icon: UserRound },
+        { title: ui.security, href: editSecurity(), Icon: ShieldCheck },
+        { title: ui.appearance, href: editAppearance(), Icon: SunMoon },
         {
             title: accountPreferencesLabel,
             href: editAccountPreferences(),
+            Icon: Languages,
         },
     ];
     if (societyProfileLabel) {
         items.push({
             title: societyProfileLabel,
             href: societyProfile(),
+            Icon: Building2,
         });
     }
     if (contributionPolicyLabel) {
         items.push({
             title: contributionPolicyLabel,
             href: contributionPolicy(),
+            Icon: CalendarClock,
         });
     }
     if (registrationReviewLabel) {
         items.push({
             title: registrationReviewLabel,
             href: registrationReview(),
+            Icon: FileCheck2,
         });
     }
 
@@ -59,7 +73,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
                 <aside className="min-w-0">
                     <nav
-                        className="flex flex-wrap gap-1 rounded-2xl border bg-card p-2 lg:flex-col"
+                        className="grid gap-1 rounded-2xl border bg-card p-2 min-[390px]:grid-cols-2 lg:grid-cols-1"
                         aria-label={ui.settings}
                     >
                         {items.map((item, index) => (
@@ -84,7 +98,17 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                             : undefined
                                     }
                                 >
-                                    {item.title}
+                                    <item.Icon
+                                        className="size-4 shrink-0"
+                                        aria-hidden
+                                    />
+                                    <span className="min-w-0 flex-1 break-words">
+                                        {item.title}
+                                    </span>
+                                    <ChevronRight
+                                        className="hidden size-4 shrink-0 lg:block"
+                                        aria-hidden
+                                    />
                                 </Link>
                             </Button>
                         ))}

@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Languages, Sprout } from 'lucide-react';
+import { ArrowUpRight, Sprout } from 'lucide-react';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import LanguageSwitcher from '@/components/language-switcher';
 import PortalBrand from '@/components/portal-brand';
 import { dashboard, login } from '@/routes';
 
@@ -31,17 +32,11 @@ export default function Welcome({
             <header className="flex flex-wrap items-center justify-between gap-3 border-b py-4">
                 <PortalBrand name={title} logoUrl={logoUrl} />
                 <div className="flex items-center gap-2">
-                    <form action={localeAction} method="post">
-                        <input type="hidden" name="_token" value={csrfToken} />
-                        <button
-                            type="submit"
-                            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border bg-card px-3 text-sm font-semibold hover:bg-accent"
-                            lang={locale === 'bn' ? 'en' : 'bn'}
-                        >
-                            <Languages className="size-4" aria-hidden />
-                            {locale === 'bn' ? 'English' : 'বাংলা'}
-                        </button>
-                    </form>
+                    <LanguageSwitcher
+                        action={localeAction}
+                        csrfToken={csrfToken}
+                        locale={locale}
+                    />
                     <AppearanceToggleTab compact />
                 </div>
             </header>

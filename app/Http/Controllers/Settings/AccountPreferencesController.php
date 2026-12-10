@@ -41,7 +41,15 @@ class AccountPreferencesController extends Controller
             $user->save();
         }
 
-        return to_route($request->routeIs('locale.update') ? 'home' : 'account-preferences.edit')
+        $destination = route($request->routeIs('locale.update') ? 'home' : 'account-preferences.edit');
+        $referrer = $request->headers->get('referer');
+        if ($request->boolean('stay_on_page')
+            && is_string($referrer)
+            && str_starts_with($referrer, $request->getSchemeAndHttpHost().'/')) {
+            $destination = $referrer;
+        }
+
+        return redirect()->to($destination)
             ->withCookie(cookie('locale', $locale, 60 * 24 * 365));
     }
 }
