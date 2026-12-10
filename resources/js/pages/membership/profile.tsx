@@ -1,7 +1,8 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import WorkspacePageHeader from '@/components/workspace-page-header';
+import WorkspaceStatus from '@/components/workspace-status';
 import UndertakingsPanel from '@/components/member-undertakings-panel';
 import type { UndertakingsProps } from '@/components/member-undertakings-panel';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,17 @@ import {
 type Nominee = { name: string; relationship: string; share: number };
 type Copy = Record<string, string>;
 type Props = UndertakingsProps & {
+    admission: {
+        submittedAt: string | null;
+        statusLabel: string;
+        documents: string[];
+        events: {
+            id: number;
+            label: string;
+            date: string;
+            actor: string | null;
+        }[];
+    };
     details: { label: string; value: string }[];
     copy: Copy;
     member: {
@@ -153,8 +165,16 @@ export default function MemberProfile({
     nominees,
     proposals,
     details,
+    admission,
     ...undertakings
 }: Props) {
+    const { appLocale } = usePage().props;
+    const formatTime = new Intl.DateTimeFormat(appLocale, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Dhaka',
+    });
+
     return (
         <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
             <Head title={copy.title} />
@@ -198,6 +218,75 @@ export default function MemberProfile({
                     </dl>
                 </section>
             )}
+            <section
+                aria-labelledby="member-admission"
+                className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6"
+            >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-lg font-semibold" id="member-admission">
+                        {copy.admission}
+                    </h2>
+                    <WorkspaceStatus
+                        label={admission.statusLabel}
+                        status={member.status}
+                    />
+                </div>
+                <ol className="divide-y">
+                    {admission.submittedAt && (
+                        <li className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                            <span className="font-medium">
+                                {copy.submitted}
+                            </span>
+                            <time
+                                dateTime={admission.submittedAt}
+                                className="text-muted-foreground"
+                            >
+                                {formatTime.format(
+                                    new Date(admission.submittedAt),
+                                )}
+                            </time>
+                        </li>
+                    )}
+                    {admission.events.map((event) => (
+                        <li
+                            key={event.id}
+                            className="flex flex-wrap justify-between gap-2 py-2 text-sm"
+                        >
+                            <div className="min-w-0">
+                                <p className="font-medium">{event.label}</p>
+                                {event.actor && (
+                                    <p className="break-words text-muted-foreground">
+                                        {event.actor}
+                                    </p>
+                                )}
+                            </div>
+                            <time
+                                dateTime={event.date}
+                                className="text-muted-foreground"
+                            >
+                                {formatTime.format(new Date(event.date))}
+                            </time>
+                        </li>
+                    ))}
+                </ol>
+                {admission.documents.length > 0 && (
+                    <ul className="flex flex-wrap gap-x-4">
+                        {admission.documents.map((href, index) => (
+                            <li key={href}>
+                                <a
+                                    href={href}
+                                    className="inline-flex min-h-12 items-center font-medium text-primary underline"
+                                >
+                                    {copy.admission_evidence}{' '}
+                                    {new Intl.NumberFormat(appLocale).format(
+                                        index + 1,
+                                    )}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
             <UndertakingsPanel
                 {...undertakings}
                 memberId={member.id}

@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'admission' => 'Admission history',
+    'submitted' => 'Application submitted',
+    'admission_evidence' => 'Admission evidence',
+    'status_approved' => 'Admission approved',
+    'status_active' => 'Active member',
+    'status_suspended' => 'Suspended',
+    'status_resigned' => 'Resigned',
+    'status_deceased' => 'Deceased',
+    'status_terminated' => 'Terminated',
     'details' => 'Member details',
     'title' => 'Member profile',
     'print' => 'Print summary',

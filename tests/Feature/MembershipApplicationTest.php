@@ -83,6 +83,11 @@ class MembershipApplicationTest extends TestCase
         );
         $profile = route('member-register.show', $member);
         $this->get($profile)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('admission.events', 2)
+            ->where('admission.events.0.actor', $intake->name)
+            ->where('admission.events.1.actor', $approver->name)
+            ->has('admission.documents', 1)
+            ->where('admission.documents.0', $download)
             ->has('details', 3)
             ->where('details.0.value', 'Grower')
             ->where('details.1.value', '01800000042')

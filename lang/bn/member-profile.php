@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'admission' => 'সদস্যপদ অনুমোদনের ইতিহাস',
+    'submitted' => 'আবেদন জমা হয়েছে',
+    'admission_evidence' => 'আবেদনের প্রমাণপত্র',
+    'status_approved' => 'সদস্যপদ অনুমোদিত',
+    'status_active' => 'সক্রিয় সদস্য',
+    'status_suspended' => 'স্থগিত',
+    'status_resigned' => 'পদত্যাগ করেছেন',
+    'status_deceased' => 'মৃত',
+    'status_terminated' => 'সদস্যপদ বাতিল',
     'details' => 'সদস্যের বিস্তারিত তথ্য',
     'title' => 'সদস্যের পরিচিতি',
     'print' => 'সারসংক্ষেপ প্রিন্ট করুন',

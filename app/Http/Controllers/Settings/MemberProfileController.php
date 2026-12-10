@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
+use App\Models\MembershipApplicationEvent;
 use App\Models\MemberUndertaking;
 use App\Models\NomineeProposal;
 use App\Models\Society;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -18,7 +20,12 @@ class MemberProfileController extends Controller
 {
     public function show(Request $request, Member $member): Response
     {
-        $current = $this->current($member);
+        $current = $this->current($member)->load([
+            'application.events' => fn ($query) => $query->orderBy('id'),
+            'application.events.actor:id,name',
+            'application.documents:id,membership_application_id',
+        ]);
+        $application = $current->application;
         $canManage = $request->user()->hasPermission(MembershipReviewController::PERMISSION);
 
         $undertakingRevision = $current->undertakingRevision();
@@ -40,6 +47,19 @@ class MemberProfileController extends Controller
                     'canApprove' => $record->base_revision === $undertakingRevision,
                 ]),
             'copy' => __('member-profile'),
+            'admission' => [
+                'submittedAt' => $application?->created_at?->toIso8601String(),
+                'statusLabel' => __('member-profile.status_'.$current->status),
+                'documents' => $application?->documents->map(
+                    fn ($document): string => route('membership-applications.download', [$application, $document]),
+                )->all() ?? [],
+                'events' => $application?->events->map(fn (MembershipApplicationEvent $event): array => [
+                    'id' => $event->getKey(),
+                    'label' => __('membership-applications.'.$event->to_status),
+                    'date' => Date::parse($event->occurred_at)->toIso8601String(),
+                    'actor' => $event->actor?->name,
+                ])->all() ?? [],
+            ],
             'details' => collect($current->application?->only([
                 'father_name', 'mother_name', 'spouse_name', 'occupation',
                 'alternate_mobile', 'present_address', 'permanent_address',
