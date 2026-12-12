@@ -7,11 +7,12 @@ import { index } from '@/routes/reports/profit-loss';
 
 type Props = {
     copy: Record<string, string>;
-    range: { from: string; through: string };
+    range: { from: string; through: string; project?: string | null };
+    projects: { id: number; name: string }[];
     totals: { revenue: string; expenses: string; net: string; entries: number };
 };
 
-export default function ProfitLoss({ copy, range, totals }: Props) {
+export default function ProfitLoss({ copy, range, totals, projects }: Props) {
     const { appLocale } = usePage().props;
     const locale = appLocale === 'bn' ? 'bn-BD' : 'en-BD';
     const currency = new Intl.NumberFormat(locale, {
@@ -45,9 +46,9 @@ export default function ProfitLoss({ copy, range, totals }: Props) {
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <Form
-                key={`${range.from}:${range.through}`}
+                key={`${range.from}:${range.through}:${range.project ?? ''}`}
                 {...index.form()}
-                className="grid items-start gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[1fr_1fr_auto]"
+                className="grid items-start gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]"
             >
                 {({ errors, processing }) => (
                     <>
@@ -71,6 +72,26 @@ export default function ProfitLoss({ copy, range, totals }: Props) {
                             />
                             <InputError message={errors.through} />
                         </label>
+                        {projects.length > 0 && (
+                            <label className="grid min-w-0 gap-1 text-sm font-medium">
+                                {copy.project}
+                                <select
+                                    name="project"
+                                    defaultValue={range.project ?? ''}
+                                    className="min-h-12 min-w-0 rounded-xl border bg-background px-3"
+                                >
+                                    <option value="">
+                                        {copy.all_projects}
+                                    </option>
+                                    {projects.map(({ id, name }) => (
+                                        <option key={id} value={id}>
+                                            {name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError message={errors.project} />
+                            </label>
+                        )}
                         <Button disabled={processing} className="sm:mt-6">
                             {copy.apply}
                         </Button>

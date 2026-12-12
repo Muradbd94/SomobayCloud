@@ -17,7 +17,7 @@ class PostJournal
     /**
      * @param  list<array<string, mixed>>  $lines
      */
-    public function handle(Society $society, User $actor, CarbonImmutable $effectiveDate, string $sourceReference, array $lines): int
+    public function handle(Society $society, User $actor, CarbonImmutable $effectiveDate, string $sourceReference, array $lines, ?int $projectId = null): int
     {
         if ($actor->isSuspended() || $actor->must_change_password || ! $actor->hasPermission(self::PERMISSION)) {
             throw new AuthorizationException;
@@ -31,9 +31,11 @@ class PostJournal
         $lines = $this->balancedLines($lines);
         $date = $effectiveDate->toDateString();
         $month = $effectiveDate->startOfMonth()->toDateString();
-        $hash = hash('sha256', json_encode([$date, $lines], JSON_THROW_ON_ERROR));
+        // Keep the original fingerprint for entries posted before project attribution existed.
+        $payload = $projectId === null ? [$date, $lines] : [$date, $lines, $projectId];
+        $hash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($society, $actor, $lines, $date, $month, $reference, $hash): int {
+        return DB::transaction(function () use ($society, $actor, $lines, $date, $month, $reference, $hash, $projectId): int {
             // Serialize posts for one society, including checks on cash affected by backdated entries.
             Society::query()->whereKey($society->id)->lockForUpdate()->firstOrFail();
 
@@ -45,6 +47,11 @@ class PostJournal
                 }
 
                 return (int) $existing->id;
+            }
+
+            if ($projectId !== null && ! DB::table('investment_projects')->where('society_id', $society->id)
+                ->where('id', $projectId)->lockForUpdate()->first()) {
+                throw new DomainException('The project must belong to this society.');
             }
 
             $period = DB::table('accounting_periods')->where('society_id', $society->id)
@@ -71,6 +78,7 @@ class PostJournal
             $entryId = DB::table('journal_entries')->insertGetId([
                 'society_id' => $society->id,
                 'accounting_period_id' => $period->id,
+                'investment_project_id' => $projectId,
                 'posted_by' => $actor->id,
                 'source_reference' => $reference,
                 'payload_hash' => $hash,

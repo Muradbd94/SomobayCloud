@@ -164,6 +164,50 @@ class JournalPostingTest extends TestCase
                 ->where('totals.entries', 4));
     }
 
+    public function test_project_profit_reconciles_and_project_attribution_cannot_change_on_retry(): void
+    {
+        $income = DB::table('ledger_accounts')->insertGetId([
+            'society_id' => $this->society->id, 'code' => 'sales', 'name' => 'Sales', 'type' => 'income',
+        ]);
+        $projects = DB::table('investment_projects');
+        $alpha = $projects->insertGetId(['society_id' => $this->society->id, 'name' => 'Alpha']);
+        $beta = $projects->insertGetId(['society_id' => $this->society->id, 'name' => 'Beta']);
+        $foreign = Society::query()->create(['code' => 'foreign-test', 'name_bn' => 'Other', 'name_en' => 'Other']);
+        $foreignProject = $projects->insertGetId(['society_id' => $foreign->id, 'name' => 'Other']);
+        $poster = app(PostJournal::class);
+        foreach ([['alpha', $alpha, 1301], ['beta', $beta, 500], ['general', null, 25]] as [$ref, $project, $amount]) {
+            $lines = [
+                ['ledger_account_id' => $this->cash, 'side' => 'debit', 'amount_paisa' => $amount],
+                ['ledger_account_id' => $income, 'side' => 'credit', 'amount_paisa' => $amount],
+            ];
+            $id = $poster->handle($this->society, $this->treasurer, $this->date, $ref, $lines, $project);
+            $this->assertSame($id, $poster->handle($this->society, $this->treasurer, $this->date, $ref, array_reverse($lines), $project));
+        }
+
+        $report = app(SocietyProfitLoss::class);
+        $this->assertSame('1301', $report->forProject($this->society, $alpha, $this->date, $this->date)['net']);
+        $this->assertSame('500', $report->forProject($this->society, $beta, $this->date, $this->date)['net']);
+        $this->assertSame('1826', $report->calculate($this->society, $this->date, $this->date)['net']);
+
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->where('code', SocietyProfitLoss::PERMISSION)->firstOrFail());
+        $url = route('reports.profit-loss.index', ['from' => '2026-12-10', 'through' => '2026-12-10', 'project' => $alpha]);
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get($url)->assertForbidden();
+        $role->permissions()->attach(Permission::query()->where('code', SocietyProfitLoss::PROJECT_PERMISSION)->firstOrFail());
+        $this->get($url)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('projects', 2)->where('totals.net', '1301'));
+
+        foreach ([['foreign', $foreignProject], ['general', $beta]] as [$reference, $projectId]) {
+            try {
+                $poster->handle($this->society, $this->treasurer, $this->date, $reference, $lines, $projectId);
+                $this->fail('Invalid project attribution was accepted.');
+            } catch (DomainException) {
+                $this->assertDatabaseCount('journal_entries', 3);
+            }
+        }
+    }
+
     private function lines(int $amount, bool $outflow = false): array
     {
         return [

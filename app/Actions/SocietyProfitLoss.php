@@ -11,8 +11,24 @@ class SocietyProfitLoss
 {
     public const PERMISSION = 'view_society_profit_loss';
 
+    public const PROJECT_PERMISSION = 'view_project_profit_loss';
+
+    /** @return array{revenue: string, expenses: string, net: string, entries: int} */
+    public function forProject(Society $society, int $projectId, CarbonImmutable $from, CarbonImmutable $through): array
+    {
+        DB::table('investment_projects')->where('society_id', $society->id)->where('id', $projectId)->firstOrFail();
+
+        return $this->totals($society, $from, $through, $projectId);
+    }
+
     /** @return array{revenue: string, expenses: string, net: string, entries: int} */
     public function calculate(Society $society, CarbonImmutable $from, CarbonImmutable $through): array
+    {
+        return $this->totals($society, $from, $through, null);
+    }
+
+    /** @return array{revenue: string, expenses: string, net: string, entries: int} */
+    private function totals(Society $society, CarbonImmutable $from, CarbonImmutable $through, ?int $projectId): array
     {
         if ($from->greaterThan($through)) {
             throw new InvalidArgumentException('The reporting start date must precede or equal the end date.');
@@ -27,6 +43,7 @@ class SocietyProfitLoss
             ->where('entry.society_id', $society->id)
             ->whereBetween('entry.effective_on', [$from->toDateString(), $through->toDateString()])
             ->whereIn('account.type', ['income', 'expense'])
+            ->when($projectId !== null, fn ($query) => $query->where('entry.investment_project_id', $projectId))
             ->selectRaw(<<<'SQL'
                 COALESCE(SUM(CASE WHEN account.type = 'income' THEN
                     CASE WHEN line.side = 'credit' THEN CAST(line.amount_paisa AS DECIMAL(30, 0))

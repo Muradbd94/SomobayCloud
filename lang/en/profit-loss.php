@@ -4,6 +4,8 @@ return [
     'title' => 'Society profit and loss',
     'from' => 'Start date',
     'through' => 'End date',
+    'project' => 'Project',
+    'all_projects' => 'Entire society',
     'apply' => 'Apply dates',
     'revenue' => 'Recognized income',
     'expenses' => 'Recognized expenses',
