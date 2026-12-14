@@ -49,11 +49,16 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-    Route::middleware(["can:permission,'".InvestmentProjectController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
-        ->prefix('investment-projects')->name('investment-projects.')->group(function () {
-            Route::get('/', [InvestmentProjectController::class, 'index'])->name('index');
-            Route::post('/', [InvestmentProjectController::class, 'store'])->name('store');
-        });
+    Route::prefix('investment-projects')->name('investment-projects.')->group(function () {
+        Route::get('/', [InvestmentProjectController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [InvestmentProjectController::class, 'store'])
+            ->middleware(["can:permission,'".InvestmentProjectController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{project}/proposals', [InvestmentProjectController::class, 'propose'])
+            ->whereNumber('project')->middleware(["can:permission,'".InvestmentProjectController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])->name('propose');
+        Route::post('{project}/proposals/{proposal}/review', [InvestmentProjectController::class, 'review'])
+            ->whereNumber(['project', 'proposal'])->middleware(["can:permission,'".InvestmentProjectController::REVIEW_PERMISSION."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)
         ->middleware(["can:permission,'".SocietyProfitLoss::PERMISSION."'", RequirePassword::using('password.confirm', 600)])

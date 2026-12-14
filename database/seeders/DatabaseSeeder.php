@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => SocietyProfitLoss::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => SocietyProfitLoss::PROJECT_PERMISSION]);
         Permission::query()->firstOrCreate(['code' => InvestmentProjectController::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => InvestmentProjectController::REVIEW_PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ContributionPolicyController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipApplicationController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipReviewController::PERMISSION]);

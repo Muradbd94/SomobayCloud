@@ -227,6 +227,30 @@ class JournalPostingTest extends TestCase
             ->component('projects/index')->where('projects.data.0.name', 'Pilot project'));
     }
 
+    public function test_project_proposals_require_independent_review_and_do_not_post_money(): void
+    {
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->whereIn('code', [
+            'investment.projects.manage', 'investment.projects.review',
+        ])->pluck('id'));
+        $reviewer = User::factory()->create();
+        $reviewer->roles()->attach($role);
+        $project = DB::table('investment_projects')->insertGetId(['society_id' => $this->society->id, 'name' => 'Pilot']);
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $url = route('investment-projects.propose', $project);
+        $data = ['budget_paisa' => 12500, 'risk_summary' => 'Counterparty risk'];
+        $this->post($url, $data)->assertRedirect();
+        $this->post($url, $data)->assertConflict();
+        $proposal = DB::table('investment_proposals')->value('id');
+        $review = route('investment-projects.review', [$project, $proposal]);
+        $decision = ['decision' => 'approved', 'resolution_reference' => 'Board minutes 15'];
+        $this->post($review, $decision)->assertForbidden();
+        $this->actingAs($reviewer)->post($review, $decision)->assertRedirect();
+        $this->post($review, $decision)->assertConflict();
+        $this->assertDatabaseHas('investment_proposals', ['id' => $proposal, 'status' => 'approved', 'reviewed_by' => $reviewer->id]);
+        $this->assertDatabaseCount('journal_entries', 0);
+    }
+
     private function lines(int $amount, bool $outflow = false): array
     {
         return [

@@ -60,7 +60,8 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
-            'investmentProjectsLabel' => $request->user()?->hasPermission(InvestmentProjectController::PERMISSION)
+            'investmentProjectsLabel' => ($request->user()?->hasPermission(InvestmentProjectController::PERMISSION)
+                || $request->user()?->hasPermission(InvestmentProjectController::REVIEW_PERMISSION))
                 ? __('projects.title') : null,
             'profitLossLabel' => $request->user()?->hasPermission(SocietyProfitLoss::PERMISSION)
                 ? __('profit-loss.title')
