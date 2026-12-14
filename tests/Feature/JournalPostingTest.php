@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\FundingReconciliation;
 use App\Actions\PostJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Models\Permission;
@@ -249,6 +250,42 @@ class JournalPostingTest extends TestCase
         $this->post($review, $decision)->assertConflict();
         $this->assertDatabaseHas('investment_proposals', ['id' => $proposal, 'status' => 'approved', 'reviewed_by' => $reviewer->id]);
         $this->assertDatabaseCount('journal_entries', 0);
+    }
+
+    public function test_statement_balance_requires_independent_reconciliation_and_backdated_activity_invalidates_it(): void
+    {
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->whereIn('code', [
+            FundingReconciliation::PROPOSE, FundingReconciliation::REVIEW,
+        ])->pluck('id'));
+        $reviewer = User::factory()->create();
+        $reviewer->roles()->attach($role);
+        $reconciliation = app(FundingReconciliation::class);
+        $poster = app(PostJournal::class);
+        $poster->handle($this->society, $this->treasurer, $this->date, 'cash-opening', $this->lines(100));
+        $poster->handle($this->society, $this->treasurer, $this->date->addDay(), 'later-cash', $this->lines(200));
+
+        $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
+        $wrong = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 300, 'Wrong statement');
+        try {
+            $reconciliation->decide($this->society, $reviewer, $this->cash, $wrong, true, 'Review 1');
+            $this->fail('Balance from a later date was accepted.');
+        } catch (DomainException) {
+            $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
+        }
+
+        $id = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 100, 'Bank statement 10');
+        try {
+            $reconciliation->decide($this->society, $this->treasurer, $this->cash, $id, true, 'Review 2');
+            $this->fail('Self-approval was accepted.');
+        } catch (AuthorizationException) {
+            $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
+        }
+
+        $reconciliation->decide($this->society, $reviewer, $this->cash, $id, true, 'Review 3');
+        $this->assertSame('100', $reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
+        $poster->handle($this->society, $this->treasurer, $this->date->subDay(), 'backdated-cash', $this->lines(50));
+        $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
     }
 
     private function lines(int $amount, bool $outflow = false): array
