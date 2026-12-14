@@ -15,6 +15,7 @@ declare module '@inertiajs/core' {
             ui: Record<string, string>;
             profitLossLabel: string | null;
             fundingPolicyLabel: string | null;
+            fundingReconciliationLabel: string | null;
             investmentProjectsLabel: string | null;
             auth: Auth;
             appLocale: 'bn' | 'en';

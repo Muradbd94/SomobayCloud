@@ -274,7 +274,12 @@ class JournalPostingTest extends TestCase
             $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
         }
 
-        $id = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 100, 'Bank statement 10');
+        $store = route('funding-reconciliation.store');
+        $payload = ['account' => $this->cash, 'date' => $this->date->toDateString(), 'balance' => 100, 'reference' => 'Bank statement 10'];
+        $this->actingAs(User::factory()->create())->post($store, $payload)->assertForbidden();
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->post($store, $payload)->assertRedirect(route('funding-reconciliation.index'));
+        $id = (int) DB::table('funding_reconciliations')->where('statement_reference', 'Bank statement 10')->value('id');
         try {
             $reconciliation->decide($this->society, $this->treasurer, $this->cash, $id, true, 'Review 2');
             $this->fail('Self-approval was accepted.');
@@ -282,7 +287,13 @@ class JournalPostingTest extends TestCase
             $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
         }
 
-        $reconciliation->decide($this->society, $reviewer, $this->cash, $id, true, 'Review 3');
+        $decision = ['approved' => '1', 'decision_reference' => 'Review 3'];
+        $this->actingAs($reviewer)->post(route('funding-reconciliation.decide', [$this->cash, $wrong]), $decision)
+            ->assertSessionHasErrors('approved');
+        $this->post(route('funding-reconciliation.decide', [$this->cash, $id]), $decision)
+            ->assertRedirect(route('funding-reconciliation.index'));
+        $this->get(route('funding-reconciliation.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('projects/funding-reconciliation')->where('records.data.0.approved', true));
         $this->assertSame('100', $reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
         $poster->handle($this->society, $this->treasurer, $this->date->subDay(), 'backdated-cash', $this->lines(50));
         $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));

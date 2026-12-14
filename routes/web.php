@@ -1,11 +1,13 @@
 <?php
 
+use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentFundingPolicyController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
@@ -70,6 +72,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{policy}/decision', [InvestmentFundingPolicyController::class, 'decide'])
             ->whereNumber('policy')
             ->middleware(["can:permission,'".InvestmentFundingPolicy::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('decide');
+    });
+
+    Route::prefix('funding-reconciliation')->name('funding-reconciliation.')->group(function () {
+        Route::get('/', [FundingReconciliationController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [FundingReconciliationController::class, 'store'])
+            ->middleware(["can:permission,'".FundingReconciliation::PROPOSE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{account}/{record}/decision', [FundingReconciliationController::class, 'decide'])
+            ->whereNumber(['account', 'record'])
+            ->middleware(["can:permission,'".FundingReconciliation::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('decide');
     });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)

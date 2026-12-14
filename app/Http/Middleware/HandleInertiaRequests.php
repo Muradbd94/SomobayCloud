@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
@@ -61,6 +62,8 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'fundingReconciliationLabel' => ($request->user()?->hasPermission(FundingReconciliation::PROPOSE)
+                || $request->user()?->hasPermission(FundingReconciliation::REVIEW)) ? __('funding-reconciliation.title') : null,
             'fundingPolicyLabel' => ($request->user()?->hasPermission(InvestmentFundingPolicy::PROPOSE)
                 || $request->user()?->hasPermission(InvestmentFundingPolicy::REVIEW)) ? __('funding-policy.title') : null,
             'investmentProjectsLabel' => ($request->user()?->hasPermission(InvestmentProjectController::PERMISSION)
