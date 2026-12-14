@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
@@ -60,6 +61,8 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'fundingPolicyLabel' => ($request->user()?->hasPermission(InvestmentFundingPolicy::PROPOSE)
+                || $request->user()?->hasPermission(InvestmentFundingPolicy::REVIEW)) ? __('funding-policy.title') : null,
             'investmentProjectsLabel' => ($request->user()?->hasPermission(InvestmentProjectController::PERMISSION)
                 || $request->user()?->hasPermission(InvestmentProjectController::REVIEW_PERMISSION))
                 ? __('projects.title') : null,

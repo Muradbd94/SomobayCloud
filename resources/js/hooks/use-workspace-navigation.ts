@@ -11,6 +11,7 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as fundingPolicy } from '@/routes/investment-funding-policy';
 import { index as investmentProjects } from '@/routes/investment-projects';
 import { create as provisionAccount } from '@/routes/account-provision';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
@@ -27,8 +28,10 @@ export function useWorkspaceNavigation() {
         membershipApplicationsLabel,
         profitLossLabel,
         investmentProjectsLabel,
+        fundingPolicyLabel,
     } = usePage().props;
     const actions = [
+        { title: fundingPolicyLabel, href: fundingPolicy(), icon: Shield },
         {
             title: investmentProjectsLabel,
             href: investmentProjects(),

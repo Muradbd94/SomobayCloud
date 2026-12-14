@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
@@ -30,6 +31,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => SocietyProfitLoss::PROJECT_PERMISSION]);
         Permission::query()->firstOrCreate(['code' => InvestmentProjectController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => InvestmentProjectController::REVIEW_PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::PROPOSE]);
+        Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ContributionPolicyController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipApplicationController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MembershipReviewController::PERMISSION]);

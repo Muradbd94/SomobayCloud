@@ -1,10 +1,12 @@
 <?php
 
+use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvestmentFundingPolicyController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
@@ -58,6 +60,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->whereNumber('project')->middleware(["can:permission,'".InvestmentProjectController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])->name('propose');
         Route::post('{project}/proposals/{proposal}/review', [InvestmentProjectController::class, 'review'])
             ->whereNumber(['project', 'proposal'])->middleware(["can:permission,'".InvestmentProjectController::REVIEW_PERMISSION."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
+
+    Route::prefix('investment-funding-policy')->name('investment-funding-policy.')->group(function () {
+        Route::get('/', [InvestmentFundingPolicyController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [InvestmentFundingPolicyController::class, 'store'])
+            ->middleware(["can:permission,'".InvestmentFundingPolicy::PROPOSE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{policy}/decision', [InvestmentFundingPolicyController::class, 'decide'])
+            ->whereNumber('policy')
+            ->middleware(["can:permission,'".InvestmentFundingPolicy::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('decide');
     });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)
