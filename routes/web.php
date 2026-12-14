@@ -5,6 +5,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -47,6 +48,12 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::middleware(["can:permission,'".InvestmentProjectController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->prefix('investment-projects')->name('investment-projects.')->group(function () {
+            Route::get('/', [InvestmentProjectController::class, 'index'])->name('index');
+            Route::post('/', [InvestmentProjectController::class, 'store'])->name('store');
+        });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)
         ->middleware(["can:permission,'".SocietyProfitLoss::PERMISSION."'", RequirePassword::using('password.confirm', 600)])

@@ -208,6 +208,25 @@ class JournalPostingTest extends TestCase
         }
     }
 
+    public function test_project_registration_records_the_actor_and_requires_explicit_access(): void
+    {
+        $url = route('investment-projects.store');
+        $this->actingAs($this->treasurer)->post($url, ['name' => 'Pilot project'])->assertForbidden();
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->where('code', 'investment.projects.manage')->firstOrFail());
+
+        $this->post($url, ['name' => 'Pilot project'])->assertRedirect(route('password.confirm'));
+        $this->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->post($url, ['name' => 'Pilot project'])->assertRedirect(route('investment-projects.index'));
+        $this->assertDatabaseHas('investment_projects', [
+            'name' => 'Pilot project', 'society_id' => $this->society->id, 'registered_by' => $this->treasurer->id,
+        ]);
+        $this->post($url, ['name' => 'Pilot project'])->assertSessionHasErrors('name');
+        $this->assertDatabaseCount('investment_projects', 1);
+        $this->get(route('investment-projects.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('projects/index')->where('projects.data.0.name', 'Pilot project'));
+    }
+
     private function lines(int $amount, bool $outflow = false): array
     {
         return [

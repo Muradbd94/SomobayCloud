@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    BriefcaseBusiness,
     ChartNoAxesCombined,
     ClipboardList,
     ContactRound,
@@ -10,6 +11,7 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as investmentProjects } from '@/routes/investment-projects';
 import { create as provisionAccount } from '@/routes/account-provision';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
 import { index as memberRegister } from '@/routes/member-register';
@@ -19,9 +21,19 @@ import { index as profitLoss } from '@/routes/reports/profit-loss';
 import { index as roleAccess } from '@/routes/role-access';
 
 export function useWorkspaceNavigation() {
-    const { auth, ui, membershipApplicationsLabel, profitLossLabel } =
-        usePage().props;
+    const {
+        auth,
+        ui,
+        membershipApplicationsLabel,
+        profitLossLabel,
+        investmentProjectsLabel,
+    } = usePage().props;
     const actions = [
+        {
+            title: investmentProjectsLabel,
+            href: investmentProjects(),
+            icon: BriefcaseBusiness,
+        },
         {
             title: profitLossLabel,
             href: profitLoss(),

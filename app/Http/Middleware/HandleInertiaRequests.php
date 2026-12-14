@@ -6,6 +6,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
+use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
@@ -59,6 +60,8 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'investmentProjectsLabel' => $request->user()?->hasPermission(InvestmentProjectController::PERMISSION)
+                ? __('projects.title') : null,
             'profitLossLabel' => $request->user()?->hasPermission(SocietyProfitLoss::PERMISSION)
                 ? __('profit-loss.title')
                 : null,
