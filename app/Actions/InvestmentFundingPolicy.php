@@ -71,11 +71,12 @@ class InvestmentFundingPolicy
         }, attempts: 3);
     }
 
-    public function effectiveAt(Society $society, CarbonImmutable $effectiveOn, CarbonImmutable $knownAt): ?stdClass
+    public function effectiveAt(Society $society, CarbonImmutable $effectiveOn, CarbonImmutable $knownAt, bool $lock = false): ?stdClass
     {
         return DB::table('investment_funding_policies')->where('society_id', $society->id)
             ->where('approved', true)->where('effective_on', '<=', $effectiveOn->toDateString())
-            ->where('reviewed_at', '<=', $knownAt)->latest('effective_on')->first();
+            ->where('reviewed_at', '<=', $knownAt)->latest('effective_on')
+            ->when($lock, fn ($query) => $query->lockForUpdate())->first();
     }
 
     private function authorize(User $actor, string $permission): void

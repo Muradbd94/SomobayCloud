@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Actions\FundingReconciliation;
+use App\Actions\InvestmentDisbursement;
+use App\Actions\InvestmentFundingPolicy;
 use App\Actions\PostJournal;
 use App\Actions\SocietyProfitLoss;
+use App\Enums\LiveActivity;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Society;
@@ -297,6 +300,82 @@ class JournalPostingTest extends TestCase
         $this->assertSame('100', $reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
         $poster->handle($this->society, $this->treasurer, $this->date->subDay(), 'backdated-cash', $this->lines(50));
         $this->assertNull($reconciliation->verifiedBalance($this->society, $this->cash, $this->date));
+    }
+
+    public function test_disbursement_rechecks_funding_and_posts_once_with_independent_authority(): void
+    {
+        $this->travelTo($this->date->addHours(12));
+        $role = Role::query()->where('code', 'treasurer')->firstOrFail();
+        $role->permissions()->attach(Permission::query()->whereIn('code', [
+            FundingReconciliation::PROPOSE, FundingReconciliation::REVIEW,
+            InvestmentFundingPolicy::PROPOSE, InvestmentFundingPolicy::REVIEW,
+            InvestmentDisbursement::SUBMIT, InvestmentDisbursement::POST,
+        ])->pluck('id'));
+        $reviewer = User::factory()->create();
+        $reviewer->roles()->attach($role);
+        $project = DB::table('investment_projects')->insertGetId(['society_id' => $this->society->id, 'name' => 'Project']);
+        $proposal = DB::table('investment_proposals')->insertGetId([
+            'investment_project_id' => $project, 'submitted_by' => $this->treasurer->id,
+            'budget_paisa' => 800, 'risk_summary' => 'Reviewed', 'status' => 'approved',
+            'submitted_at' => now(), 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(),
+        ]);
+        $investment = DB::table('ledger_accounts')->insertGetId([
+            'society_id' => $this->society->id, 'code' => 'investment', 'name' => 'Investment', 'type' => 'asset',
+        ]);
+        $this->society->forceFill([
+            'registration_number' => 'TEST-INVESTMENT',
+            'registration_evidence_path' => 'registration/certificate.pdf',
+            'registration_verified_by' => $reviewer->id,
+            'registration_verified_at' => now(),
+        ])->save();
+        $this->society->authorizations()->forceCreate([
+            'activity' => LiveActivity::Investment,
+            'evidence_path' => 'registration/investment-authority.pdf',
+            'verified_at' => now(), 'verified_by' => $reviewer->id,
+        ]);
+        $policies = app(InvestmentFundingPolicy::class);
+        $policy = $policies->propose($this->society, $this->treasurer, $this->date, 100, 3000);
+        $policies->decide($this->society, $reviewer, $policy, true, 'Policy resolution');
+        app(PostJournal::class)->handle($this->society, $this->treasurer, $this->date, 'opening', $this->lines(1000));
+        $reconciliation = app(FundingReconciliation::class);
+        $statement = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 1000, 'Statement');
+        $reconciliation->decide($this->society, $reviewer, $this->cash, $statement, true, 'Matched statement');
+
+        $service = app(InvestmentDisbursement::class);
+        $funding = ['restricted' => 300, 'committed' => 100, 'budget_committed' => 100, 'concentration_base' => 1000, 'exposure' => 50];
+        try {
+            $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 251, $funding, 'Funding record');
+            $this->fail('The concentration cap was exceeded.');
+        } catch (DomainException) {
+            $this->assertDatabaseCount('investment_disbursements', 0);
+        }
+
+        $id = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 250, $funding, 'Funding record');
+        $stale = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 250, $funding, 'Other funding record');
+        try {
+            $service->post($this->society, $this->treasurer, $id, 'Approved', 'Bank transfer 1');
+            $this->fail('The submitter posted the disbursement.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('journal_entries', 1);
+        }
+
+        $this->actingAs($reviewer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->post(route('investment-disbursements.post', $id), [
+                'decision_reference' => 'Approved', 'payment_reference' => 'Bank transfer 1',
+            ])->assertRedirect(route('investment-disbursements.index'));
+        $journal = (int) DB::table('investment_disbursements')->where('id', $id)->value('journal_entry_id');
+        $this->get(route('investment-disbursements.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('projects/disbursements')->where('records.data.1.journalId', $journal));
+        $this->assertSame($journal, $service->post($this->society, $reviewer, $id, 'Approved', 'Bank transfer 1'));
+        $this->assertDatabaseHas('journal_entries', ['id' => $journal, 'investment_project_id' => $project]);
+        $this->assertDatabaseHas('journal_lines', ['journal_entry_id' => $journal, 'ledger_account_id' => $investment, 'side' => 'debit', 'amount_paisa' => 250]);
+        $this->assertDatabaseHas('journal_lines', ['journal_entry_id' => $journal, 'ledger_account_id' => $this->cash, 'side' => 'credit', 'amount_paisa' => 250]);
+        try {
+            $service->post($this->society, $reviewer, $stale, 'Approved', 'Bank transfer 2');
+            $this->fail('A stale funding assessment was posted.');
+        } catch (DomainException) {
+            $this->assertDatabaseCount('journal_entries', 2);
+        }
     }
 
     private function lines(int $amount, bool $outflow = false): array

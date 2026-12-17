@@ -3,9 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Actions\FundingReconciliation;
+use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\InvestmentProjectController;
@@ -62,6 +64,9 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'investmentDisbursementLabel' => ($request->user()?->hasPermission(InvestmentDisbursement::SUBMIT)
+                || ($request->user()?->hasPermission(InvestmentDisbursement::POST) && $request->user()->hasPermission(PostJournal::PERMISSION)))
+                ? __('investment-disbursement.title') : null,
             'fundingReconciliationLabel' => ($request->user()?->hasPermission(FundingReconciliation::PROPOSE)
                 || $request->user()?->hasPermission(FundingReconciliation::REVIEW)) ? __('funding-reconciliation.title') : null,
             'fundingPolicyLabel' => ($request->user()?->hasPermission(InvestmentFundingPolicy::PROPOSE)

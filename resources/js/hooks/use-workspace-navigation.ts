@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
+import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
 import { index as investmentProjects } from '@/routes/investment-projects';
 import { create as provisionAccount } from '@/routes/account-provision';
@@ -30,9 +31,15 @@ export function useWorkspaceNavigation() {
         profitLossLabel,
         investmentProjectsLabel,
         fundingPolicyLabel,
+        investmentDisbursementLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: investmentDisbursementLabel,
+            href: investmentDisbursements(),
+            icon: BriefcaseBusiness,
+        },
         {
             title: fundingReconciliationLabel,
             href: fundingReconciliation(),

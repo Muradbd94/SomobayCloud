@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Investment disbursements',
+    'proposal' => 'Approved project',
+    'cash' => 'Funding cash or bank account',
+    'investment' => 'Investment asset account',
+    'date' => 'Effective date',
+    'amount' => 'Payment amount in paisa',
+    'reference' => 'Funding assessment reference',
+    'restricted' => 'Restricted funds in paisa',
+    'committed' => 'Other cash commitments in paisa',
+    'budget_committed' => 'Unposted project budget commitments in paisa',
+    'concentration_base' => 'Approved concentration base in paisa',
+    'exposure' => 'Existing project exposure in paisa',
+    'submit' => 'Submit funding assessment',
+    'pending' => 'Pending independent review',
+    'posted' => 'Posted to ledger',
+    'decision_reference' => 'Review decision reference',
+    'payment_reference' => 'Completed payment reference',
+    'post' => 'Record completed payment',
+    'empty' => 'No disbursements have been submitted.',
+    'unavailable' => 'An approved project and both ledger accounts are required.',
+    'blocked' => 'Check investment authority, the current policy, reconciled funding, funding limits, and payment reference. Submit a new assessment if the ledger changed.',
+    'previous' => 'Previous',
+    'next' => 'Next',
+];
