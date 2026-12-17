@@ -14,6 +14,7 @@ import { dashboard } from '@/routes';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
+import { index as investmentPrincipal } from '@/routes/investment-principal';
 import { index as investmentProjects } from '@/routes/investment-projects';
 import { create as provisionAccount } from '@/routes/account-provision';
 import { index as memberAccountAccess } from '@/routes/member-account-access';
@@ -32,9 +33,15 @@ export function useWorkspaceNavigation() {
         investmentProjectsLabel,
         fundingPolicyLabel,
         investmentDisbursementLabel,
+        investmentPrincipalLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: investmentPrincipalLabel,
+            href: investmentPrincipal(),
+            icon: BriefcaseBusiness,
+        },
         {
             title: investmentDisbursementLabel,
             href: investmentDisbursements(),

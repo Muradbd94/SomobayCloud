@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingPolicy;
+use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\PostJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Enums\LiveActivity;
@@ -310,6 +311,7 @@ class JournalPostingTest extends TestCase
             FundingReconciliation::PROPOSE, FundingReconciliation::REVIEW,
             InvestmentFundingPolicy::PROPOSE, InvestmentFundingPolicy::REVIEW,
             InvestmentDisbursement::SUBMIT, InvestmentDisbursement::POST,
+            InvestmentPrincipalMovement::SUBMIT, InvestmentPrincipalMovement::POST,
         ])->pluck('id'));
         $reviewer = User::factory()->create();
         $reviewer->roles()->attach($role);
@@ -390,6 +392,41 @@ class JournalPostingTest extends TestCase
 
         $next = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 50, $underreported, 'Next funding record');
         $this->assertDatabaseHas('investment_disbursements', ['id' => $next, 'amount_paisa' => 50]);
+
+        $movement = app(InvestmentPrincipalMovement::class);
+        $this->actingAs($this->treasurer)->post(route('investment-principal.store'), [
+            'disbursement' => $id, 'kind' => 'recovery', 'account' => $this->cash,
+            'date' => $this->date->toDateString(), 'amount' => 50, 'evidence' => 'Bank credit 1',
+        ])->assertRedirect(route('investment-principal.index'));
+        $recovery = (int) DB::table('investment_principal_movements')->where('evidence_reference', 'Bank credit 1')->value('id');
+        try {
+            $movement->post($this->society, $this->treasurer, $id, $recovery, 'Reviewed recovery');
+            $this->fail('The submitter posted their own recovery.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('journal_entries', 2);
+        }
+        $this->actingAs($reviewer)->post(route('investment-principal.post', [$id, $recovery]), [
+            'decision_reference' => 'Reviewed recovery',
+        ])->assertRedirect(route('investment-principal.index'));
+        $recoveryJournal = (int) DB::table('investment_principal_movements')->where('id', $recovery)->value('journal_entry_id');
+        $this->get(route('investment-principal.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('projects/principal-movements')->where('records.data.0.journalId', $recoveryJournal));
+        $this->assertSame($recoveryJournal, $movement->post($this->society, $reviewer, $id, $recovery, 'Reviewed recovery'));
+        $this->assertSame('0', app(SocietyProfitLoss::class)->forProject($this->society, $project, $this->date, $this->date)['net']);
+        $expense = DB::table('ledger_accounts')->insertGetId([
+            'society_id' => $this->society->id, 'code' => 'impairment', 'name' => 'Impairment', 'type' => 'expense',
+        ]);
+        $impairment = $movement->submit($this->society, $this->treasurer, $id, 'impairment', $expense, $this->date, 25, 'Loss assessment');
+        $movement->post($this->society, $reviewer, $id, $impairment, 'Reviewed impairment');
+        $this->assertSame('-25', app(SocietyProfitLoss::class)->forProject($this->society, $project, $this->date, $this->date)['net']);
+
+        $latestStatement = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 800, 'Statement after recovery');
+        $reconciliation->decide($this->society, $reviewer, $this->cash, $latestStatement, true, 'Matched recovery');
+        $next = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 125, $underreported, 'Funding after recovery');
+        $this->assertDatabaseHas('investment_disbursements', ['id' => $next, 'amount_paisa' => 125]);
+
+        $this->expectExceptionMessage('The movement exceeds the remaining principal.');
+        $movement->submit($this->society, $this->treasurer, $id, 'recovery', $this->cash, $this->date, 176, 'Excess recovery');
     }
 
     private function lines(int $amount, bool $outflow = false): array

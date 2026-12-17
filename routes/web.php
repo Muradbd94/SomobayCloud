@@ -3,6 +3,7 @@
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingPolicy;
+use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
@@ -11,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
 use App\Http\Controllers\InvestmentFundingPolicyController;
+use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
@@ -94,6 +96,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{disbursement}/post', [InvestmentDisbursementController::class, 'post'])
             ->whereNumber('disbursement')
             ->middleware(["can:permission,'".InvestmentDisbursement::POST."'", RequirePassword::using('password.confirm', 600)])->name('post');
+    });
+
+    Route::prefix('investment-principal')->name('investment-principal.')->group(function () {
+        Route::get('/', [InvestmentPrincipalMovementController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [InvestmentPrincipalMovementController::class, 'store'])
+            ->middleware(["can:permission,'".InvestmentPrincipalMovement::SUBMIT."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{disbursement}/{movement}/post', [InvestmentPrincipalMovementController::class, 'post'])
+            ->whereNumber(['disbursement', 'movement'])
+            ->middleware(["can:permission,'".InvestmentPrincipalMovement::POST."'", RequirePassword::using('password.confirm', 600)])->name('post');
     });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)

@@ -159,7 +159,10 @@ class InvestmentDisbursement
             ->join('investment_proposals as proposal', 'proposal.id', '=', 'disbursement.investment_proposal_id')
             ->where('proposal.investment_project_id', $proposal->investment_project_id)
             ->whereNotNull('disbursement.journal_entry_id')->lockForUpdate()
-            ->get(['disbursement.investment_proposal_id', 'disbursement.amount_paisa']);
+            ->get(['disbursement.id', 'disbursement.investment_proposal_id', 'disbursement.amount_paisa']);
+        $movements = DB::table('investment_principal_movements')->whereIn('investment_disbursement_id', $posted->pluck('id'))
+            ->whereNotNull('journal_entry_id')->where('effective_on', '<=', $date->toDateString())->lockForUpdate()
+            ->get(['investment_disbursement_id', 'amount_paisa'])->groupBy('investment_disbursement_id');
         $budget = (int) $proposal->budget_paisa;
         // Stop adding once the approved budget is exhausted.
         if (min($funding['budget_committed'], $funding['exposure']) < 0) {
@@ -169,7 +172,11 @@ class InvestmentDisbursement
         $postedExposure = 0;
         foreach ($posted as $entry) {
             $postedAmount = (int) $entry->amount_paisa;
-            $postedExposure += min(PHP_INT_MAX - $postedExposure, $postedAmount);
+            $outstanding = $postedAmount;
+            foreach ($movements->get($entry->id, collect()) as $movement) {
+                $outstanding -= min($outstanding, (int) $movement->amount_paisa);
+            }
+            $postedExposure += min(PHP_INT_MAX - $postedExposure, $outstanding);
             if ((int) $entry->investment_proposal_id === (int) $proposal->id) {
                 $used += min($budget - $used, $postedAmount);
             }
