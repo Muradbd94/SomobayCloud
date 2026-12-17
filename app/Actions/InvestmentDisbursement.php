@@ -155,22 +155,30 @@ class InvestmentDisbursement
             throw new DomainException('A current matched balance for the funding account and effective date is required.');
         }
 
-        $posted = DB::table('investment_disbursements')->where('investment_proposal_id', $proposal->id)
-            ->whereNotNull('journal_entry_id')->lockForUpdate()->pluck('amount_paisa');
+        $posted = DB::table('investment_disbursements as disbursement')
+            ->join('investment_proposals as proposal', 'proposal.id', '=', 'disbursement.investment_proposal_id')
+            ->where('proposal.investment_project_id', $proposal->investment_project_id)
+            ->whereNotNull('disbursement.journal_entry_id')->lockForUpdate()
+            ->get(['disbursement.investment_proposal_id', 'disbursement.amount_paisa']);
         $budget = (int) $proposal->budget_paisa;
         // Stop adding once the approved budget is exhausted.
-        if ($funding['budget_committed'] < 0) {
-            throw new InvalidArgumentException('Committed budget must be nonnegative.');
+        if (min($funding['budget_committed'], $funding['exposure']) < 0) {
+            throw new InvalidArgumentException('Committed budget and reported exposure must be nonnegative.');
         }
         $used = min($budget, $funding['budget_committed']);
-        foreach ($posted as $value) {
-            $used += min($budget - $used, (int) $value);
+        $postedExposure = 0;
+        foreach ($posted as $entry) {
+            $postedAmount = (int) $entry->amount_paisa;
+            $postedExposure += min(PHP_INT_MAX - $postedExposure, $postedAmount);
+            if ((int) $entry->investment_proposal_id === (int) $proposal->id) {
+                $used += min($budget - $used, $postedAmount);
+            }
         }
 
         $capacity = $this->limits->calculate(
             $budget, $used, $cashBalance, $funding['restricted'], $funding['committed'],
             (int) $policy->liquidity_reserve_paisa, $funding['concentration_base'],
-            $funding['exposure'], (int) $policy->concentration_basis_points,
+            max($postedExposure, $funding['exposure']), (int) $policy->concentration_basis_points,
         );
         if ($amount > $capacity['maximum']) {
             throw new DomainException('The amount exceeds the approved budget, liquidity or concentration limit.');

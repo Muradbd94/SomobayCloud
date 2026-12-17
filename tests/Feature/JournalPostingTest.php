@@ -376,6 +376,20 @@ class JournalPostingTest extends TestCase
         } catch (DomainException) {
             $this->assertDatabaseCount('journal_entries', 2);
         }
+
+        $updatedStatement = $reconciliation->propose($this->society, $this->treasurer, $this->cash, $this->date, 750, 'Updated statement');
+        $reconciliation->decide($this->society, $reviewer, $this->cash, $updatedStatement, true, 'Matched updated statement');
+        $underreported = [...$funding, 'exposure' => 0];
+
+        try {
+            $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 51, $underreported, 'Next funding record');
+            $this->fail('Underreported exposure bypassed the concentration limit.');
+        } catch (DomainException $error) {
+            $this->assertSame('The amount exceeds the approved budget, liquidity or concentration limit.', $error->getMessage());
+        }
+
+        $next = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 50, $underreported, 'Next funding record');
+        $this->assertDatabaseHas('investment_disbursements', ['id' => $next, 'amount_paisa' => 50]);
     }
 
     private function lines(int $amount, bool $outflow = false): array
