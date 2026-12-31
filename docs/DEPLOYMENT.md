@@ -1,0 +1,63 @@
+# Deployment
+
+## Requirements
+
+- PHP 8.5 with the `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `openssl` and `fileinfo` extensions, plus Composer.
+- MySQL 8 (or a supported MariaDB) with the `utf8mb4` charset.
+- Node 24 and npm, to build the frontend. The build runs `php artisan wayfinder:generate`, so the `php` on PATH must be PHP 8.5. On the local Windows/Herd machine, put `C:\Users\<user>\.config\herd\bin\php85` first on PATH.
+
+## First installation
+
+```bash
+composer install --no-dev --optimize-autoloader
+cp .env.example .env            # set APP_URL, DB_*, mail and APP_ENV=production, APP_DEBUG=false
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force     # roles, permissions and the unverified society record only: no accounts, grants or balances
+npm ci && npm run build
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Create the first administrator interactively. Do this in a local or staging environment, then review the grants before production:
+
+```bash
+php artisan somobay:local-account
+php artisan somobay:local-role-admin admin@example.org [--enable-settings] [--enable-membership] [--enable-view-as]
+```
+
+Grant every other permission through the Role access page. Grant `accounts.view-as` only to a small number of trusted people. See docs/SECURITY.md.
+
+## Scheduler and queue
+
+Run the scheduler every minute. It generates monthly contribution obligations daily at 00:30 Asia/Dhaka, and the command is idempotent.
+
+```cron
+* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Run a queue worker under a supervisor (`php artisan queue:work --tries=3`) for future queued exports and notifications.
+
+## HTTPS and the environment
+
+- Serve only over HTTPS. Set `APP_URL` to the `https://` address and `SESSION_SECURE_COOKIE=true`.
+- Keep `APP_TUNNEL_URL` empty in production. It is honoured only outside production.
+- Keep the storage directory private. Evidence uploads are served only through authorized routes.
+
+## Backups and restore
+
+- Run a nightly encrypted `mysqldump --single-transaction` and a nightly archive of `storage/app/private`, and keep both off-site.
+- Test a restore into a non-production environment at least every quarter, then run `php artisan test` and the trial balance there.
+- Never restore over production from the web interface.
+
+## Rollback
+
+Deploy each release into its own directory and switch a symlink. To roll back, switch the symlink back. Roll back migrations only after reviewing them: financial tables are append-only, and destructive commands are blocked in production.
+
+## Demo data (local or staging only)
+
+```bash
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoSeeder
+```
+
+This creates 30 fictional members, six months of contributions (full, partial, advance and overdue), three projects with tagged income and expenses, a reversed receipt and a cash handover. Every entry is posted through the real workflows. It prints one-time random passwords for two demo staff accounts. The seeder refuses to run in production or on a society that already has members or journals.
