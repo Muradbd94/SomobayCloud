@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\BankReconciliation;
 use App\Actions\ContributionAccounts;
 use App\Actions\FinanceVouchers;
 use App\Actions\FinancialPosition;
@@ -224,6 +225,46 @@ class FinanceVoucherTest extends TestCase
         $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
             ->get(route('year-end.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('accounting/year-end')->where('closings.0.approved', true)->where('years.0.end', '2026-06-30')->where('years.0.net', '1500000'));
+    }
+
+    public function test_bank_statement_reconciles_only_when_lines_and_balances_agree(): void
+    {
+        foreach (['treasurer' => BankReconciliation::SUBMIT, 'president' => BankReconciliation::REVIEW] as $code => $permission) {
+            Role::query()->where('code', $code)->firstOrFail()->permissions()->attach(Permission::query()->where('code', $permission)->firstOrFail());
+        }
+        $this->vouchers->review($this->society, $this->president, $this->submit('contra', '1200', '1100', 2_000_000, 'Deposit'), true, 'OK');
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $this->post(route('bank-reconciliation.store'), ['account' => $this->accounts['1200'], 'date' => '2026-12-20', 'closing' => '19950',
+            'reference' => 'Dec statement', 'lines' => '2026-12-19 | Cash deposit
+', ])->assertSessionHasErrors('lines');
+        $this->post(route('bank-reconciliation.store'), ['account' => $this->accounts['1200'], 'date' => '2026-12-20', 'closing' => '১৯,৯৫০',
+            'reference' => 'Dec statement', 'lines' => '২০২৬-১২-১৯ | নগদ জমা | ২০,০০০
+2026-12-20 | Bank charge | -50', ])->assertRedirect();
+        $statement = (int) DB::table('bank_statements')->value('id');
+        $this->assertSame([2_000_000, -5_000], DB::table('bank_statement_lines')->orderBy('id')->pluck('amount_paisa')->map(fn ($v): int => (int) $v)->all());
+
+        $reconciliation = app(BankReconciliation::class);
+        $this->assertSame(1, $reconciliation->autoMatch($this->society, $this->treasurer, $statement));
+        $this->assertThrows(fn () => $reconciliation->review($this->society, $this->treasurer, $statement, true, 'Self'), AuthorizationException::class);
+        $this->assertDomainError('Every statement line must be matched or explained.',
+            fn () => $reconciliation->review($this->society, $this->president, $statement, true, 'Approve'));
+
+        $charge = (int) DB::table('bank_statement_lines')->where('amount_paisa', -5_000)->value('id');
+        $reconciliation->match($this->society, $this->treasurer, $charge, null, 'Bank charge to record');
+        $this->assertDomainError('The ledger balance does not equal the statement closing balance.',
+            fn () => $reconciliation->review($this->society, $this->president, $statement, true, 'Approve'));
+
+        $this->vouchers->review($this->society, $this->president, $this->submit('payment', '5200', '1200', 5_000, 'Bank charge'), true, 'OK');
+        $line = (int) DB::table('journal_lines')->where('ledger_account_id', $this->accounts['1200'])->where('side', 'credit')->where('amount_paisa', 5_000)->value('id');
+        $this->assertDomainError('The ledger line does not match this statement line.',
+            fn () => $reconciliation->match($this->society, $this->treasurer, $charge, (int) DB::table('journal_lines')->where('ledger_account_id', $this->accounts['1200'])->where('side', 'debit')->value('id'), null));
+        $reconciliation->match($this->society, $this->treasurer, $charge, $line, null);
+        $this->get(route('bank-reconciliation.show', $statement))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('finance/reconciliation/show')->where('statement.ledger', '1995000')->where('lines.1.note', null));
+        $reconciliation->review($this->society, $this->president, $statement, true, 'Matches statement');
+        $this->assertDatabaseHas('bank_statements', ['id' => $statement, 'approved' => true]);
+        $this->assertDomainError('This statement has already been decided.', fn () => $reconciliation->autoMatch($this->society, $this->treasurer, $statement));
     }
 
     private function submit(string $kind, string $counter, string $cash, int $amount, string $description): int

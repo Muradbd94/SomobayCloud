@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\BankReconciliation;
 use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
@@ -65,6 +66,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => FinancialPosition::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ViewAs::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => BankReconciliation::SUBMIT]);
+        Permission::query()->firstOrCreate(['code' => BankReconciliation::REVIEW]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);
         Permission::query()->firstOrCreate(['code' => Dividends::REQUEST]);
         Permission::query()->firstOrCreate(['code' => Dividends::REVIEW]);

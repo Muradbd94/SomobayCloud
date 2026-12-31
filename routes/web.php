@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\BankReconciliation;
 use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
@@ -28,6 +29,7 @@ use App\Actions\ViewAs;
 use App\Actions\YearEndClose;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
+use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CollectorRegisterController;
 use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
@@ -178,6 +180,18 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::middleware(RequirePassword::using('password.confirm', 600))->prefix('finance/reconciliation')->name('bank-reconciliation.')->group(function () {
+        Route::get('/', [BankReconciliationController::class, 'index'])->name('index');
+        Route::get('{statement}', [BankReconciliationController::class, 'show'])->whereNumber('statement')->name('show');
+        Route::post('/', [BankReconciliationController::class, 'store'])->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('store');
+        Route::post('{statement}/auto-match', [BankReconciliationController::class, 'autoMatch'])->whereNumber('statement')
+            ->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('auto-match');
+        Route::post('lines/{line}', [BankReconciliationController::class, 'match'])->whereNumber('line')
+            ->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('match');
+        Route::post('{statement}/review', [BankReconciliationController::class, 'review'])->whereNumber('statement')
+            ->middleware("can:permission,'".BankReconciliation::REVIEW."'")->name('review');
+    });
 
     Route::prefix('dividends')->name('dividends.')->group(function () {
         Route::get('/', [DividendController::class, 'index'])

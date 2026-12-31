@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\BankReconciliation;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\Dividends;
@@ -97,6 +98,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'viewAsLabel' => $request->attributes->get('view_as_actor') === null && $request->user()?->hasPermission(ViewAs::PERMISSION)
                 ? __('view-as.title') : null,
+            'bankReconciliationLabel' => ($request->user()?->hasPermission(BankReconciliation::SUBMIT) || $request->user()?->hasPermission(BankReconciliation::REVIEW))
+                ? __('bank-reconciliation.title') : null,
             'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,
             'collectorRegisterLabel' => ($request->user()?->hasPermission(CollectorCash::SUBMIT) || $request->user()?->hasPermission(CollectorCash::CONFIRM)
                 || $request->user()?->hasPermission(CollectorCash::VIEW_ALL)) ? __('collector-register.title') : null,

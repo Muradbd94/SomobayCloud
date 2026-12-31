@@ -4,6 +4,7 @@ import {
     BriefcaseBusiness,
     CalendarCheck,
     ChartNoAxesCombined,
+    ClipboardCheck,
     ClipboardList,
     ContactRound,
     Eye,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
+import { index as bankReconciliation } from '@/routes/bank-reconciliation';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
 import { home as memberPortal } from '@/routes/portal';
@@ -70,6 +72,7 @@ export function useWorkspaceNavigation() {
         collectorRegisterLabel,
         memberPortalLabel,
         viewAsLabel,
+        bankReconciliationLabel,
         financeVouchersLabel,
         financialPositionLabel,
         projectResultsLabel,
@@ -78,6 +81,11 @@ export function useWorkspaceNavigation() {
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: bankReconciliationLabel,
+            href: bankReconciliation(),
+            icon: ClipboardCheck,
+        },
         {
             title: viewAsLabel,
             href: viewAs(),
