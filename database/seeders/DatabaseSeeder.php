@@ -15,6 +15,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
@@ -55,6 +56,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => AdmissionPolicy::REVIEW]);
         Permission::query()->firstOrCreate(['code' => CollectAdmission::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => MemberPassbook::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ContributionAccounts::PROPOSE]);
         Permission::query()->firstOrCreate(['code' => ContributionAccounts::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReceiptPrintController::PERMISSION]);

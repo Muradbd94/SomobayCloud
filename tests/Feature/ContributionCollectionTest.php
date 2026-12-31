@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\CollectContribution;
 use App\Actions\ContributionAccounts;
 use App\Actions\GenerateContributionObligations;
+use App\Actions\MemberPassbook;
 use App\Actions\PostJournal;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
@@ -254,6 +255,43 @@ class ContributionCollectionTest extends TestCase
         $this->get(route('receipts.print', $other['receipt_id']))->assertOk()->assertSee(__('receipt.reversed'));
         $this->get(route('member-register.contributions', $plain))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('receipts.0.reversed', true)->where('receipts.0.reverseUrl', null)->where('dues.0.status', 'overdue'));
+        $this->assertReconciled();
+    }
+
+    public function test_passbook_rows_and_balances_derive_from_posted_records(): void
+    {
+        $this->policy(5_000);
+        $member = $this->member(1, '2026-11-01');
+        $this->generate(['2026-11']);
+        $first = $this->collect($member, 60_000);
+        $this->collect($member, 150_000);
+        $this->generate(['2026-12']);
+        $this->collector->applyAdvance($this->society, $this->treasurer, $member, CarbonImmutable::parse('2026-12-20'), (string) Str::uuid());
+        $reversals = app(ReverseReceipt::class);
+        $reversals->review($this->society, $this->president,
+            $reversals->request($this->society, $this->treasurer, $first['receipt_id'], CarbonImmutable::parse('2026-12-20'), 'Wrong amount'), true, 'Approved');
+
+        $book = app(MemberPassbook::class)->build($member);
+        $this->assertSame(['contribution', 'contribution', 'advance_applied', 'reversal'], array_column($book['rows'], 'kind'));
+        $this->assertSame([60_000, 150_000, 0, -60_000], array_column($book['rows'], 'deposit'));
+        $this->assertSame(['2026-11'], $book['rows'][0]['periods']);
+        $this->assertSame(['2026-12'], $book['rows'][2]['periods']);
+        $this->assertSame(['deposits' => 150_000, 'share' => 70_000, 'savings' => 70_000, 'advance' => 10_000], $book['closing']);
+        $this->assertSame(-$this->balance('3100'), $book['closing']['share']);
+        $this->assertSame(-$this->balance('2100'), $book['closing']['savings']);
+        $this->assertSame(-$this->balance('2200'), $book['closing']['advance']);
+        $this->assertSame([2026], $book['years']);
+        $earlier = app(MemberPassbook::class)->build($member, 2025);
+        $this->assertSame([], $earlier['rows']);
+        $this->assertSame(0, $earlier['closing']['share']);
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get(route('member-register.passbook', $member))->assertForbidden();
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', 'members.passbook.view')->firstOrFail());
+        $this->get(route('member-register.passbook', ['member' => $member, 'year' => 2026]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('membership/passbook')->where('closing.share', '70000')->where('rows.3.kind', 'reversal')->where('rows.3.deposit', '-60000'));
+        $this->get(route('member-register.passbook-print', ['member' => $member, 'year' => 2026]))->assertOk()
+            ->assertSee('১,৫০০.০০')->assertSee('−৬০০.০০')->assertSee(__('member-passbook.kinds.reversal'));
         $this->assertReconciled();
     }
 

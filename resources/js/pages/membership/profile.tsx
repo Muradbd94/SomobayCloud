@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import {
     admission as admissionPage,
     contributions as contributionsPage,
+    passbook as passbookPage,
     index,
     nomineesDecide,
     nomineesStore,
@@ -44,6 +45,7 @@ type Props = UndertakingsProps & {
     canManage: boolean;
     admissionLabel: string | null;
     contributionsLabel: string | null;
+    passbookLabel: string | null;
     nominees: Nominee[];
     proposals: {
         data: {
@@ -168,6 +170,7 @@ export default function MemberProfile({
     canManage,
     admissionLabel,
     contributionsLabel,
+    passbookLabel,
     nominees,
     proposals,
     details,
@@ -202,6 +205,11 @@ export default function MemberProfile({
             >
                 {copy.print}
             </a>
+            {passbookLabel !== null && (
+                <Button variant="outline" className="min-h-12" asChild>
+                    <Link href={passbookPage(member.id)}>{passbookLabel}</Link>
+                </Button>
+            )}
             {contributionsLabel !== null && (
                 <Button className="min-h-12" asChild>
                     <Link href={contributionsPage(member.id)}>

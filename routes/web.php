@@ -13,6 +13,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
@@ -32,6 +33,7 @@ use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
+use App\Http\Controllers\MemberPassbookController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\ReceiptReversalController;
@@ -238,6 +240,10 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::get('print', [MembershipPrintController::class, 'member'])->name('print');
             Route::get('admission', [MemberAdmissionController::class, 'show'])
                 ->middleware("can:permission,'".CollectAdmission::PERMISSION."'")->name('admission');
+            Route::get('passbook', [MemberPassbookController::class, 'show'])
+                ->middleware("can:permission,'".MemberPassbook::PERMISSION."'")->name('passbook');
+            Route::get('passbook/print', [MemberPassbookController::class, 'print'])
+                ->middleware("can:permission,'".MemberPassbook::PERMISSION."'")->name('passbook-print');
             Route::get('contributions', [MemberContributionController::class, 'show'])
                 ->middleware("can:permission,'".CollectContribution::PERMISSION."'")->name('contributions');
             Route::post('contributions', [MemberContributionController::class, 'store'])
