@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -57,6 +58,16 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        $tunnelUrl = config('app.tunnel_url');
+
+        if (is_string($tunnelUrl)
+            && ! app()->isProduction()
+            && ! app()->runningInConsole()
+            && parse_url($tunnelUrl, PHP_URL_HOST) === request()->getHost()) {
+            URL::forceRootUrl($tunnelUrl);
+            URL::forceScheme('https');
+        }
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Local-only public tunnel URL for previewing from other devices; ignored in production.
+    'tunnel_url' => env('APP_TUNNEL_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
