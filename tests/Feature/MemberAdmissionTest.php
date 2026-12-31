@@ -89,7 +89,7 @@ class MemberAdmissionTest extends TestCase
         // The member share subledger reconciles to share capital in the ledger.
         $this->assertSame(100_000, (int) DB::table('share_transactions')->where('ledger_account_id', $this->accounts['3100'])->sum('amount_paisa'));
         $this->assertDatabaseHas('share_transactions', ['member_id' => $member->id, 'units' => 2, 'unit_paisa' => 50_000, 'receipt_id' => $result['receipt_id']]);
-        $this->assertDatabaseHas('members', ['id' => $member->id, 'status' => 'active', 'admission_receipt_id' => $result['receipt_id']]);
+        $this->assertDatabaseHas('members', ['id' => $member->id, 'status' => 'active', 'admission_receipt_id' => $result['receipt_id'], 'contribution_start_month' => '2026-12-01']);
         $this->assertDatabaseHas('member_status_events', ['member_id' => $member->id, 'from_status' => 'approved', 'to_status' => 'active', 'actor_id' => $this->treasurer->id]);
 
         $this->assertDomainError('Only an approved member awaiting admission can be admitted.',

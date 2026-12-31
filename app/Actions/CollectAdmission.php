@@ -117,7 +117,11 @@ class CollectAdmission
                     'receipt_id' => $receipt, 'effective_on' => $date->toDateString(), 'created_at' => now(),
                 ]);
             }
-            DB::table('members')->where('id', $locked->getKey())->update(['status' => 'active', 'admission_receipt_id' => $receipt, 'updated_at' => now()]);
+            // Assumption until the society approves otherwise: contributions start in the admission month.
+            DB::table('members')->where('id', $locked->getKey())->update([
+                'status' => 'active', 'admission_receipt_id' => $receipt,
+                'contribution_start_month' => $locked->contribution_start_month ?? $date->startOfMonth()->toDateString(), 'updated_at' => now(),
+            ]);
             DB::table('member_status_events')->insert([
                 'member_id' => $locked->getKey(), 'from_status' => 'approved', 'to_status' => 'active',
                 'actor_id' => $actor->id, 'reason' => 'admission:'.$number, 'created_at' => now(),
