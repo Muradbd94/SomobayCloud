@@ -7,6 +7,7 @@ import {
     ContactRound,
     LayoutGrid,
     ListTree,
+    Scale,
     Settings,
     Shield,
     Undo2,
@@ -18,6 +19,7 @@ import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
 import { index as ledgerChart } from '@/routes/ledger-chart';
+import { index as openingBalances } from '@/routes/opening-balances';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingControls } from '@/routes/investment-funding-controls';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
@@ -45,6 +47,7 @@ export function useWorkspaceNavigation() {
         accountingPeriodsLabel,
         journalReversalsLabel,
         ledgerChartLabel,
+        openingBalancesLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
@@ -52,6 +55,11 @@ export function useWorkspaceNavigation() {
             title: ledgerChartLabel,
             href: ledgerChart(),
             icon: ListTree,
+        },
+        {
+            title: openingBalancesLabel,
+            href: openingBalances(),
+            icon: Scale,
         },
         {
             title: accountingPeriodsLabel,

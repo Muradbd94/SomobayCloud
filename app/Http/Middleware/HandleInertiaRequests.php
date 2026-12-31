@@ -11,6 +11,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
@@ -73,6 +74,8 @@ class HandleInertiaRequests extends Middleware
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
             'ledgerChartLabel' => ($request->user()?->hasPermission(ManageLedgerChart::PROPOSE)
                 || $request->user()?->hasPermission(ManageLedgerChart::REVIEW)) ? __('ledger-chart.title') : null,
+            'openingBalancesLabel' => ($request->user()?->hasPermission(OpeningBalances::SUBMIT)
+                || $request->user()?->hasPermission(OpeningBalances::REVIEW)) ? __('opening-balances.title') : null,
             'journalReversalsLabel' => ($request->user()?->hasPermission(ReverseJournal::REQUEST)
                 || $request->user()?->hasPermission(ReverseJournal::REVIEW)) ? __('journal-reversals.title') : null,
             'investmentFundingControlsLabel' => ($request->user()?->hasPermission(InvestmentFundingControls::SUBMIT)

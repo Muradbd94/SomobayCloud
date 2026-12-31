@@ -11,6 +11,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
@@ -44,6 +45,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ManageAccountingPeriods::REOPEN]);
         Permission::query()->firstOrCreate(['code' => ManageLedgerChart::PROPOSE]);
         Permission::query()->firstOrCreate(['code' => ManageLedgerChart::REVIEW]);
+        Permission::query()->firstOrCreate(['code' => OpeningBalances::SUBMIT]);
+        Permission::query()->firstOrCreate(['code' => OpeningBalances::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REQUEST]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REVIEW]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::SUBMIT]);

@@ -9,6 +9,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\OpeningBalances;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
@@ -22,6 +23,7 @@ use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
+use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -140,6 +142,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{proposal}/review', [LedgerChartController::class, 'review'])
             ->whereNumber('proposal')
             ->middleware(["can:permission,'".ManageLedgerChart::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
+
+    Route::prefix('opening-balances')->name('opening-balances.')->group(function () {
+        Route::get('/', [OpeningBalanceController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [OpeningBalanceController::class, 'store'])
+            ->middleware(["can:permission,'".OpeningBalances::SUBMIT."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{batch}/review', [OpeningBalanceController::class, 'review'])
+            ->whereNumber('batch')
+            ->middleware(["can:permission,'".OpeningBalances::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
 
     Route::prefix('journal-reversals')->name('journal-reversals.')->group(function () {
