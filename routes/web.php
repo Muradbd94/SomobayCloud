@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\CollectAdmission;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -25,6 +26,7 @@ use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
+use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
@@ -202,6 +204,10 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
                 ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('undertakings-decide');
             Route::get('/', [MemberProfileController::class, 'show'])->name('show');
             Route::get('print', [MembershipPrintController::class, 'member'])->name('print');
+            Route::get('admission', [MemberAdmissionController::class, 'show'])
+                ->middleware("can:permission,'".CollectAdmission::PERMISSION."'")->name('admission');
+            Route::post('admission', [MemberAdmissionController::class, 'store'])
+                ->middleware(["can:permission,'".CollectAdmission::PERMISSION."'", 'throttle:20,1'])->name('admission-store');
             Route::post('nominees', [MemberProfileController::class, 'store'])
                 ->middleware(['can:'.MembershipReviewController::PERMISSION, 'throttle:20,1'])->name('nominees-store');
             Route::post('nominees/{proposal}/decision', [MemberProfileController::class, 'decide'])

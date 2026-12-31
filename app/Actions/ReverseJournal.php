@@ -20,7 +20,7 @@ class ReverseJournal
     public const REVIEW = 'accounting.reversals.review';
 
     /** Operational records whose subledgers must be corrected through their own workflows. */
-    private const WORKFLOW_SOURCES = ['investment_disbursements', 'investment_principal_movements'];
+    private const WORKFLOW_SOURCES = ['investment_disbursements', 'investment_principal_movements', 'receipts', 'share_transactions'];
 
     public function __construct(private PostJournal $journal) {}
 

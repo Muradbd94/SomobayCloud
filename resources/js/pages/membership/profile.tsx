@@ -8,6 +8,7 @@ import type { UndertakingsProps } from '@/components/member-undertakings-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+    admission as admissionPage,
     index,
     nomineesDecide,
     nomineesStore,
@@ -40,6 +41,7 @@ type Props = UndertakingsProps & {
     };
     revision: number;
     canManage: boolean;
+    admissionLabel: string | null;
     nominees: Nominee[];
     proposals: {
         data: {
@@ -162,6 +164,7 @@ export default function MemberProfile({
     member,
     revision,
     canManage,
+    admissionLabel,
     nominees,
     proposals,
     details,
@@ -196,6 +199,13 @@ export default function MemberProfile({
             >
                 {copy.print}
             </a>
+            {admissionLabel !== null && (
+                <Button className="min-h-12" asChild>
+                    <Link href={admissionPage(member.id)}>
+                        {admissionLabel}
+                    </Link>
+                </Button>
+            )}
             {details.length > 0 && (
                 <section
                     className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6"

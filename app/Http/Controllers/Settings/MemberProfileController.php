@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Actions\CollectAdmission;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\MembershipApplicationEvent;
@@ -78,6 +79,8 @@ class MemberProfileController extends Controller
             ],
             'revision' => $current->nominee_revision,
             'canManage' => $canManage,
+            'admissionLabel' => $request->user()->hasPermission(CollectAdmission::PERMISSION)
+                && ($current->status === 'approved' || $current->admission_receipt_id !== null) ? __('member-admission.title') : null,
             'nominees' => $current->nominee_revision === 0 ? [] : $current->nomineeProposals()
                 ->where('approved_revision', $current->nominee_revision)->firstOrFail()->nominees,
             'proposals' => $current->nomineeProposals()->latest('id')->paginate(10)->withQueryString()->through(

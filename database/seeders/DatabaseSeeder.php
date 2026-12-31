@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\CollectAdmission;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -48,6 +49,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ManageLedgerChart::REVIEW]);
         Permission::query()->firstOrCreate(['code' => AdmissionPolicy::PROPOSE]);
         Permission::query()->firstOrCreate(['code' => AdmissionPolicy::REVIEW]);
+        Permission::query()->firstOrCreate(['code' => CollectAdmission::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => OpeningBalances::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => OpeningBalances::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REQUEST]);
