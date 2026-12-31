@@ -76,6 +76,7 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,
             'collectorRegisterLabel' => ($request->user()?->hasPermission(CollectorCash::SUBMIT) || $request->user()?->hasPermission(CollectorCash::CONFIRM)
                 || $request->user()?->hasPermission(CollectorCash::VIEW_ALL)) ? __('collector-register.title') : null,
             'receiptReversalsLabel' => ($request->user()?->hasPermission(ReverseReceipt::REQUEST)

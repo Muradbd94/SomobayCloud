@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'My account',
+    'member_number' => 'Member ID',
+    'my_deposits' => 'My deposits',
+    'my_dues' => 'My dues',
+    'passbook' => 'Member passbook',
+    'receipts' => 'Deposit receipts',
+    'my_shares' => 'My shares',
+    'savings' => 'My savings',
+    'advance' => 'Advance held',
+    'deposits_note' => 'Total deposits can differ from current balances because of advances and reversals.',
+    'monthly' => 'Monthly contribution',
+    'outstanding' => 'Total outstanding',
+    'next_due' => 'Next due date',
+    'last_payment' => 'Last payment',
+    'none' => 'None',
+    'no_dues' => 'No monthly dues have been generated yet.',
+    'no_receipts' => 'No receipts yet.',
+    'remaining' => 'Remaining',
+    'due_on' => 'Due on',
+    'reversed' => 'Reversed',
+    'open_passbook' => 'Open passbook',
+    'print' => 'View receipt',
+    'categories' => ['admission' => 'Admission', 'contribution' => 'Monthly contribution'],
+    'help' => 'For corrections or questions, contact the society office. Bring your member ID.',
+];

@@ -341,6 +341,34 @@ class ContributionCollectionTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('collector-register.index'))->assertForbidden();
     }
 
+    public function test_members_see_only_their_own_portal_records(): void
+    {
+        $this->policy(10_000);
+        $alice = $this->member(1, '2026-12-01');
+        $bob = $this->member(2, '2026-12-01');
+        $this->generate(['2026-12']);
+        $aliceReceipt = $this->collect($alice, 100_000);
+        $bobReceipt = $this->collect($bob, 50_000);
+        $aliceUser = User::factory()->create(['member_number' => $alice->member_number]);
+        $bobUser = User::factory()->create(['member_number' => $bob->member_number]);
+
+        // Acceptance scenario 10: member A cannot reach member B's receipts, passbook or statements.
+        $this->actingAs($aliceUser)->get(route('portal.home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('portal/home')->where('member.number', $alice->member_number)->where('balances.share', '100000')
+            ->where('outstanding', '0')->has('receipts', 1)->where('receipts.0.id', $aliceReceipt['receipt_id']));
+        $this->get(route('portal.receipt', $aliceReceipt['receipt_id']))->assertOk()->assertSee($alice->member_number);
+        $this->get(route('portal.receipt', $bobReceipt['receipt_id']))->assertNotFound();
+        $this->get(route('portal.passbook'))->assertOk()->assertSee($alice->member_number)->assertDontSee($bob->member_number);
+        $this->get(route('member-register.passbook', $bob))->assertForbidden();
+        $this->get(route('receipts.print', $bobReceipt['receipt_id']))->assertForbidden();
+        $this->get(route('member-register.contributions', $bob))->assertForbidden();
+
+        $this->actingAs($bobUser)->get(route('portal.home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('outstanding', '50000')->where('dues.0.status', 'overdue')->has('receipts', 1));
+        $this->get(route('portal.receipt', $aliceReceipt['receipt_id']))->assertNotFound();
+        $this->actingAs(User::factory()->create())->get(route('portal.home'))->assertForbidden();
+    }
+
     /** @return array{receipt_id: int, receipt_number: string, allocated_paisa: int, advance_paisa: int} */
     private function collect(Member $member, int $amount, ?string $key = null): array
     {

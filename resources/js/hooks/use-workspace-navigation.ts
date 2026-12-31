@@ -21,6 +21,7 @@ import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
+import { home as memberPortal } from '@/routes/portal';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
 import { index as receiptReversals } from '@/routes/receipt-reversals';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
@@ -59,9 +60,15 @@ export function useWorkspaceNavigation() {
         contributionAccountsLabel,
         receiptReversalsLabel,
         collectorRegisterLabel,
+        memberPortalLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: memberPortalLabel,
+            href: memberPortal(),
+            icon: ContactRound,
+        },
         {
             title: collectorRegisterLabel,
             href: collectorRegister(),

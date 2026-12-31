@@ -25,7 +25,7 @@ class MemberPassbookController extends Controller
         ]);
     }
 
-    public function print(Request $request, Member $member, MemberPassbook $passbook): HttpResponse
+    public function print(Request $request, Member $member, MemberPassbook $passbook, ?string $backUrl = null): HttpResponse
     {
         [$year, $data] = $this->data($request, $member, $passbook);
         $society = Society::query()->whereKey($member->society_id)->firstOrFail();
@@ -40,7 +40,7 @@ class MemberPassbookController extends Controller
             'opening' => $data['opening'],
             'closing' => $data['closing'],
             'money' => fn (int $paisa): string => $this->money($paisa),
-            'backUrl' => route('member-register.passbook', ['member' => $member, 'year' => $year]),
+            'backUrl' => $backUrl ?? route('member-register.passbook', ['member' => $member, 'year' => $year]),
         ], headers: ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
     }
 

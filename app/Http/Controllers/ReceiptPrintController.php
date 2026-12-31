@@ -17,12 +17,19 @@ class ReceiptPrintController extends Controller
 
     public function __invoke(Request $request, int $receipt): Response
     {
+        return $this->render($request, $receipt, null);
+    }
+
+    /** Renders a receipt; with a member ID, only that member's receipt is found. */
+    public function render(Request $request, int $receipt, ?int $memberId): Response
+    {
         $society = Society::query()->where('code', 'kalinagar')->firstOrFail();
         $record = DB::table('receipts as receipt')
             ->join('members as member', 'member.id', '=', 'receipt.member_id')
             ->join('membership_applications as application', 'application.id', '=', 'member.membership_application_id')
             ->join('users as collector', 'collector.id', '=', 'receipt.issued_by')
             ->where('receipt.society_id', $society->id)->where('receipt.id', $receipt)
+            ->when($memberId !== null, fn ($query) => $query->where('receipt.member_id', $memberId))
             ->first(['receipt.*', 'member.member_number', 'application.name_bn', 'application.name_en', 'collector.name as collector_name']);
         abort_if($record === null, 404);
         $paper = in_array($request->query('paper'), self::PAPERS, true) ? (string) $request->query('paper') : 'a5';

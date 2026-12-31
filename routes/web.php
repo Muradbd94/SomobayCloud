@@ -36,6 +36,7 @@ use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\MemberPassbookController;
+use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\ReceiptReversalController;
@@ -81,6 +82,12 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    // The member portal resolves the member from the signed-in account only.
+    Route::prefix('my')->name('portal.')->group(function () {
+        Route::get('/', [MemberPortalController::class, 'home'])->name('home');
+        Route::get('passbook', [MemberPortalController::class, 'passbook'])->name('passbook');
+        Route::get('receipts/{receipt}', [MemberPortalController::class, 'receipt'])->whereNumber('receipt')->name('receipt');
+    });
 
     Route::prefix('investment-projects')->name('investment-projects.')->group(function () {
         Route::get('/', [InvestmentProjectController::class, 'index'])
