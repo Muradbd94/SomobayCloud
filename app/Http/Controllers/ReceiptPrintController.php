@@ -46,7 +46,18 @@ class ReceiptPrintController extends Controller
         if ($fee > 0) {
             $lines[] = [__('receipt.lines.admission_fee'), $fee];
         }
-        foreach (DB::table('share_transactions')->where('receipt_id', $record->id)->get() as $share) {
+        foreach (DB::table('contribution_allocations as allocation')
+            ->join('contribution_obligations as obligation', 'obligation.id', '=', 'allocation.contribution_obligation_id')
+            ->where('allocation.receipt_id', $record->id)->groupBy('obligation.period')->orderBy('obligation.period')
+            ->get(['obligation.period', DB::raw('SUM(allocation.amount_paisa) as amount')]) as $month) {
+            $label = $this->localDigits(CarbonImmutable::parse($month->period)->translatedFormat('F Y'), $locale);
+            $lines[] = [__('receipt.lines.contribution', ['month' => $label]), (int) $month->amount];
+        }
+        $advance = (int) DB::table('member_advance_movements')->where('receipt_id', $record->id)->where('amount_paisa', '>', 0)->sum('amount_paisa');
+        if ($advance > 0) {
+            $lines[] = [__('receipt.lines.advance'), $advance];
+        }
+        foreach (DB::table('share_transactions')->where('receipt_id', $record->id)->where('kind', 'subscription')->get() as $share) {
             $lines[] = [__('receipt.lines.shares', ['units' => $this->digits((int) $share->units, $locale)]), (int) $share->amount_paisa];
         }
 

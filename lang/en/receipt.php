@@ -13,8 +13,10 @@ return [
     'member_number' => 'Member ID',
     'member_name' => 'Member name',
     'category' => 'Purpose',
-    'categories' => ['admission' => 'Admission'],
+    'categories' => ['contribution' => 'Monthly contribution', 'admission' => 'Admission'],
     'lines' => [
+        'contribution' => 'Contribution for :month',
+        'advance' => 'Advance held for future dues',
         'admission_fee' => 'Admission fee',
         'shares' => 'Share subscription (:units shares)',
     ],

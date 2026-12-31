@@ -13,8 +13,10 @@ return [
     'member_number' => 'সদস্য নম্বর',
     'member_name' => 'সদস্যের নাম',
     'category' => 'উদ্দেশ্য',
-    'categories' => ['admission' => 'ভর্তি'],
+    'categories' => ['contribution' => 'মাসিক চাঁদা', 'admission' => 'ভর্তি'],
     'lines' => [
+        'contribution' => ':month মাসের চাঁদা',
+        'advance' => 'ভবিষ্যৎ বকেয়ার জন্য অগ্রিম',
         'admission_fee' => 'ভর্তি ফি',
         'shares' => 'শেয়ার ক্রয় (:unitsটি শেয়ার)',
     ],

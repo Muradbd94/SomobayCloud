@@ -2,6 +2,7 @@
 
 use App\Actions\AdmissionPolicy;
 use App\Actions\CollectAdmission;
+use App\Actions\CollectContribution;
 use App\Actions\ContributionAccounts;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
@@ -29,6 +30,7 @@ use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\MemberAdmissionController;
+use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
@@ -224,6 +226,12 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::get('print', [MembershipPrintController::class, 'member'])->name('print');
             Route::get('admission', [MemberAdmissionController::class, 'show'])
                 ->middleware("can:permission,'".CollectAdmission::PERMISSION."'")->name('admission');
+            Route::get('contributions', [MemberContributionController::class, 'show'])
+                ->middleware("can:permission,'".CollectContribution::PERMISSION."'")->name('contributions');
+            Route::post('contributions', [MemberContributionController::class, 'store'])
+                ->middleware(["can:permission,'".CollectContribution::PERMISSION."'", 'throttle:30,1'])->name('contributions-store');
+            Route::post('contributions/apply-advance', [MemberContributionController::class, 'applyAdvance'])
+                ->middleware(["can:permission,'".CollectContribution::PERMISSION."'", 'throttle:30,1'])->name('contributions-advance');
             Route::post('admission', [MemberAdmissionController::class, 'store'])
                 ->middleware(["can:permission,'".CollectAdmission::PERMISSION."'", 'throttle:20,1'])->name('admission-store');
             Route::post('nominees', [MemberProfileController::class, 'store'])

@@ -22,7 +22,7 @@ class CollectAdmission
 
     public const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'other'];
 
-    public function __construct(private AdmissionPolicy $policies, private PostJournal $journal) {}
+    public function __construct(private AdmissionPolicy $policies, private PostJournal $journal, private ReceiptNumbers $numbers) {}
 
     /**
      * @return array{receipt_id: int, receipt_number: string, amount_paisa: int}
@@ -92,7 +92,7 @@ class CollectAdmission
             }
             $entry = $this->journal->handle($society, $actor, $date, 'admission:'.$locked->getKey(), $lines);
 
-            $number = $this->nextReceiptNumber($society, $date);
+            $number = $this->numbers->next($society, $date);
             $receipt = DB::table('receipts')->insertGetId([
                 'society_id' => $society->id,
                 'receipt_number' => $number,
@@ -129,20 +129,5 @@ class CollectAdmission
 
             return ['receipt_id' => $receipt, 'receipt_number' => $number, 'amount_paisa' => $total];
         }, attempts: 3);
-    }
-
-    private function nextReceiptNumber(Society $society, CarbonImmutable $date): string
-    {
-        $year = (int) $date->format('Y');
-        $counter = DB::table('receipt_counters')->where('society_id', $society->id)->where('year', $year)->lockForUpdate()->first();
-        if ($counter === null) {
-            DB::table('receipt_counters')->insert(['society_id' => $society->id, 'year' => $year, 'last_number' => 1]);
-            $next = 1;
-        } else {
-            $next = (int) $counter->last_number + 1;
-            DB::table('receipt_counters')->where('id', $counter->id)->update(['last_number' => $next]);
-        }
-
-        return sprintf('RC-%d-%06d', $year, $next);
     }
 }
