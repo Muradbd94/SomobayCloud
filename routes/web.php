@@ -2,6 +2,7 @@
 
 use App\Actions\AdmissionPolicy;
 use App\Actions\CollectAdmission;
+use App\Actions\ContributionAccounts;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -17,6 +18,7 @@ use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
+use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
@@ -143,6 +145,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('contribution-accounts')->name('contribution-accounts.')->group(function () {
+        Route::get('/', [ContributionAccountsController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [ContributionAccountsController::class, 'store'])
+            ->middleware(["can:permission,'".ContributionAccounts::PROPOSE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{setting}/review', [ContributionAccountsController::class, 'review'])
+            ->whereNumber('setting')
+            ->middleware(["can:permission,'".ContributionAccounts::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
 
     Route::prefix('admission-policy')->name('admission-policy.')->group(function () {
         Route::get('/', [AdmissionPolicyController::class, 'index'])

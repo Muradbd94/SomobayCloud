@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'title' => 'Contribution accounts',
+    'intro' => 'Choose the ledger accounts for monthly contributions. The approved contribution policy decides the share and savings split. Payments beyond the dues are held as advances, which are a liability, until they are allocated. Another person must approve each version.',
+    'date' => 'Effective from',
+    'share' => 'Member share capital (equity)',
+    'savings' => 'Member savings payable (liability)',
+    'advance' => 'Unallocated member advances (liability)',
+    'resolution' => 'Resolution or policy reference',
+    'submit' => 'Submit for review',
+    'current' => 'Currently in effect',
+    'pending' => 'Pending review',
+    'approved' => 'Approved',
+    'rejected' => 'Rejected',
+    'submitted_by' => 'Submitted by',
+    'reviewed_by' => 'Decided by',
+    'select' => 'Select a decision',
+    'approve' => 'Approve',
+    'reject' => 'Reject',
+    'decision' => 'Decision reference or reason',
+    'record_decision' => 'Record decision',
+    'empty' => 'No contribution accounts have been proposed.',
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'errors' => [
+        'distinct' => 'Use three different accounts.',
+        'accounts' => 'Choose an active equity account for shares and active liability accounts for savings and advances.',
+        'duplicate' => 'Approved accounts already exist for this date.',
+        'stale' => 'Refresh this page. The proposal has changed.',
+    ],
+];

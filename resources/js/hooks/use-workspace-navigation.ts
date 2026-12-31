@@ -7,6 +7,7 @@ import {
     ClipboardList,
     ContactRound,
     LayoutGrid,
+    PiggyBank,
     ListTree,
     Scale,
     Settings,
@@ -18,6 +19,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as admissionPolicy } from '@/routes/admission-policy';
+import { index as contributionAccounts } from '@/routes/contribution-accounts';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
 import { index as ledgerChart } from '@/routes/ledger-chart';
@@ -51,9 +53,15 @@ export function useWorkspaceNavigation() {
         ledgerChartLabel,
         openingBalancesLabel,
         admissionPolicyLabel,
+        contributionAccountsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: contributionAccountsLabel,
+            href: contributionAccounts(),
+            icon: PiggyBank,
+        },
         {
             title: admissionPolicyLabel,
             href: admissionPolicy(),
