@@ -42,3 +42,22 @@ Use `--enable-membership` to enable membership intake and review for the local a
 Staff with `accounts.provision` can open **Create an account** to issue a temporary password after verifying the account holder’s identity. Staff can assign only roles whose permissions they already hold. For a local administrator set up before provisioning was released, seed the permission and rerun the local bootstrap with `--enable-provisioning`.
 
 Open **Settings → Language and sign-in history** to save an account language or review successful sign-ins. Times are displayed in Dhaka time. The history shows a masked network prefix.
+
+## What the application does
+
+- **Membership:** application intake, document verification, independent admission approval, nominees, signed undertakings, admission payment with activation, CSV import with a dry run.
+- **Collections:** monthly dues generated daily, contribution collection with oldest-month-first allocation and advances, printable receipts (A5, 80 mm and A4) with the amount in words, receipt reversal, the daily collector register and cash handover, and the member passbook.
+- **Accounting:** a double-entry ledger in integer paisa, a reviewed chart of accounts, monthly periods, opening balances, linked reversals, vouchers, bank statement reconciliation, the trial balance and balance sheet, profit and loss, year-end closing, appropriations, dividends, and investment funding and project results.
+- **Governance:** meetings, attendance, minutes, resolutions and notices.
+- **Member portal** (`/my`): the signed-in member's own dues, deposits, receipts, passbook, notices and meetings.
+- **View As:** permitted administrators can act as another account with that account's permissions. Every change is audited. See [docs/SECURITY.md](docs/SECURITY.md).
+
+Every financial change needs a second person's approval, and every page is available in Bangla and English. The seeder creates permissions without granting them, so grant them on the Role access page.
+
+## Demo data
+
+After `php artisan migrate:fresh --seed`, run `php artisan db:seed --class=DemoSeeder` for fictional data. It creates 30 members, six months of contributions and three projects, and prints one-time demo staff passwords. It refuses to run in production. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Documentation
+
+[Accounting rules](docs/ACCOUNTING_RULES.md) · [Security](docs/SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) · [User guide (বাংলা)](docs/USER_GUIDE_BN.md) · [User guide (English)](docs/USER_GUIDE_EN.md) · [Progress](docs/PROGRESS.md)
