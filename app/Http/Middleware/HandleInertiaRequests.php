@@ -86,6 +86,7 @@ class HandleInertiaRequests extends Middleware
                 ? __('dividends.title') : null,
             'yearEndLabel' => ($request->user()?->hasPermission(YearEndClose::REQUEST) || $request->user()?->hasPermission(YearEndClose::REVIEW))
                 ? __('year-end.title') : null,
+            'projectResultsLabel' => $request->user()?->hasPermission(SocietyProfitLoss::PROJECT_PERMISSION) ? __('project-results.title') : null,
             'financialPositionLabel' => $request->user()?->hasPermission(FinancialPosition::PERMISSION) ? __('financial-position.title') : null,
             'financeVouchersLabel' => ($request->user()?->hasPermission(FinanceVouchers::SUBMIT)
                 || $request->user()?->hasPermission(FinanceVouchers::REVIEW)) ? __('finance-vouchers.title') : null,

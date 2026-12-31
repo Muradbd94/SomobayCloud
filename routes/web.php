@@ -46,6 +46,7 @@ use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\MemberPassbookController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\OpeningBalanceController;
+use App\Http\Controllers\ProjectResultsController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\ReceiptReversalController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
@@ -286,6 +287,10 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->whereNumber('control')
             ->middleware(["can:permission,'".InvestmentFundingControls::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
+
+    Route::get('reports/projects', ProjectResultsController::class)
+        ->middleware(["can:permission,'".SocietyProfitLoss::PROJECT_PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('reports.projects.index');
 
     Route::get('reports/financial-position', FinancialPositionController::class)
         ->middleware(["can:permission,'".FinancialPosition::PERMISSION."'", RequirePassword::using('password.confirm', 600)])

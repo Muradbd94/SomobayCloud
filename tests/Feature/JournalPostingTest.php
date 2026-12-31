@@ -8,6 +8,7 @@ use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\PostJournal;
+use App\Actions\ProjectResults;
 use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Enums\LiveActivity;
@@ -472,6 +473,14 @@ class JournalPostingTest extends TestCase
         } catch (DomainException $error) {
             $this->assertSame('The amount exceeds the approved budget, liquidity or concentration limit.', $error->getMessage());
         }
+
+        $results = collect(app(ProjectResults::class)->all($this->society, $this->date))->firstWhere('id', $project);
+        $this->assertSame((int) DB::table('investment_disbursements')->whereNotNull('journal_entry_id')->sum('amount_paisa'), $results['disbursed']);
+        $this->assertSame($results['disbursed'] - $results['recovered'] - $results['impaired'], $results['outstanding']);
+        $this->assertGreaterThan(0, $results['impaired']);
+        // Impairment is the only project expense here, counted once in net profit.
+        $this->assertSame(-$results['impaired'], $results['net']);
+        $this->assertSame(intdiv($results['net'] * 10_000, $results['disbursed']), $results['roi_basis_points']);
 
         $this->expectExceptionMessage('The movement exceeds the remaining principal.');
         $movement->submit($this->society, $this->treasurer, $id, 'recovery', $this->cash, $this->date, 176, 'Excess recovery');
