@@ -10,6 +10,7 @@ import {
     Eye,
     FileText,
     LayoutGrid,
+    Megaphone,
     PiggyBank,
     ListTree,
     Scale,
@@ -25,6 +26,7 @@ import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as bankReconciliation } from '@/routes/bank-reconciliation';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
+import { index as notices } from '@/routes/notices';
 import { home as memberPortal } from '@/routes/portal';
 import { index as viewAs } from '@/routes/view-as';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
@@ -72,6 +74,7 @@ export function useWorkspaceNavigation() {
         collectorRegisterLabel,
         memberPortalLabel,
         viewAsLabel,
+        noticesLabel,
         bankReconciliationLabel,
         financeVouchersLabel,
         financialPositionLabel,
@@ -81,6 +84,11 @@ export function useWorkspaceNavigation() {
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: noticesLabel,
+            href: notices(),
+            icon: Megaphone,
+        },
         {
             title: bankReconciliationLabel,
             href: bankReconciliation(),

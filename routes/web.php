@@ -48,6 +48,7 @@ use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\MemberPassbookController;
 use App\Http\Controllers\MemberPortalController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\ProjectResultsController;
 use App\Http\Controllers\ReceiptPrintController;
@@ -191,6 +192,12 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('match');
         Route::post('{statement}/review', [BankReconciliationController::class, 'review'])->whereNumber('statement')
             ->middleware("can:permission,'".BankReconciliation::REVIEW."'")->name('review');
+    });
+
+    Route::middleware("can:permission,'".NoticeController::PERMISSION."'")->prefix('notices')->name('notices.')->group(function () {
+        Route::get('/', [NoticeController::class, 'index'])->name('index');
+        Route::post('/', [NoticeController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::post('{notice}/withdraw', [NoticeController::class, 'withdraw'])->whereNumber('notice')->name('withdraw');
     });
 
     Route::prefix('dividends')->name('dividends.')->group(function () {

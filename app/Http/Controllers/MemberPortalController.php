@@ -35,7 +35,7 @@ class MemberPortalController extends Controller
         $lastReceipt = DB::table('receipts')->where('member_id', $member->getKey())->whereNull('reversal_journal_entry_id')->orderByDesc('effective_on')->orderByDesc('id')->first();
 
         return Inertia::render('portal/home', [
-            'copy' => [...__('member-portal'), 'status' => __('member-contributions.status')],
+            'copy' => [...__('member-portal'), 'status' => __('member-contributions.status'), 'notices' => __('notices.title')],
             'member' => [
                 'number' => $member->member_number,
                 'name' => app()->isLocale('en') ? ($application->name_en ?? $application->name_bn) : $application->name_bn,
@@ -54,6 +54,8 @@ class MemberPortalController extends Controller
                     'printUrl' => route('portal.receipt', $receipt->id),
                 ]),
             'passbookUrl' => route('portal.passbook'),
+            'notices' => NoticeController::forMember($member),
+            'noticeCategories' => __('notices.categories'),
         ]);
     }
 

@@ -28,6 +28,7 @@ use App\Actions\SocietyProfitLoss;
 use App\Actions\ViewAs;
 use App\Actions\YearEndClose;
 use App\Http\Controllers\InvestmentProjectController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
@@ -100,6 +101,7 @@ class HandleInertiaRequests extends Middleware
                 ? __('view-as.title') : null,
             'bankReconciliationLabel' => ($request->user()?->hasPermission(BankReconciliation::SUBMIT) || $request->user()?->hasPermission(BankReconciliation::REVIEW))
                 ? __('bank-reconciliation.title') : null,
+            'noticesLabel' => $request->user()?->hasPermission(NoticeController::PERMISSION) ? __('notices.title') : null,
             'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,
             'collectorRegisterLabel' => ($request->user()?->hasPermission(CollectorCash::SUBMIT) || $request->user()?->hasPermission(CollectorCash::CONFIRM)
                 || $request->user()?->hasPermission(CollectorCash::VIEW_ALL)) ? __('collector-register.title') : null,

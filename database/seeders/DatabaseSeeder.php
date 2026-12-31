@@ -31,6 +31,7 @@ use App\Actions\SocietyProfitLoss;
 use App\Actions\ViewAs;
 use App\Actions\YearEndClose;
 use App\Http\Controllers\InvestmentProjectController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
@@ -66,6 +67,7 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => FinancialPosition::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => ViewAs::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => NoticeController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => BankReconciliation::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => BankReconciliation::REVIEW]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);

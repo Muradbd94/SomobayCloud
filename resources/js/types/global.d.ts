@@ -28,6 +28,7 @@ declare module '@inertiajs/core' {
             collectorRegisterLabel: string | null;
             memberPortalLabel: string | null;
             viewAsLabel: string | null;
+            noticesLabel: string | null;
             bankReconciliationLabel: string | null;
             viewAs: { banner: string; stop: string } | null;
             financeVouchersLabel: string | null;

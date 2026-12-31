@@ -47,6 +47,14 @@ type Props = {
         printUrl: string;
     }[];
     passbookUrl: string;
+    notices: {
+        id: number;
+        category: string;
+        title: string;
+        body: string;
+        date: string;
+    }[];
+    noticeCategories: Record<string, string>;
 };
 
 const statusIcon = {
@@ -67,6 +75,8 @@ export default function PortalHome({
     lastPayment,
     receipts,
     passbookUrl,
+    notices,
+    noticeCategories,
 }: Props) {
     const { appLocale } = usePage().props;
     const locale = appLocale === 'bn' ? 'bn-BD' : 'en-BD';
@@ -138,6 +148,31 @@ export default function PortalHome({
             <p className="text-sm text-muted-foreground">
                 {copy.deposits_note}
             </p>
+
+            {notices.length > 0 && (
+                <section className="space-y-2" aria-labelledby="member-notices">
+                    <h2 id="member-notices" className="font-semibold">
+                        {copy.notices}
+                    </h2>
+                    {notices.map((notice) => (
+                        <article
+                            key={notice.id}
+                            className="space-y-1 rounded-2xl border bg-card p-3"
+                        >
+                            <p className="text-sm text-muted-foreground">
+                                {noticeCategories[notice.category]} ·{' '}
+                                {notice.date}
+                            </p>
+                            <h3 className="font-semibold">
+                                <bdi>{notice.title}</bdi>
+                            </h3>
+                            <p className="whitespace-pre-line">
+                                <bdi>{notice.body}</bdi>
+                            </p>
+                        </article>
+                    ))}
+                </section>
+            )}
 
             <section className="space-y-2">
                 <h2 className="font-semibold">{copy.my_dues}</h2>
