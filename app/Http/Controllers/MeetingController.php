@@ -6,6 +6,7 @@ use App\Models\Society;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -47,7 +48,24 @@ class MeetingController extends Controller
                 ->map(fn (stdClass $r): array => ['number' => $r->number, 'text' => $r->text, 'for' => (int) $r->votes_for,
                     'against' => (int) $r->votes_against, 'abstain' => (int) $r->votes_abstain, 'outcome' => $r->outcome]),
             'activeMembers' => DB::table('members')->where('society_id', $row->society_id)->where('status', 'active')->count(),
+            'printUrl' => route('meetings.print', $meeting),
         ]);
+    }
+
+    public function print(int $meeting): HttpResponse
+    {
+        $row = $this->meeting($meeting);
+        $society = $this->society();
+
+        return response()->view('governance.minutes-print', [
+            'meeting' => $row,
+            'societyName' => app()->isLocale('en') ? ($society->name_en ?? $society->name_bn) : $society->name_bn,
+            'attendees' => DB::table('meeting_attendances as attendance')->join('members as member', 'member.id', '=', 'attendance.member_id')
+                ->join('membership_applications as application', 'application.id', '=', 'member.membership_application_id')
+                ->where('attendance.meeting_id', $meeting)->orderBy('member.member_number')->get(['member.member_number', 'application.name_bn'])->all(),
+            'resolutions' => DB::table('resolutions')->where('meeting_id', $meeting)->orderBy('id')->get()->all(),
+            'activeMembers' => DB::table('members')->where('society_id', $row->society_id)->where('status', 'active')->count(),
+        ], headers: ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
     }
 
     public function store(Request $request): RedirectResponse

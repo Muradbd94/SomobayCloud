@@ -209,6 +209,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::get('/', [MeetingController::class, 'index'])->name('index');
         Route::post('/', [MeetingController::class, 'store'])->name('store');
         Route::get('{meeting}', [MeetingController::class, 'show'])->whereNumber('meeting')->name('show');
+        Route::get('{meeting}/print', [MeetingController::class, 'print'])->whereNumber('meeting')->name('print');
         Route::post('{meeting}/attendance', [MeetingController::class, 'attendance'])->whereNumber('meeting')->name('attendance');
         Route::post('{meeting}/minutes', [MeetingController::class, 'minutes'])->whereNumber('meeting')->name('minutes');
         Route::post('{meeting}/resolutions', [MeetingController::class, 'resolution'])->whereNumber('meeting')->name('resolution');

@@ -32,6 +32,7 @@ type Props = {
         outcome: string;
     }[];
     activeMembers: number;
+    printUrl: string;
 };
 
 const selectClass = 'min-h-12 rounded-xl border bg-background px-3';
@@ -42,6 +43,7 @@ export default function Meeting({
     attendees,
     resolutions,
     activeMembers,
+    printUrl,
 }: Props) {
     const { appLocale } = usePage().props;
     const number = new Intl.NumberFormat(
@@ -56,6 +58,12 @@ export default function Meeting({
                 {copy.kinds[meeting.kind]} · {meeting.scheduledAt} ·{' '}
                 <bdi>{meeting.venue}</bdi> · {copy.statuses[meeting.status]}
             </p>
+            <a
+                href={printUrl}
+                className="inline-flex min-h-12 items-center font-medium text-primary underline"
+            >
+                {copy.print}
+            </a>
             <section className="rounded-2xl border bg-card p-4">
                 <h2 className="font-semibold">{copy.agenda}</h2>
                 <p className="whitespace-pre-line">

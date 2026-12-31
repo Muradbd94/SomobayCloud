@@ -62,5 +62,7 @@ class GovernanceTest extends TestCase
             ->component('governance/meeting')->has('attendees', 2)->where('activeMembers', 3)
             ->where('resolutions.0.number', 'R-2026-001')->where('resolutions.0.for', 2)->where('resolutions.1.outcome', 'rejected')
             ->where('meeting.status', 'held'));
+        $this->get(route('meetings.print', $meeting))->assertOk()->assertSee('R-2026-001')->assertSee('বার্ষিক সাধারণ সভা ২০২৬')
+            ->assertSee(__('governance.present', ['count' => 2, 'total' => 3]));
     }
 }

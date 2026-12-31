@@ -34,4 +34,8 @@ return [
     'upcoming' => 'Upcoming meetings',
     'previous' => 'Previous',
     'next' => 'Next',
+    'print' => 'Print minutes',
+    'signature' => 'Signature',
+    'secretary_signature' => 'General Secretary',
+    'president_signature' => 'President',
 ];

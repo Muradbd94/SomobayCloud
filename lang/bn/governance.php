@@ -34,4 +34,8 @@ return [
     'upcoming' => 'আসন্ন সভা',
     'previous' => 'আগের পৃষ্ঠা',
     'next' => 'পরের পৃষ্ঠা',
+    'print' => 'কার্যবিবরণী প্রিন্ট করুন',
+    'signature' => 'স্বাক্ষর',
+    'secretary_signature' => 'সাধারণ সম্পাদক',
+    'president_signature' => 'সভাপতি',
 ];
