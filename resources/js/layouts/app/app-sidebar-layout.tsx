@@ -1,3 +1,4 @@
+import ViewAsBanner from '@/components/view-as-banner';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -16,6 +17,7 @@ export default function AppSidebarLayout({
                 variant="sidebar"
                 className="min-w-0 overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
             >
+                <ViewAsBanner />
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {children}
                 <MobileWorkspaceNav />

@@ -24,6 +24,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\ViewAs;
 use App\Actions\YearEndClose;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
@@ -90,6 +91,12 @@ class HandleInertiaRequests extends Middleware
             'financialPositionLabel' => $request->user()?->hasPermission(FinancialPosition::PERMISSION) ? __('financial-position.title') : null,
             'financeVouchersLabel' => ($request->user()?->hasPermission(FinanceVouchers::SUBMIT)
                 || $request->user()?->hasPermission(FinanceVouchers::REVIEW)) ? __('finance-vouchers.title') : null,
+            'viewAs' => $request->attributes->get('view_as_actor') === null ? null : [
+                'banner' => __('view-as.banner', ['name' => $request->user()?->name, 'actor' => $request->attributes->get('view_as_actor')->name]),
+                'stop' => __('view-as.stop'),
+            ],
+            'viewAsLabel' => $request->attributes->get('view_as_actor') === null && $request->user()?->hasPermission(ViewAs::PERMISSION)
+                ? __('view-as.title') : null,
             'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,
             'collectorRegisterLabel' => ($request->user()?->hasPermission(CollectorCash::SUBMIT) || $request->user()?->hasPermission(CollectorCash::CONFIRM)
                 || $request->user()?->hasPermission(CollectorCash::VIEW_ALL)) ? __('collector-register.title') : null,

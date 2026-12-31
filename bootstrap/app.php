@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApplyViewAs;
 use App\Http\Middleware\AuthenticateBrowserSession;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             AuthenticateBrowserSession::class,
+            ApplyViewAs::class,
             RequireNewPassword::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

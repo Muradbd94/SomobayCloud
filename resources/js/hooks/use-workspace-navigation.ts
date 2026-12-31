@@ -6,6 +6,7 @@ import {
     ChartNoAxesCombined,
     ClipboardList,
     ContactRound,
+    Eye,
     FileText,
     LayoutGrid,
     PiggyBank,
@@ -23,6 +24,7 @@ import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
 import { home as memberPortal } from '@/routes/portal';
+import { index as viewAs } from '@/routes/view-as';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
 import { index as dividends } from '@/routes/dividends';
 import { index as financeVouchers } from '@/routes/finance-vouchers';
@@ -67,6 +69,7 @@ export function useWorkspaceNavigation() {
         receiptReversalsLabel,
         collectorRegisterLabel,
         memberPortalLabel,
+        viewAsLabel,
         financeVouchersLabel,
         financialPositionLabel,
         projectResultsLabel,
@@ -75,6 +78,11 @@ export function useWorkspaceNavigation() {
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: viewAsLabel,
+            href: viewAs(),
+            icon: Eye,
+        },
         {
             title: projectResultsLabel,
             href: projectResults(),

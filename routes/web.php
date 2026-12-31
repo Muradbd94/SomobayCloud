@@ -24,6 +24,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\ViewAs;
 use App\Actions\YearEndClose;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
@@ -61,6 +62,7 @@ use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Http\Controllers\SocietyProfitLossController;
+use App\Http\Controllers\ViewAsController;
 use App\Http\Controllers\YearEndCloseController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use App\Models\Society;
@@ -92,6 +94,12 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::post('view-as/stop', [ViewAsController::class, 'stop'])->name('view-as.stop');
+    Route::middleware(["can:permission,'".ViewAs::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->prefix('view-as')->name('view-as.')->group(function () {
+            Route::get('/', [ViewAsController::class, 'index'])->name('index');
+            Route::post('{user}', [ViewAsController::class, 'start'])->whereNumber('user')->middleware('throttle:10,1')->name('start');
+        });
     // The member portal resolves the member from the signed-in account only.
     Route::prefix('my')->name('portal.')->group(function () {
         Route::get('/', [MemberPortalController::class, 'home'])->name('home');
