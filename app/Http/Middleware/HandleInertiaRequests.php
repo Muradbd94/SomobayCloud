@@ -8,6 +8,7 @@ use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageAccountingPeriods;
+use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
@@ -70,6 +71,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'ledgerChartLabel' => ($request->user()?->hasPermission(ManageLedgerChart::PROPOSE)
+                || $request->user()?->hasPermission(ManageLedgerChart::REVIEW)) ? __('ledger-chart.title') : null,
             'journalReversalsLabel' => ($request->user()?->hasPermission(ReverseJournal::REQUEST)
                 || $request->user()?->hasPermission(ReverseJournal::REVIEW)) ? __('journal-reversals.title') : null,
             'investmentFundingControlsLabel' => ($request->user()?->hasPermission(InvestmentFundingControls::SUBMIT)

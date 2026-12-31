@@ -8,6 +8,7 @@ use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageAccountingPeriods;
+use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
@@ -41,6 +42,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ManageAccountingPeriods::MANAGE]);
         Permission::query()->firstOrCreate(['code' => ManageAccountingPeriods::REOPEN]);
+        Permission::query()->firstOrCreate(['code' => ManageLedgerChart::PROPOSE]);
+        Permission::query()->firstOrCreate(['code' => ManageLedgerChart::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REQUEST]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REVIEW]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::SUBMIT]);

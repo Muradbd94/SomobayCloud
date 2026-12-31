@@ -20,6 +20,7 @@ declare module '@inertiajs/core' {
             investmentFundingControlsLabel: string | null;
             accountingPeriodsLabel: string | null;
             journalReversalsLabel: string | null;
+            ledgerChartLabel: string | null;
             fundingReconciliationLabel: string | null;
             investmentProjectsLabel: string | null;
             auth: Auth;

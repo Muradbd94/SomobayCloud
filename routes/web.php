@@ -6,6 +6,7 @@ use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageAccountingPeriods;
+use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
@@ -20,6 +21,7 @@ use App\Http\Controllers\InvestmentFundingPolicyController;
 use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\JournalReversalController;
+use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -128,6 +130,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{period}/reopen-decision', [AccountingPeriodController::class, 'decideReopen'])
             ->whereNumber('period')
             ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
+    });
+
+    Route::prefix('ledger-chart')->name('ledger-chart.')->group(function () {
+        Route::get('/', [LedgerChartController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [LedgerChartController::class, 'store'])
+            ->middleware(["can:permission,'".ManageLedgerChart::PROPOSE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{proposal}/review', [LedgerChartController::class, 'review'])
+            ->whereNumber('proposal')
+            ->middleware(["can:permission,'".ManageLedgerChart::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
 
     Route::prefix('journal-reversals')->name('journal-reversals.')->group(function () {

@@ -6,6 +6,7 @@ import {
     ClipboardList,
     ContactRound,
     LayoutGrid,
+    ListTree,
     Settings,
     Shield,
     Undo2,
@@ -16,6 +17,7 @@ import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
+import { index as ledgerChart } from '@/routes/ledger-chart';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingControls } from '@/routes/investment-funding-controls';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
@@ -42,9 +44,15 @@ export function useWorkspaceNavigation() {
         investmentFundingControlsLabel,
         accountingPeriodsLabel,
         journalReversalsLabel,
+        ledgerChartLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: ledgerChartLabel,
+            href: ledgerChart(),
+            icon: ListTree,
+        },
         {
             title: accountingPeriodsLabel,
             href: accountingPeriods(),
