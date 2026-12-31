@@ -28,6 +28,7 @@ type Props = {
         amount: string;
         date: string;
         method: Method;
+        printUrl: string | null;
     } | null;
     blockers: string[];
     accounts: { id: number; name: string }[];
@@ -95,6 +96,14 @@ export default function MemberAdmission({
                             </div>
                         ))}
                     </dl>
+                    {receipt.printUrl !== null && (
+                        <a
+                            href={receipt.printUrl}
+                            className="inline-flex min-h-12 items-center rounded-xl border px-4 font-medium text-primary"
+                        >
+                            {copy.print}
+                        </a>
+                    )}
                 </section>
             )}
 

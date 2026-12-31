@@ -28,6 +28,7 @@ use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\OpeningBalanceController;
+use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -137,6 +138,11 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->whereNumber('period')
             ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
     });
+
+    Route::get('receipts/{receipt}/print', ReceiptPrintController::class)
+        ->whereNumber('receipt')
+        ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('receipts.print');
 
     Route::prefix('admission-policy')->name('admission-policy.')->group(function () {
         Route::get('/', [AdmissionPolicyController::class, 'index'])

@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'title' => 'Money receipt',
+    'back' => 'Back',
+    'print' => 'Print',
+    'paper' => 'Paper size',
+    'papers' => ['a5' => 'A5', '80mm' => '80 mm', 'a4' => 'A4'],
+    'registration' => 'Registration no.',
+    'duplicate' => 'Duplicate copy :copy',
+    'number' => 'Receipt no.',
+    'date' => 'Date',
+    'member_number' => 'Member ID',
+    'member_name' => 'Member name',
+    'category' => 'Purpose',
+    'categories' => ['admission' => 'Admission'],
+    'lines' => [
+        'admission_fee' => 'Admission fee',
+        'shares' => 'Share subscription (:units shares)',
+    ],
+    'total' => 'Total received',
+    'in_words' => 'In words',
+    'method' => 'Payment method',
+    'reference' => 'Reference',
+    'collector' => 'Received by',
+    'collector_signature' => 'Collector signature',
+    'seal' => 'Treasurer signature and seal',
+    'note' => 'This receipt was produced from the society ledger. A printed name is not a signature. It is valid only with a handwritten signature or seal.',
+    'view' => 'Print receipt',
+];

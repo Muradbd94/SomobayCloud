@@ -160,6 +160,30 @@ class MemberAdmissionTest extends TestCase
         $this->actingAs($outsider)->get(route('member-register.admission', $member))->assertForbidden();
     }
 
+    public function test_receipt_print_shows_words_marks_duplicates_and_requires_permission(): void
+    {
+        $this->authorizeCollections();
+        $this->approvePolicy(5_050, 1, 100_000);
+        $member = $this->member('01711000005', true);
+        $receipt = $this->admissions->handle($this->society, $this->treasurer, $member, $this->date, $this->accounts['1100'], 'bkash', 'TRX-77', (string) Str::uuid());
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get(route('receipts.print', $receipt['receipt_id']))->assertForbidden();
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()
+            ->attach(Permission::query()->where('code', 'receipts.print')->firstOrFail());
+
+        $first = $this->get(route('receipts.print', $receipt['receipt_id']).'?paper=80mm')->assertOk()
+            ->assertSee('RC-2026-000001')->assertSee('২০ ডিসেম্বর ২০২৬')->assertSee('এক হাজার পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র')
+            ->assertSee('৳ ১,০৫০.৫০')->assertSee('TRX-77')->assertSee('80mm auto', false)
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertStringNotContainsString(__('receipt.duplicate', ['copy' => '২']), (string) $first->getContent());
+        $this->get(route('receipts.print', $receipt['receipt_id']))->assertOk()->assertSee(__('receipt.duplicate', ['copy' => '২']));
+        $this->assertDatabaseHas('receipt_prints', ['receipt_id' => $receipt['receipt_id'], 'copy_number' => 2, 'paper' => 'a5', 'printed_by' => $this->treasurer->id]);
+        $this->get(route('member-register.admission', $member))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('receipt.printUrl', route('receipts.print', $receipt['receipt_id'])));
+        $this->get(route('receipts.print', 999_999))->assertNotFound();
+    }
+
     private function authorizeCollections(): void
     {
         $this->society->forceFill([

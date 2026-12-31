@@ -52,7 +52,7 @@ class MemberAdmissionController extends Controller
         $shares = $policy === null ? 0 : (int) $policy->initial_share_units * (int) $policy->share_unit_paisa;
 
         return Inertia::render('membership/admission', [
-            'copy' => __('member-admission'),
+            'copy' => [...__('member-admission'), 'print' => __('receipt.view')],
             'member' => [
                 'id' => $member->getKey(),
                 'number' => $member->member_number,
@@ -71,6 +71,7 @@ class MemberAdmissionController extends Controller
                 'amount' => (string) $receipt->amount_paisa,
                 'date' => $receipt->effective_on,
                 'method' => $receipt->method,
+                'printUrl' => $request->user()->hasPermission(ReceiptPrintController::PERMISSION) ? route('receipts.print', $receipt->id) : null,
             ],
             'blockers' => $receipt === null ? $blockers : [],
             'accounts' => DB::table('ledger_accounts')->where('society_id', $society->id)->where('type', 'asset')
