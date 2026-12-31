@@ -7,6 +7,7 @@ use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
+use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
@@ -66,6 +67,8 @@ class HandleInertiaRequests extends Middleware
             },
             'appLocale' => app()->getLocale(),
             'ui' => __('interface'),
+            'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
+                || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
             'investmentFundingControlsLabel' => ($request->user()?->hasPermission(InvestmentFundingControls::SUBMIT)
                 || $request->user()?->hasPermission(InvestmentFundingControls::REVIEW)) ? __('investment-funding-controls.title') : null,
             'investmentPrincipalLabel' => ($request->user()?->hasPermission(InvestmentPrincipalMovement::SUBMIT)

@@ -5,10 +5,12 @@ use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
+use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
 use App\Actions\SocietyProfitLoss;
+use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
@@ -108,6 +110,22 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{disbursement}/{movement}/post', [InvestmentPrincipalMovementController::class, 'post'])
             ->whereNumber(['disbursement', 'movement'])
             ->middleware(["can:permission,'".InvestmentPrincipalMovement::POST."'", RequirePassword::using('password.confirm', 600)])->name('post');
+    });
+
+    Route::prefix('accounting-periods')->name('accounting-periods.')->group(function () {
+        Route::get('/', [AccountingPeriodController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [AccountingPeriodController::class, 'store'])
+            ->middleware(["can:permission,'".ManageAccountingPeriods::MANAGE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{period}/transition', [AccountingPeriodController::class, 'transition'])
+            ->whereNumber('period')
+            ->middleware(["can:permission,'".ManageAccountingPeriods::MANAGE."'", RequirePassword::using('password.confirm', 600)])->name('transition');
+        Route::post('{period}/reopen', [AccountingPeriodController::class, 'requestReopen'])
+            ->whereNumber('period')
+            ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen');
+        Route::post('{period}/reopen-decision', [AccountingPeriodController::class, 'decideReopen'])
+            ->whereNumber('period')
+            ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
     });
 
     Route::prefix('investment-funding-controls')->name('investment-funding-controls.')->group(function () {

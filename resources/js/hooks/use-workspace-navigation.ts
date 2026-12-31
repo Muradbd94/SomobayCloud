@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import {
     BriefcaseBusiness,
+    CalendarCheck,
     ChartNoAxesCombined,
     ClipboardList,
     ContactRound,
@@ -11,6 +12,7 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingControls } from '@/routes/investment-funding-controls';
@@ -36,9 +38,15 @@ export function useWorkspaceNavigation() {
         investmentDisbursementLabel,
         investmentPrincipalLabel,
         investmentFundingControlsLabel,
+        accountingPeriodsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: accountingPeriodsLabel,
+            href: accountingPeriods(),
+            icon: CalendarCheck,
+        },
         {
             title: investmentFundingControlsLabel,
             href: fundingControls(),
