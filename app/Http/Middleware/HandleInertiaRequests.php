@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\AdmissionPolicy;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -72,6 +73,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'admissionPolicyLabel' => ($request->user()?->hasPermission(AdmissionPolicy::PROPOSE)
+                || $request->user()?->hasPermission(AdmissionPolicy::REVIEW)) ? __('admission-policy.title') : null,
             'ledgerChartLabel' => ($request->user()?->hasPermission(ManageLedgerChart::PROPOSE)
                 || $request->user()?->hasPermission(ManageLedgerChart::REVIEW)) ? __('ledger-chart.title') : null,
             'openingBalancesLabel' => ($request->user()?->hasPermission(OpeningBalances::SUBMIT)

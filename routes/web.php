@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\AdmissionPolicy;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -14,6 +15,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\AccountingPeriodController;
+use App\Http\Controllers\AdmissionPolicyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
@@ -132,6 +134,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{period}/reopen-decision', [AccountingPeriodController::class, 'decideReopen'])
             ->whereNumber('period')
             ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
+    });
+
+    Route::prefix('admission-policy')->name('admission-policy.')->group(function () {
+        Route::get('/', [AdmissionPolicyController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [AdmissionPolicyController::class, 'store'])
+            ->middleware(["can:permission,'".AdmissionPolicy::PROPOSE."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{policy}/review', [AdmissionPolicyController::class, 'review'])
+            ->whereNumber('policy')
+            ->middleware(["can:permission,'".AdmissionPolicy::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
 
     Route::prefix('ledger-chart')->name('ledger-chart.')->group(function () {

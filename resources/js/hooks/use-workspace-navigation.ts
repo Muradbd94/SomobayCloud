@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    BadgeCheck,
     BriefcaseBusiness,
     CalendarCheck,
     ChartNoAxesCombined,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
+import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
 import { index as ledgerChart } from '@/routes/ledger-chart';
@@ -48,9 +50,15 @@ export function useWorkspaceNavigation() {
         journalReversalsLabel,
         ledgerChartLabel,
         openingBalancesLabel,
+        admissionPolicyLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: admissionPolicyLabel,
+            href: admissionPolicy(),
+            icon: BadgeCheck,
+        },
         {
             title: ledgerChartLabel,
             href: ledgerChart(),
