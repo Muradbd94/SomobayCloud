@@ -44,6 +44,7 @@ use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\LedgerChartController;
+use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\MemberPassbookController;
@@ -192,6 +193,15 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('match');
         Route::post('{statement}/review', [BankReconciliationController::class, 'review'])->whereNumber('statement')
             ->middleware("can:permission,'".BankReconciliation::REVIEW."'")->name('review');
+    });
+
+    Route::middleware("can:permission,'".MeetingController::PERMISSION."'")->prefix('meetings')->name('meetings.')->group(function () {
+        Route::get('/', [MeetingController::class, 'index'])->name('index');
+        Route::post('/', [MeetingController::class, 'store'])->name('store');
+        Route::get('{meeting}', [MeetingController::class, 'show'])->whereNumber('meeting')->name('show');
+        Route::post('{meeting}/attendance', [MeetingController::class, 'attendance'])->whereNumber('meeting')->name('attendance');
+        Route::post('{meeting}/minutes', [MeetingController::class, 'minutes'])->whereNumber('meeting')->name('minutes');
+        Route::post('{meeting}/resolutions', [MeetingController::class, 'resolution'])->whereNumber('meeting')->name('resolution');
     });
 
     Route::middleware("can:permission,'".NoticeController::PERMISSION."'")->prefix('notices')->name('notices.')->group(function () {

@@ -55,6 +55,13 @@ type Props = {
         date: string;
     }[];
     noticeCategories: Record<string, string>;
+    meetings: {
+        title: string;
+        kind: string;
+        scheduledAt: string;
+        venue: string;
+    }[];
+    meetingKinds: Record<string, string>;
 };
 
 const statusIcon = {
@@ -77,6 +84,8 @@ export default function PortalHome({
     passbookUrl,
     notices,
     noticeCategories,
+    meetings,
+    meetingKinds,
 }: Props) {
     const { appLocale } = usePage().props;
     const locale = appLocale === 'bn' ? 'bn-BD' : 'en-BD';
@@ -148,6 +157,26 @@ export default function PortalHome({
             <p className="text-sm text-muted-foreground">
                 {copy.deposits_note}
             </p>
+
+            {meetings.length > 0 && (
+                <section className="space-y-2">
+                    <h2 className="font-semibold">{copy.upcoming_meetings}</h2>
+                    <ul className="divide-y rounded-2xl border bg-card">
+                        {meetings.map((meeting, i) => (
+                            <li key={i} className="p-3">
+                                <p className="font-medium">
+                                    <bdi>{meeting.title}</bdi>
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {meetingKinds[meeting.kind]} ·{' '}
+                                    {meeting.scheduledAt} ·{' '}
+                                    <bdi>{meeting.venue}</bdi>
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {notices.length > 0 && (
                 <section className="space-y-2" aria-labelledby="member-notices">

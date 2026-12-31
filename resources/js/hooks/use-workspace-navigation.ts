@@ -9,6 +9,7 @@ import {
     ContactRound,
     Eye,
     FileText,
+    Gavel,
     LayoutGrid,
     Megaphone,
     PiggyBank,
@@ -26,6 +27,7 @@ import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as bankReconciliation } from '@/routes/bank-reconciliation';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
+import { index as meetings } from '@/routes/meetings';
 import { index as notices } from '@/routes/notices';
 import { home as memberPortal } from '@/routes/portal';
 import { index as viewAs } from '@/routes/view-as';
@@ -75,6 +77,7 @@ export function useWorkspaceNavigation() {
         memberPortalLabel,
         viewAsLabel,
         noticesLabel,
+        meetingsLabel,
         bankReconciliationLabel,
         financeVouchersLabel,
         financialPositionLabel,
@@ -84,6 +87,11 @@ export function useWorkspaceNavigation() {
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: meetingsLabel,
+            href: meetings(),
+            icon: Gavel,
+        },
         {
             title: noticesLabel,
             href: notices(),
