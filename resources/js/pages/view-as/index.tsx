@@ -24,9 +24,22 @@ type Props = {
         started: string;
         ended: string | null;
     }[];
+    actions: {
+        target: string;
+        method: string;
+        route: string;
+        status: number;
+        at: string;
+    }[];
 };
 
-export default function ViewAsIndex({ copy, search, users, history }: Props) {
+export default function ViewAsIndex({
+    copy,
+    search,
+    users,
+    history,
+    actions,
+}: Props) {
     return (
         <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
             <Head title={copy.title} />
@@ -117,6 +130,20 @@ export default function ViewAsIndex({ copy, search, users, history }: Props) {
                                 <bdi>{item.target}</bdi> ·{' '}
                                 <bdi>{item.reason}</bdi> · {item.started} ·{' '}
                                 {item.ended === null ? copy.active : copy.ended}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+            {actions.length > 0 && (
+                <section className="space-y-2">
+                    <h2 className="font-semibold">{copy.actions}</h2>
+                    <ul className="divide-y rounded-2xl border bg-card text-sm">
+                        {actions.map((action, i) => (
+                            <li key={i} className="p-3">
+                                <bdi>{action.target}</bdi> · {action.method}{' '}
+                                <bdi>{action.route}</bdi> · {action.status} ·{' '}
+                                {action.at}
                             </li>
                         ))}
                     </ul>

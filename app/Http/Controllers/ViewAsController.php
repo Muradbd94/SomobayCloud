@@ -38,6 +38,11 @@ class ViewAsController extends Controller
                 ->where('session.actor_id', $actor->id)->latest('session.id')->limit(10)
                 ->get(['session.reason', 'session.started_at', 'session.ended_at', 'target.name'])
                 ->map(fn (stdClass $row): array => ['target' => $row->name, 'reason' => $row->reason, 'started' => $row->started_at, 'ended' => $row->ended_at]),
+            'actions' => DB::table('view_as_actions as action')->join('view_as_sessions as session', 'session.id', '=', 'action.view_as_session_id')
+                ->join('users as target', 'target.id', '=', 'session.target_id')->where('session.actor_id', $actor->id)
+                ->latest('action.id')->limit(20)->get(['action.*', 'target.name'])
+                ->map(fn (stdClass $row): array => ['target' => $row->name, 'method' => $row->method, 'route' => $row->route ?? $row->path,
+                    'status' => (int) $row->status, 'at' => $row->created_at]),
         ]);
     }
 

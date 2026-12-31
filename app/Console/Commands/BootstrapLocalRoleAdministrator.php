@@ -24,7 +24,7 @@ class BootstrapLocalRoleAdministrator extends Command
         {--enable-provisioning : Add account provisioning to the existing local role administrator}
         {--enable-settings : Add organization, registration and contribution policy permissions}
         {--enable-membership : Add membership intake and review access}
-        {--enable-view-as : Add read-only View As for support}';
+        {--enable-view-as : Add audited View As (act as another account) for support}';
 
     protected $description = 'Grant initial role administration access to a local development account';
 
@@ -60,7 +60,7 @@ class BootstrapLocalRoleAdministrator extends Command
         }
         if ($this->option('enable-view-as')) {
             $additional[] = ViewAs::PERMISSION;
-            $areas[] = 'read-only View As';
+            $areas[] = 'audited View As';
         }
         $confirmation = $additional === []
             ? 'Grant role administration, account provisioning and member recovery to this local account?'
