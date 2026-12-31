@@ -7,6 +7,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useWorkspaceNavigation } from '@/hooks/use-workspace-navigation';
+import { formatPaisa } from '@/lib/money';
 import { index as membershipApplications } from '@/routes/membership-applications';
 
 type Props = {
@@ -15,9 +16,26 @@ type Props = {
         awaitingVerification: number;
         awaitingDecision: number;
     } | null;
+    financialOverview: Record<
+        | 'cash'
+        | 'shares'
+        | 'savings'
+        | 'advances'
+        | 'monthCollections'
+        | 'monthExpected'
+        | 'overdue'
+        | 'assets'
+        | 'liabilities'
+        | 'equity'
+        | 'earnings',
+        string
+    > | null;
 };
 
-export default function Dashboard({ membershipOverview }: Props) {
+export default function Dashboard({
+    membershipOverview,
+    financialOverview,
+}: Props) {
     const { auth, appLocale, ui, societyBrand } = usePage().props;
     const { actions } = useWorkspaceNavigation();
     const number = new Intl.NumberFormat(
@@ -118,6 +136,68 @@ export default function Dashboard({ membershipOverview }: Props) {
                         </p>
                     </section>
                 )
+            )}
+
+            {financialOverview && (
+                <section
+                    className="space-y-3"
+                    aria-labelledby="finance-overview"
+                >
+                    <div>
+                        <h2
+                            id="finance-overview"
+                            className="text-lg font-semibold"
+                        >
+                            {ui.finance_overview}
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            {ui.as_of_today}
+                        </p>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+                        {(
+                            [
+                                ['cash_bank', financialOverview.cash],
+                                [
+                                    'month_collections',
+                                    financialOverview.monthCollections,
+                                ],
+                                [
+                                    'month_expected',
+                                    financialOverview.monthExpected,
+                                ],
+                                ['overdue_dues', financialOverview.overdue],
+                                ['share_capital', financialOverview.shares],
+                                ['member_savings', financialOverview.savings],
+                                ['member_advances', financialOverview.advances],
+                                [
+                                    'current_earnings',
+                                    financialOverview.earnings,
+                                ],
+                                ['total_assets', financialOverview.assets],
+                                [
+                                    'total_liabilities',
+                                    financialOverview.liabilities,
+                                ],
+                                ['total_equity', financialOverview.equity],
+                            ] as const
+                        ).map(([label, value]) => (
+                            <div
+                                key={label}
+                                className="min-w-0 rounded-2xl border bg-card p-3 sm:p-4"
+                            >
+                                <dt className="text-sm leading-snug font-medium break-words text-muted-foreground">
+                                    {ui[label]}
+                                </dt>
+                                <dd className="mt-1 text-lg font-semibold break-words tabular-nums">
+                                    {value.startsWith('-')
+                                        ? `−${formatPaisa(value.slice(1), appLocale)}`
+                                        : formatPaisa(value, appLocale)}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
             )}
 
             <section className="space-y-3" aria-labelledby="dashboard-actions">

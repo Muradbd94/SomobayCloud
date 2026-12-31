@@ -163,6 +163,17 @@ class FinanceVoucherTest extends TestCase
             ->where('trialTotals.debit', (string) $debits)->has('trial', 5));
     }
 
+    public function test_dashboard_financial_overview_is_ledger_derived_and_permission_gated(): void
+    {
+        $this->vouchers->review($this->society, $this->president, $this->submit('payment', '5200', '1100', 500_000, 'Rent'), true, 'OK');
+        $this->actingAs($this->treasurer)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('financialOverview', null));
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', FinancialPosition::PERMISSION)->firstOrFail());
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('financialOverview.cash', '17500000')->where('financialOverview.assets', '17500000')
+            ->where('financialOverview.equity', '17500000')->where('financialOverview.earnings', '-500000')
+            ->where('financialOverview.overdue', '0')->where('financialOverview.monthCollections', '0'));
+    }
+
     private function submit(string $kind, string $counter, string $cash, int $amount, string $description): int
     {
         return $this->vouchers->submit($this->society, $this->treasurer, $kind, $this->date, $this->accounts[$counter], $this->accounts[$cash], $amount, $description);
