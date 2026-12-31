@@ -7,6 +7,7 @@ use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
+use App\Actions\FinanceVouchers;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -57,6 +58,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => AdmissionPolicy::REVIEW]);
         Permission::query()->firstOrCreate(['code' => CollectAdmission::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => FinanceVouchers::SUBMIT]);
+        Permission::query()->firstOrCreate(['code' => FinanceVouchers::REVIEW]);
         Permission::query()->firstOrCreate(['code' => CollectorCash::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => CollectorCash::CONFIRM]);
         Permission::query()->firstOrCreate(['code' => CollectorCash::VIEW_ALL]);

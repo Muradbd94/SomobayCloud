@@ -5,6 +5,7 @@ use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
+use App\Actions\FinanceVouchers;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -25,6 +26,7 @@ use App\Http\Controllers\AdmissionPolicyController;
 use App\Http\Controllers\CollectorRegisterController;
 use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinanceVoucherController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
 use App\Http\Controllers\InvestmentFundingControlsController;
@@ -160,6 +162,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('finance/vouchers')->name('finance-vouchers.')->group(function () {
+        Route::get('/', [FinanceVoucherController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [FinanceVoucherController::class, 'store'])
+            ->middleware(["can:permission,'".FinanceVouchers::SUBMIT."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{voucher}/review', [FinanceVoucherController::class, 'review'])
+            ->whereNumber('voucher')
+            ->middleware(["can:permission,'".FinanceVouchers::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
 
     Route::prefix('collector-register')->name('collector-register.')->group(function () {
         Route::get('/', [CollectorRegisterController::class, 'index'])

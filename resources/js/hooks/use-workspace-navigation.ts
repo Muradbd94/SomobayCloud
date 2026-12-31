@@ -6,6 +6,7 @@ import {
     ChartNoAxesCombined,
     ClipboardList,
     ContactRound,
+    FileText,
     LayoutGrid,
     PiggyBank,
     ListTree,
@@ -23,6 +24,7 @@ import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
 import { home as memberPortal } from '@/routes/portal';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
+import { index as financeVouchers } from '@/routes/finance-vouchers';
 import { index as receiptReversals } from '@/routes/receipt-reversals';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
@@ -61,9 +63,15 @@ export function useWorkspaceNavigation() {
         receiptReversalsLabel,
         collectorRegisterLabel,
         memberPortalLabel,
+        financeVouchersLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: financeVouchersLabel,
+            href: financeVouchers(),
+            icon: FileText,
+        },
         {
             title: memberPortalLabel,
             href: memberPortal(),
