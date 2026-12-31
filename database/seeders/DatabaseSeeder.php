@@ -20,6 +20,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\MemberImport;
 use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
@@ -70,6 +71,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ViewAs::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => NoticeController::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => MeetingController::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => MemberImport::SUBMIT]);
+        Permission::query()->firstOrCreate(['code' => MemberImport::REVIEW]);
         Permission::query()->firstOrCreate(['code' => BankReconciliation::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => BankReconciliation::REVIEW]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);

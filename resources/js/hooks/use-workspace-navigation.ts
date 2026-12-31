@@ -18,6 +18,7 @@ import {
     Settings,
     Shield,
     Undo2,
+    Upload,
     UserPlus,
     Users,
     Wallet,
@@ -27,6 +28,7 @@ import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as bankReconciliation } from '@/routes/bank-reconciliation';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
+import { index as memberImport } from '@/routes/member-import';
 import { index as meetings } from '@/routes/meetings';
 import { index as notices } from '@/routes/notices';
 import { home as memberPortal } from '@/routes/portal';
@@ -78,6 +80,7 @@ export function useWorkspaceNavigation() {
         viewAsLabel,
         noticesLabel,
         meetingsLabel,
+        memberImportLabel,
         bankReconciliationLabel,
         financeVouchersLabel,
         financialPositionLabel,
@@ -87,6 +90,11 @@ export function useWorkspaceNavigation() {
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: memberImportLabel,
+            href: memberImport(),
+            icon: Upload,
+        },
         {
             title: meetingsLabel,
             href: meetings(),

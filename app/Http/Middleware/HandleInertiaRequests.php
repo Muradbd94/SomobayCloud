@@ -18,6 +18,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\MemberImport;
 use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProfitAppropriation;
@@ -102,6 +103,8 @@ class HandleInertiaRequests extends Middleware
                 ? __('view-as.title') : null,
             'bankReconciliationLabel' => ($request->user()?->hasPermission(BankReconciliation::SUBMIT) || $request->user()?->hasPermission(BankReconciliation::REVIEW))
                 ? __('bank-reconciliation.title') : null,
+            'memberImportLabel' => ($request->user()?->hasPermission(MemberImport::SUBMIT) || $request->user()?->hasPermission(MemberImport::REVIEW))
+                ? __('member-import.title') : null,
             'meetingsLabel' => $request->user()?->hasPermission(MeetingController::PERMISSION) ? __('governance.title') : null,
             'noticesLabel' => $request->user()?->hasPermission(NoticeController::PERMISSION) ? __('notices.title') : null,
             'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,

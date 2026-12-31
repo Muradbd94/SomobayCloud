@@ -18,6 +18,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageLedgerChart;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
+use App\Actions\MemberImport;
 use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
 use App\Actions\ProfitAppropriation;
@@ -47,6 +48,7 @@ use App\Http\Controllers\LedgerChartController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
+use App\Http\Controllers\MemberImportController;
 use App\Http\Controllers\MemberPassbookController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\NoticeController;
@@ -193,6 +195,14 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->middleware("can:permission,'".BankReconciliation::SUBMIT."'")->name('match');
         Route::post('{statement}/review', [BankReconciliationController::class, 'review'])->whereNumber('statement')
             ->middleware("can:permission,'".BankReconciliation::REVIEW."'")->name('review');
+    });
+
+    Route::middleware(RequirePassword::using('password.confirm', 600))->prefix('membership/import')->name('member-import.')->group(function () {
+        Route::get('/', [MemberImportController::class, 'index'])->name('index');
+        Route::get('template', [MemberImportController::class, 'template'])->name('template');
+        Route::post('/', [MemberImportController::class, 'store'])->middleware(["can:permission,'".MemberImport::SUBMIT."'", 'throttle:10,1'])->name('store');
+        Route::post('{batch}/review', [MemberImportController::class, 'review'])->whereNumber('batch')
+            ->middleware("can:permission,'".MemberImport::REVIEW."'")->name('review');
     });
 
     Route::middleware("can:permission,'".MeetingController::PERMISSION."'")->prefix('meetings')->name('meetings.')->group(function () {
