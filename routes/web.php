@@ -6,6 +6,7 @@ use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\FinanceVouchers;
+use App\Actions\FinancialPosition;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -27,6 +28,7 @@ use App\Http\Controllers\CollectorRegisterController;
 use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceVoucherController;
+use App\Http\Controllers\FinancialPositionController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
 use App\Http\Controllers\InvestmentFundingControlsController;
@@ -252,6 +254,10 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->whereNumber('control')
             ->middleware(["can:permission,'".InvestmentFundingControls::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
+
+    Route::get('reports/financial-position', FinancialPositionController::class)
+        ->middleware(["can:permission,'".FinancialPosition::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('reports.financial-position.index');
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)
         ->middleware(["can:permission,'".SocietyProfitLoss::PERMISSION."'", RequirePassword::using('password.confirm', 600)])

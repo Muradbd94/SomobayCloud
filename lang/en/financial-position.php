@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'Trial balance and balance sheet',
+    'intro' => 'Calculated from posted ledger entries up to the selected date. Until year-end closing is recorded, income less expenses is shown as current earnings within equity.',
+    'as_of' => 'As of',
+    'show' => 'Show',
+    'trial_balance' => 'Trial balance',
+    'balance_sheet' => 'Balance sheet',
+    'account' => 'Account',
+    'debit' => 'Debit',
+    'credit' => 'Credit',
+    'total' => 'Total',
+    'assets' => 'Assets',
+    'liabilities' => 'Liabilities',
+    'equity' => 'Equity',
+    'current_earnings' => 'Current earnings (income less expenses)',
+    'total_assets' => 'Total assets',
+    'total_liabilities' => 'Total liabilities',
+    'total_equity' => 'Total equity',
+    'liabilities_and_equity' => 'Liabilities and equity',
+    'balanced' => 'Assets equal liabilities plus equity.',
+    'unbalanced' => 'Assets do not equal liabilities plus equity. Contact the treasurer and auditor.',
+    'trial_balanced' => 'Total debits equal total credits.',
+    'empty' => 'No posted entries up to this date.',
+];

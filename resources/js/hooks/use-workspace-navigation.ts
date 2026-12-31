@@ -40,6 +40,7 @@ import { index as memberAccountAccess } from '@/routes/member-account-access';
 import { index as memberRegister } from '@/routes/member-register';
 import { index as membershipApplications } from '@/routes/membership-applications';
 import { edit as profile } from '@/routes/profile';
+import { index as financialPosition } from '@/routes/reports/financial-position';
 import { index as profitLoss } from '@/routes/reports/profit-loss';
 import { index as roleAccess } from '@/routes/role-access';
 
@@ -64,9 +65,15 @@ export function useWorkspaceNavigation() {
         collectorRegisterLabel,
         memberPortalLabel,
         financeVouchersLabel,
+        financialPositionLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: financialPositionLabel,
+            href: financialPosition(),
+            icon: Scale,
+        },
         {
             title: financeVouchersLabel,
             href: financeVouchers(),

@@ -6,6 +6,7 @@ use App\Actions\AdmissionPolicy;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\FinanceVouchers;
+use App\Actions\FinancialPosition;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\InvestmentFundingControls;
@@ -77,6 +78,7 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'financialPositionLabel' => $request->user()?->hasPermission(FinancialPosition::PERMISSION) ? __('financial-position.title') : null,
             'financeVouchersLabel' => ($request->user()?->hasPermission(FinanceVouchers::SUBMIT)
                 || $request->user()?->hasPermission(FinanceVouchers::REVIEW)) ? __('finance-vouchers.title') : null,
             'memberPortalLabel' => filled($request->user()?->member_number) ? __('member-portal.title') : null,

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\ContributionAccounts;
 use App\Actions\FinanceVouchers;
+use App\Actions\FinancialPosition;
 use App\Actions\PostJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Models\Permission;
@@ -135,6 +136,31 @@ class FinanceVoucherTest extends TestCase
             ->assertRedirect(route('finance-vouchers.index'));
         $this->get(route('finance-vouchers.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('vouchers.data.0.status', 'posted')->where('vouchers.data.0.number', 'V-2026-000001'));
+    }
+
+    public function test_balance_sheet_balances_with_current_earnings(): void
+    {
+        foreach ([['receipt', '4200', 2_000_000], ['payment', '5200', 500_000], ['receipt', '2300', 300_000]] as [$kind, $counter, $amount]) {
+            $this->vouchers->review($this->society, $this->president, $this->submit($kind, $counter, '1100', $amount, 'Entry'), true, 'OK');
+        }
+        $report = app(FinancialPosition::class);
+        $sheet = $report->balanceSheet($this->society, $this->date);
+
+        // Acceptance scenario 1 (without investments): assets 195,000 = equity 180,000 + earnings 15,000, plus a 3,000 payable.
+        $this->assertSame(['assets' => 19_800_000, 'liabilities' => 300_000, 'equity' => 19_500_000, 'current_earnings' => 1_500_000, 'liabilities_and_equity' => 19_800_000], $sheet['totals']);
+        $this->assertTrue($sheet['balanced']);
+        [$debits, $credits] = $report->postedTotals($this->society, $this->date);
+        $this->assertSame($debits, $credits);
+        $this->assertSame(array_sum(array_column($report->trialBalance($this->society, $this->date), 'debit')), $debits);
+        $this->assertSame(18_000_000, $report->balanceSheet($this->society, CarbonImmutable::parse('2026-12-05'))['totals']['assets']);
+        $this->assertSame([], $report->trialBalance($this->society, CarbonImmutable::parse('2026-11-30')));
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get(route('reports.financial-position.index'))->assertForbidden();
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', FinancialPosition::PERMISSION)->firstOrFail());
+        $this->get(route('reports.financial-position.index', ['as_of' => '2026-12-20']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('reports/financial-position')->where('sheet.balanced', true)->where('sheet.totals.assets', '19800000')
+            ->where('trialTotals.debit', (string) $debits)->has('trial', 5));
     }
 
     private function submit(string $kind, string $counter, string $cash, int $amount, string $description): int
