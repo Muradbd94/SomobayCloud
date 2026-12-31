@@ -12,6 +12,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
+use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
@@ -40,6 +41,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ManageAccountingPeriods::MANAGE]);
         Permission::query()->firstOrCreate(['code' => ManageAccountingPeriods::REOPEN]);
+        Permission::query()->firstOrCreate(['code' => ReverseJournal::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => ReverseJournal::REVIEW]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::REVIEW]);
         Permission::query()->firstOrCreate(['code' => InvestmentDisbursement::SUBMIT]);

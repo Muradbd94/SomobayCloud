@@ -8,12 +8,14 @@ import {
     LayoutGrid,
     Settings,
     Shield,
+    Undo2,
     UserPlus,
     Users,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
+import { index as journalReversals } from '@/routes/journal-reversals';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
 import { index as fundingControls } from '@/routes/investment-funding-controls';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
@@ -39,6 +41,7 @@ export function useWorkspaceNavigation() {
         investmentPrincipalLabel,
         investmentFundingControlsLabel,
         accountingPeriodsLabel,
+        journalReversalsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
@@ -46,6 +49,11 @@ export function useWorkspaceNavigation() {
             title: accountingPeriodsLabel,
             href: accountingPeriods(),
             icon: CalendarCheck,
+        },
+        {
+            title: journalReversalsLabel,
+            href: journalReversals(),
+            icon: Undo2,
         },
         {
             title: investmentFundingControlsLabel,

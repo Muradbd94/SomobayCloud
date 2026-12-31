@@ -12,6 +12,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
+use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
@@ -69,6 +70,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'journalReversalsLabel' => ($request->user()?->hasPermission(ReverseJournal::REQUEST)
+                || $request->user()?->hasPermission(ReverseJournal::REVIEW)) ? __('journal-reversals.title') : null,
             'investmentFundingControlsLabel' => ($request->user()?->hasPermission(InvestmentFundingControls::SUBMIT)
                 || $request->user()?->hasPermission(InvestmentFundingControls::REVIEW)) ? __('investment-funding-controls.title') : null,
             'investmentPrincipalLabel' => ($request->user()?->hasPermission(InvestmentPrincipalMovement::SUBMIT)

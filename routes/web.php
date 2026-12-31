@@ -9,6 +9,7 @@ use App\Actions\ManageAccountingPeriods;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\DashboardController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\InvestmentFundingControlsController;
 use App\Http\Controllers\InvestmentFundingPolicyController;
 use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
+use App\Http\Controllers\JournalReversalController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -126,6 +128,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{period}/reopen-decision', [AccountingPeriodController::class, 'decideReopen'])
             ->whereNumber('period')
             ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
+    });
+
+    Route::prefix('journal-reversals')->name('journal-reversals.')->group(function () {
+        Route::get('/', [JournalReversalController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [JournalReversalController::class, 'store'])
+            ->middleware(["can:permission,'".ReverseJournal::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{reversal}/review', [JournalReversalController::class, 'review'])
+            ->whereNumber('reversal')
+            ->middleware(["can:permission,'".ReverseJournal::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
 
     Route::prefix('investment-funding-controls')->name('investment-funding-controls.')->group(function () {

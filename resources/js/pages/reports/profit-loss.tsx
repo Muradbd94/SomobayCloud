@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
+import { formatPaisa as formatMoney } from '@/lib/money';
 import { index } from '@/routes/reports/profit-loss';
 
 type Props = {
@@ -14,30 +15,7 @@ type Props = {
 
 export default function ProfitLoss({ copy, range, totals, projects }: Props) {
     const { appLocale } = usePage().props;
-    const locale = appLocale === 'bn' ? 'bn-BD' : 'en-BD';
-    const currency = new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: 'BDT',
-    });
-    const digits = new Intl.NumberFormat(locale, {
-        minimumIntegerDigits: 2,
-        useGrouping: false,
-    });
-
-    function formatPaisa(raw: string) {
-        const paisa = BigInt(raw);
-        const whole = paisa / 100n;
-        const fraction = paisa < 0n ? -(paisa % 100n) : paisa % 100n;
-        const units = whole === 0n && paisa < 0n ? -0 : whole;
-
-        return currency
-            .formatToParts(units)
-            .map(({ type, value }) =>
-                type === 'fraction' ? digits.format(fraction) : value,
-            )
-            .join('');
-    }
-
+    const formatPaisa = (raw: string) => formatMoney(raw, appLocale);
     const net = BigInt(totals.net);
     const netLabel = net > 0n ? copy.profit : net < 0n ? copy.loss : copy.net;
 

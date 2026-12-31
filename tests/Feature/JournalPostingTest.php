@@ -8,6 +8,7 @@ use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\PostJournal;
+use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
 use App\Enums\LiveActivity;
 use App\Models\Permission;
@@ -403,6 +404,14 @@ class JournalPostingTest extends TestCase
         $this->assertDatabaseHas('journal_entries', ['id' => $journal, 'investment_project_id' => $project]);
         $this->assertDatabaseHas('journal_lines', ['journal_entry_id' => $journal, 'ledger_account_id' => $investment, 'side' => 'debit', 'amount_paisa' => 250]);
         $this->assertDatabaseHas('journal_lines', ['journal_entry_id' => $journal, 'ledger_account_id' => $this->cash, 'side' => 'credit', 'amount_paisa' => 250]);
+        $role->permissions()->attach(Permission::query()->where('code', ReverseJournal::REQUEST)->firstOrFail());
+        try {
+            app(ReverseJournal::class)->request($this->society, $this->treasurer,
+                (string) DB::table('journal_entries')->where('id', $journal)->value('source_reference'), $this->date, 'Ledger-only correction');
+            $this->fail('A workflow-owned disbursement journal was reversed outside its workflow.');
+        } catch (DomainException $error) {
+            $this->assertSame('This entry belongs to a workflow record and must be corrected there.', $error->getMessage());
+        }
         try {
             $service->post($this->society, $reviewer, $stale, 'Approved', 'Bank transfer 2');
             $this->fail('A stale funding assessment was posted.');
