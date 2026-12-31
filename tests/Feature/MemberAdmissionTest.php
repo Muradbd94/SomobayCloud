@@ -6,6 +6,7 @@ use App\Actions\AdmissionPolicy;
 use App\Actions\CollectAdmission;
 use App\Actions\PostJournal;
 use App\Actions\ReverseJournal;
+use App\Actions\ReverseReceipt;
 use App\Enums\LiveActivity;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Models\Member;
@@ -82,7 +83,7 @@ class MemberAdmissionTest extends TestCase
         $this->assertDatabaseCount('receipts', 1);
 
         $entry = (int) DB::table('receipts')->value('journal_entry_id');
-        $this->assertDatabaseHas('journal_entries', ['id' => $entry, 'source_reference' => 'admission:'.$member->id]);
+        $this->assertDatabaseHas('journal_entries', ['id' => $entry, 'source_reference' => 'admission:'.strtolower($key)]);
         $this->assertSame(110_000, $this->balance('1100'));
         $this->assertSame(-10_000, $this->balance('4100'));
         $this->assertSame(-100_000, $this->balance('3100'));
@@ -101,7 +102,7 @@ class MemberAdmissionTest extends TestCase
         $this->assertSame('RC-2026-000002', $second['receipt_number']);
 
         $this->assertDomainError('This entry belongs to a workflow record and must be corrected there.',
-            fn () => app(ReverseJournal::class)->request($this->society, $this->treasurer, 'admission:'.$member->id, $this->date, 'Undo'));
+            fn () => app(ReverseJournal::class)->request($this->society, $this->treasurer, 'admission:'.strtolower($key), $this->date, 'Undo'));
     }
 
     public function test_admission_requires_authorization_undertaking_policy_and_open_period(): void
@@ -182,6 +183,42 @@ class MemberAdmissionTest extends TestCase
         $this->get(route('member-register.admission', $member))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('receipt.printUrl', route('receipts.print', $receipt['receipt_id'])));
         $this->get(route('receipts.print', 999_999))->assertNotFound();
+    }
+
+    public function test_admission_reversal_returns_the_member_to_approved_unless_dues_exist(): void
+    {
+        $this->authorizeCollections();
+        $this->approvePolicy(10_000, 1, 50_000);
+        foreach (['treasurer', 'president'] as $code) {
+            Role::query()->where('code', $code)->firstOrFail()->permissions()
+                ->attach(Permission::query()->whereIn('code', [ReverseReceipt::REQUEST, ReverseReceipt::REVIEW])->pluck('id'));
+        }
+        $reversals = app(ReverseReceipt::class);
+        $member = $this->member('01711000006', true);
+        $receipt = $this->admissions->handle($this->society, $this->treasurer, $member, $this->date, $this->accounts['1100'], 'cash', null, (string) Str::uuid());
+
+        $request = $reversals->request($this->society, $this->treasurer, $receipt['receipt_id'], $this->date, 'Admitted by mistake');
+        $reversals->review($this->society, $this->president, $request, true, 'Confirmed');
+        $this->assertDatabaseHas('members', ['id' => $member->id, 'status' => 'approved', 'admission_receipt_id' => null]);
+        $this->assertDatabaseHas('member_status_events', ['member_id' => $member->id, 'from_status' => 'active', 'to_status' => 'approved']);
+        $this->assertSame(0, $this->balance('1100'));
+        $this->assertSame(0, $this->balance('3100'));
+        $this->assertSame(0, $this->balance('4100'));
+        $this->assertSame(0, (int) DB::table('share_transactions')->whereNull('reversal_journal_entry_id')->sum('amount_paisa'));
+
+        // The member can be admitted again with a new receipt.
+        $again = $this->admissions->handle($this->society, $this->treasurer, $member->fresh(), $this->date, $this->accounts['1100'], 'cash', null, (string) Str::uuid());
+        $this->assertDatabaseHas('members', ['id' => $member->id, 'status' => 'active', 'admission_receipt_id' => $again['receipt_id']]);
+        DB::table('contribution_obligations')->insert([
+            'society_id' => $this->society->id, 'member_id' => $member->id, 'period' => '2026-12-01', 'due_on' => '2026-12-10',
+            'amount_paisa' => 100_000, 'share_basis_points' => 10_000, 'created_at' => now(),
+            'contribution_policy_version_id' => $this->society->contributionPolicies()->forceCreate([
+                'effective_from' => '2026-01-01', 'monthly_amount_paisa' => 100_000, 'due_day' => 10, 'share_basis_points' => 10_000,
+                'share_unit_paisa' => 50_000, 'approval_reference' => 'AGM', 'approved_by' => $this->president->id, 'approved_at' => now(),
+            ])->id,
+        ]);
+        $this->assertDomainError('Monthly dues already exist for this member, so the admission cannot be reversed.',
+            fn () => $reversals->request($this->society, $this->treasurer, $again['receipt_id'], $this->date, 'Again'));
     }
 
     private function authorizeCollections(): void

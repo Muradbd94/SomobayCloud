@@ -28,5 +28,6 @@ return [
     'collector_signature' => 'Collector signature',
     'seal' => 'Treasurer signature and seal',
     'note' => 'This receipt was produced from the society ledger. A printed name is not a signature. It is valid only with a handwritten signature or seal.',
+    'reversed' => 'REVERSED · This receipt is not valid',
     'view' => 'Print receipt',
 ];

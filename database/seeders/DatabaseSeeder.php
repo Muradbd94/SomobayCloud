@@ -19,6 +19,7 @@ use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
+use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\ReceiptPrintController;
@@ -57,6 +58,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => ContributionAccounts::PROPOSE]);
         Permission::query()->firstOrCreate(['code' => ContributionAccounts::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReceiptPrintController::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => ReverseReceipt::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => ReverseReceipt::REVIEW]);
         Permission::query()->firstOrCreate(['code' => OpeningBalances::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => OpeningBalances::REVIEW]);
         Permission::query()->firstOrCreate(['code' => ReverseJournal::REQUEST]);

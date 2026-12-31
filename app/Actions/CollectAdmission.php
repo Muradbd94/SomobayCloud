@@ -90,7 +90,8 @@ class CollectAdmission
             if ($shares > 0) {
                 $lines[] = ['ledger_account_id' => (int) $policy->share_capital_account_id, 'side' => 'credit', 'amount_paisa' => $shares];
             }
-            $entry = $this->journal->handle($society, $actor, $date, 'admission:'.$locked->getKey(), $lines);
+            // Keyed by request so a member admitted again after a reversal gets a new journal.
+            $entry = $this->journal->handle($society, $actor, $date, 'admission:'.$idempotencyKey, $lines);
 
             $number = $this->numbers->next($society, $date);
             $receipt = DB::table('receipts')->insertGetId([

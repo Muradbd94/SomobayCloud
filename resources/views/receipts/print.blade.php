@@ -33,6 +33,7 @@
         .signatures { display: grid; grid-template-columns: repeat({{ $paper === '80mm' ? 1 : 2 }}, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
         .signatures div { border-top: 1px solid #17251c; padding-top: .25rem; text-align: center; font-size: .9em; }
         .note { margin-top: 1rem; color: #475569; font-size: .8em; }
+        .reversed { margin: .5rem 0; padding: .5rem; border: 3px double #dc2626; border-radius: .5rem; color: #dc2626; font-weight: 700; text-align: center; font-size: 1.2em; }
         @media print {
             body { background: white; color: black; }
             nav { display: none; }
@@ -64,6 +65,9 @@
             </div>
         </header>
         <h2>{{ __('receipt.title') }}</h2>
+        @if ($reversed)
+            <p class="reversed" role="status">{{ __('receipt.reversed') }}</p>
+        @endif
         @if ($copyNumber > 1)
             <p style="text-align:center"><span class="copy">{{ __('receipt.duplicate', ['copy' => app()->isLocale('bn') ? strtr((string) $copyNumber, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) : $copyNumber]) }}</span></p>
         @endif

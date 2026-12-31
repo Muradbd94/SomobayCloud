@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
+import { index as receiptReversals } from '@/routes/receipt-reversals';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as journalReversals } from '@/routes/journal-reversals';
 import { index as ledgerChart } from '@/routes/ledger-chart';
@@ -54,9 +55,15 @@ export function useWorkspaceNavigation() {
         openingBalancesLabel,
         admissionPolicyLabel,
         contributionAccountsLabel,
+        receiptReversalsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: receiptReversalsLabel,
+            href: receiptReversals(),
+            icon: Undo2,
+        },
         {
             title: contributionAccountsLabel,
             href: contributionAccounts(),

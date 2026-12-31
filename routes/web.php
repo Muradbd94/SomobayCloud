@@ -16,6 +16,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\OpeningBalances;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
+use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\MemberAdmissionController;
 use App\Http\Controllers\MemberContributionController;
 use App\Http\Controllers\OpeningBalanceController;
 use App\Http\Controllers\ReceiptPrintController;
+use App\Http\Controllers\ReceiptReversalController;
 use App\Http\Controllers\Settings\AccountPreferencesController;
 use App\Http\Controllers\Settings\MemberAccountAccessController;
 use App\Http\Controllers\Settings\MemberProfileController;
@@ -147,6 +149,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('receipt-reversals')->name('receipt-reversals.')->group(function () {
+        Route::get('/', [ReceiptReversalController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [ReceiptReversalController::class, 'store'])
+            ->middleware(["can:permission,'".ReverseReceipt::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{reversal}/review', [ReceiptReversalController::class, 'review'])
+            ->whereNumber('reversal')
+            ->middleware(["can:permission,'".ReverseReceipt::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
 
     Route::prefix('contribution-accounts')->name('contribution-accounts.')->group(function () {
         Route::get('/', [ContributionAccountsController::class, 'index'])

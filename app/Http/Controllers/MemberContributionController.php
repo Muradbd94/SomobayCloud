@@ -7,6 +7,7 @@ use App\Actions\CollectContribution;
 use App\Actions\ContributionAccounts;
 use App\Actions\GenerateContributionObligations;
 use App\Actions\PostJournal;
+use App\Actions\ReverseReceipt;
 use App\Enums\LiveActivity;
 use App\Models\Member;
 use App\Models\Society;
@@ -42,9 +43,11 @@ class MemberContributionController extends Controller
         $english = app()->isLocale('en');
         $application = $member->application;
         $canPrint = $request->user()->hasPermission(ReceiptPrintController::PERMISSION);
+        $canReverse = $request->user()->hasPermission(ReverseReceipt::REQUEST);
 
         return Inertia::render('membership/contributions', [
-            'copy' => [...__('member-contributions'), 'methods' => __('member-admission.methods'), 'print' => __('receipt.view')],
+            'copy' => [...__('member-contributions'), 'methods' => __('member-admission.methods'), 'print' => __('receipt.view'),
+                'reversed' => __('receipt-reversals.approved'), 'request_reversal' => __('receipt-reversals.submit')],
             'member' => [
                 'id' => $member->getKey(),
                 'number' => $member->member_number,
@@ -70,6 +73,8 @@ class MemberContributionController extends Controller
                 ->orderByDesc('id')->limit(10)->get()->map(fn (stdClass $receipt): array => [
                     'id' => $receipt->id, 'number' => $receipt->receipt_number, 'date' => $receipt->effective_on,
                     'amount' => (string) $receipt->amount_paisa, 'printUrl' => $canPrint ? route('receipts.print', $receipt->id) : null,
+                    'reversed' => $receipt->reversed_at !== null,
+                    'reverseUrl' => $canReverse && $receipt->reversed_at === null ? route('receipt-reversals.index', ['receipt' => $receipt->receipt_number]) : null,
                 ]),
             'today' => $today->toDateString(),
             'requestKey' => (string) Str::uuid(),

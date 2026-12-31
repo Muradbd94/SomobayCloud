@@ -6,6 +6,8 @@ use App\Actions\CollectContribution;
 use App\Actions\ContributionAccounts;
 use App\Actions\GenerateContributionObligations;
 use App\Actions\PostJournal;
+use App\Actions\ReverseJournal;
+use App\Actions\ReverseReceipt;
 use App\Enums\LiveActivity;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Models\Member;
@@ -15,6 +17,7 @@ use App\Models\Society;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -46,7 +49,7 @@ class ContributionCollectionTest extends TestCase
         $this->collector = app(CollectContribution::class);
         $grants = Permission::query()->whereIn('code', [
             CollectContribution::PERMISSION, PostJournal::PERMISSION, ContributionAccounts::PROPOSE, ContributionAccounts::REVIEW,
-            MembershipReviewController::PERMISSION,
+            MembershipReviewController::PERMISSION, ReverseReceipt::REQUEST, ReverseReceipt::REVIEW, 'receipts.print', ReverseJournal::REQUEST,
         ])->pluck('id');
         foreach (['treasurer', 'president'] as $code) {
             $user = User::factory()->create();
@@ -181,10 +184,77 @@ class ContributionCollectionTest extends TestCase
         $this->post(route('member-register.contributions-store', $member), [
             'date' => '2026-12-20', 'amount' => 'abc', 'account' => $this->accounts['1100'], 'method' => 'cash', 'request_key' => (string) Str::uuid(),
         ])->assertSessionHasErrors(['amount' => __('member-contributions.errors.amount')]);
-        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', 'receipts.print')->firstOrFail());
         $receipt = (int) DB::table('receipts')->value('id');
         $this->get(route('receipts.print', $receipt))->assertOk()->assertSee('ডিসেম্বর ২০২৬ মাসের চাঁদা')->assertSee('মাসিক চাঁদা')->assertSee('এক হাজার টাকা মাত্র');
         $this->actingAs(User::factory()->create())->get(route('member-register.contributions', $member))->assertForbidden();
+    }
+
+    public function test_reversal_preserves_the_receipt_and_reopens_the_obligation(): void
+    {
+        $this->policy(5_000);
+        $member = $this->member(1, '2026-11-01');
+        $this->generate(['2026-11']);
+        $this->collect($member, 60_000);
+        $second = $this->collect($member, 40_000);
+        $reversals = app(ReverseReceipt::class);
+
+        $request = $reversals->request($this->society, $this->treasurer, $second['receipt_id'], CarbonImmutable::parse('2026-12-20'), 'Counted twice');
+        $this->assertDomainError('A reversal request for this receipt is already pending.',
+            fn () => $reversals->request($this->society, $this->treasurer, $second['receipt_id'], CarbonImmutable::parse('2026-12-20'), 'Again'));
+        $this->assertThrows(fn () => $reversals->review($this->society, $this->treasurer, $request, true, 'Self'), AuthorizationException::class);
+
+        // Acceptance scenario 9: the original stays, a balanced linked reversal is posted and the obligation reopens.
+        $entry = $reversals->review($this->society, $this->president, $request, true, 'Verified duplicate');
+        $original = (int) DB::table('receipts')->where('id', $second['receipt_id'])->value('journal_entry_id');
+        $this->assertDatabaseHas('journal_entries', ['id' => $entry, 'reverses_journal_entry_id' => $original]);
+        $this->assertDatabaseHas('receipts', ['id' => $second['receipt_id'], 'amount_paisa' => 40_000, 'reversal_journal_entry_id' => $entry]);
+        $this->assertSame(['overdue', 40_000], $this->due($member, '2026-11-01', '2026-12-20'));
+        $this->assertSame(60_000, $this->balance('1100'));
+        $this->assertSame(-30_000, $this->balance('3100'));
+        $this->assertSame(-30_000, $this->balance('2100'));
+        $this->assertDomainError('This receipt has already been reversed.',
+            fn () => $reversals->request($this->society, $this->treasurer, $second['receipt_id'], CarbonImmutable::parse('2026-12-20'), 'Again'));
+
+        // Paying again allocates fresh money to the reopened obligation.
+        $this->collect($member, 40_000);
+        $this->assertSame(['paid', 0], $this->due($member, '2026-11-01', '2026-12-20'));
+        $this->assertSame(-50_000, $this->balance('3100'));
+        $this->assertReconciled();
+    }
+
+    public function test_reversal_is_blocked_when_its_advance_was_used_and_the_page_flow_works(): void
+    {
+        $this->policy(0);
+        $member = $this->member(1, '2026-11-01');
+        $this->generate(['2026-11']);
+        $receipt = $this->collect($member, 150_000);
+        $this->generate(['2026-12']);
+        $this->collector->applyAdvance($this->society, $this->treasurer, $member, CarbonImmutable::parse('2026-12-20'), (string) Str::uuid());
+        $this->assertDomainError('The advance from this receipt has already been used. Reverse the later allocation first.',
+            fn () => app(ReverseReceipt::class)->request($this->society, $this->treasurer, $receipt['receipt_id'], CarbonImmutable::parse('2026-12-20'), 'Wrong member'));
+        $this->assertDomainError('This entry belongs to a workflow record and must be corrected there.',
+            fn () => app(ReverseJournal::class)->request($this->society, $this->treasurer,
+                (string) DB::table('journal_entries')->where('source_reference', 'like', 'advance:%')->value('source_reference'), CarbonImmutable::parse('2026-12-20'), 'Undo'));
+
+        $plain = $this->member(2, '2026-12-01');
+        $this->generate(['2026-12']);
+        $other = $this->collect($plain, 100_000);
+        $number = (string) DB::table('receipts')->where('id', $other['receipt_id'])->value('receipt_number');
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $this->get(route('member-register.contributions', $plain))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('receipts.0.reversed', false)->where('receipts.0.reverseUrl', route('receipt-reversals.index', ['receipt' => $number])));
+        $this->post(route('receipt-reversals.store'), ['receipt' => 'RC-0000-000000', 'date' => '2026-12-20', 'reason' => 'x'])
+            ->assertSessionHasErrors(['receipt' => __('receipt-reversals.errors.not_found')]);
+        $this->post(route('receipt-reversals.store'), ['receipt' => strtolower($number), 'date' => '2026-12-20', 'reason' => 'Wrong member'])
+            ->assertRedirect(route('receipt-reversals.index'));
+        $id = (int) DB::table('receipt_reversal_requests')->value('id');
+        $this->post(route('receipt-reversals.review', $id), ['approved' => '1', 'decision' => 'Self'])->assertForbidden();
+        $this->actingAs($this->president)->post(route('receipt-reversals.review', $id), ['approved' => '1', 'decision' => 'Approved'])
+            ->assertRedirect(route('receipt-reversals.index'));
+        $this->get(route('receipts.print', $other['receipt_id']))->assertOk()->assertSee(__('receipt.reversed'));
+        $this->get(route('member-register.contributions', $plain))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('receipts.0.reversed', true)->where('receipts.0.reverseUrl', null)->where('dues.0.status', 'overdue'));
+        $this->assertReconciled();
     }
 
     /** @return array{receipt_id: int, receipt_number: string, allocated_paisa: int, advance_paisa: int} */
@@ -205,10 +275,10 @@ class ContributionCollectionTest extends TestCase
     private function assertReconciled(): void
     {
         $this->assertSame(0, (int) DB::table('journal_lines')->selectRaw("COALESCE(SUM(CASE WHEN side = 'debit' THEN amount_paisa ELSE -amount_paisa END), 0) as net")->value('net'));
-        $this->assertSame(-$this->balance('3100'), (int) DB::table('share_transactions')->sum('amount_paisa'));
-        $this->assertSame(-$this->balance('2100'), (int) DB::table('savings_transactions')->sum('amount_paisa'));
-        $this->assertSame(-$this->balance('2200'), (int) DB::table('member_advance_movements')->sum('amount_paisa'));
-        $this->assertSame($this->balance('1100'), (int) DB::table('receipts')->sum('amount_paisa'));
+        $this->assertSame(-$this->balance('3100'), (int) DB::table('share_transactions')->whereNull('reversal_journal_entry_id')->sum('amount_paisa'));
+        $this->assertSame(-$this->balance('2100'), (int) DB::table('savings_transactions')->whereNull('reversal_journal_entry_id')->sum('amount_paisa'));
+        $this->assertSame(-$this->balance('2200'), (int) DB::table('member_advance_movements')->whereNull('reversal_journal_entry_id')->sum('amount_paisa'));
+        $this->assertSame($this->balance('1100'), (int) DB::table('receipts')->whereNull('reversal_journal_entry_id')->sum('amount_paisa'));
     }
 
     private function generate(array $months): void

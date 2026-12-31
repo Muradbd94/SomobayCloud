@@ -80,6 +80,7 @@ class ReceiptPrintController extends Controller
             'method' => __('member-admission.methods.'.$record->method),
             'reference' => $record->payment_reference,
             'collector' => $record->collector_name,
+            'reversed' => $record->reversed_at !== null,
             'backUrl' => url()->previous() !== url()->current() ? url()->previous() : route('dashboard'),
         ], headers: ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
     }

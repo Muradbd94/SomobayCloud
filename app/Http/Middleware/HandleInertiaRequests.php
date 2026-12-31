@@ -17,6 +17,7 @@ use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
+use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
@@ -74,6 +75,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'receiptReversalsLabel' => ($request->user()?->hasPermission(ReverseReceipt::REQUEST)
+                || $request->user()?->hasPermission(ReverseReceipt::REVIEW)) ? __('receipt-reversals.title') : null,
             'contributionAccountsLabel' => ($request->user()?->hasPermission(ContributionAccounts::PROPOSE)
                 || $request->user()?->hasPermission(ContributionAccounts::REVIEW)) ? __('contribution-accounts.title') : null,
             'admissionPolicyLabel' => ($request->user()?->hasPermission(AdmissionPolicy::PROPOSE)

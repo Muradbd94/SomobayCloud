@@ -111,7 +111,8 @@ class CollectContribution
     public static function obligations(int $memberId): array
     {
         $rows = DB::table('contribution_obligations as obligation')
-            ->leftJoin('contribution_allocations as allocation', 'allocation.contribution_obligation_id', '=', 'obligation.id')
+            ->leftJoin('contribution_allocations as allocation', fn ($join) => $join
+                ->on('allocation.contribution_obligation_id', '=', 'obligation.id')->whereNull('allocation.reversal_journal_entry_id'))
             ->where('obligation.member_id', $memberId)
             ->groupBy('obligation.id', 'obligation.period', 'obligation.due_on', 'obligation.amount_paisa', 'obligation.share_basis_points')
             ->orderBy('obligation.period')
@@ -129,7 +130,8 @@ class CollectContribution
 
     public function advanceBalance(Member $member): int
     {
-        return (int) DB::table('member_advance_movements')->where('member_id', $member->getKey())->sum('amount_paisa');
+        return (int) DB::table('member_advance_movements')->where('member_id', $member->getKey())
+            ->whereNull('reversal_journal_entry_id')->sum('amount_paisa');
     }
 
     /** @return array{0: Member, 1: stdClass} */

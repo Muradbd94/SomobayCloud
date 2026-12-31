@@ -47,6 +47,8 @@ type Props = {
         date: string;
         amount: string;
         printUrl: string | null;
+        reversed: boolean;
+        reverseUrl: string | null;
     }[];
     today: string;
     requestKey: string;
@@ -399,10 +401,27 @@ export default function MemberContributions({
                                 key={receipt.id}
                                 className="flex flex-wrap items-center justify-between gap-2 p-3"
                             >
-                                <span>
+                                <span
+                                    className={
+                                        receipt.reversed ? 'line-through' : ''
+                                    }
+                                >
                                     <bdi>{receipt.number}</bdi> · {receipt.date}{' '}
                                     · {money(receipt.amount)}
                                 </span>
+                                {receipt.reversed && (
+                                    <span className="rounded-full border px-3 py-1 text-sm">
+                                        {copy.reversed}
+                                    </span>
+                                )}
+                                {receipt.reverseUrl !== null && (
+                                    <a
+                                        href={receipt.reverseUrl}
+                                        className="inline-flex min-h-12 items-center text-sm underline"
+                                    >
+                                        {copy.request_reversal}
+                                    </a>
+                                )}
                                 {receipt.printUrl !== null && (
                                     <a
                                         href={receipt.printUrl}
