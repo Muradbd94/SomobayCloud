@@ -2,6 +2,7 @@
 
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
+use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageMemberAccount;
@@ -11,6 +12,7 @@ use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
 use App\Http\Controllers\InvestmentDisbursementController;
+use App\Http\Controllers\InvestmentFundingControlsController;
 use App\Http\Controllers\InvestmentFundingPolicyController;
 use App\Http\Controllers\InvestmentPrincipalMovementController;
 use App\Http\Controllers\InvestmentProjectController;
@@ -106,6 +108,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::post('{disbursement}/{movement}/post', [InvestmentPrincipalMovementController::class, 'post'])
             ->whereNumber(['disbursement', 'movement'])
             ->middleware(["can:permission,'".InvestmentPrincipalMovement::POST."'", RequirePassword::using('password.confirm', 600)])->name('post');
+    });
+
+    Route::prefix('investment-funding-controls')->name('investment-funding-controls.')->group(function () {
+        Route::get('/', [InvestmentFundingControlsController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [InvestmentFundingControlsController::class, 'store'])
+            ->middleware(["can:permission,'".InvestmentFundingControls::SUBMIT."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{control}/review', [InvestmentFundingControlsController::class, 'review'])
+            ->whereNumber('control')
+            ->middleware(["can:permission,'".InvestmentFundingControls::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
     });
 
     Route::get('reports/profit-loss', SocietyProfitLossController::class)

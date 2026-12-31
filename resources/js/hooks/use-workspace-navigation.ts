@@ -13,6 +13,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
 import { index as investmentDisbursements } from '@/routes/investment-disbursements';
+import { index as fundingControls } from '@/routes/investment-funding-controls';
 import { index as fundingPolicy } from '@/routes/investment-funding-policy';
 import { index as investmentPrincipal } from '@/routes/investment-principal';
 import { index as investmentProjects } from '@/routes/investment-projects';
@@ -34,9 +35,15 @@ export function useWorkspaceNavigation() {
         fundingPolicyLabel,
         investmentDisbursementLabel,
         investmentPrincipalLabel,
+        investmentFundingControlsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: investmentFundingControlsLabel,
+            href: fundingControls(),
+            icon: Shield,
+        },
         {
             title: investmentPrincipalLabel,
             href: investmentPrincipal(),

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Investment funding controls',
+    'cash' => 'Cash or bank account',
+    'project' => 'Approved project budget',
+    'scope' => 'Account or project',
+    'kind' => 'Control type',
+    'date' => 'Effective date',
+    'restricted' => 'Restricted cash in paisa',
+    'committed' => 'Other cash commitments in paisa',
+    'budget_committed' => 'Unposted project commitments in paisa',
+    'evidence' => 'Evidence reference',
+    'submit' => 'Submit for review',
+    'decision' => 'Decision reference or reason',
+    'select' => 'Select a decision',
+    'review' => 'Record decision',
+    'pending' => 'Pending review',
+    'approved' => 'Approved',
+    'rejected' => 'Rejected',
+    'already_reviewed' => 'Refresh this page. A reviewer has already recorded a decision.',
+    'empty' => 'No funding controls have been submitted.',
+    'previous' => 'Previous',
+    'next' => 'Next',
+];

@@ -21,6 +21,7 @@ class InvestmentDisbursement
     public function __construct(
         private FundingReconciliation $reconciliation,
         private InvestmentFundingPolicy $policies,
+        private InvestmentFundingControls $controls,
         private InvestmentDisbursementLimits $limits,
         private PostJournal $journal,
     ) {}
@@ -168,7 +169,8 @@ class InvestmentDisbursement
         if (min($funding['budget_committed'], $funding['exposure']) < 0) {
             throw new InvalidArgumentException('Committed budget and reported exposure must be nonnegative.');
         }
-        $used = min($budget, $funding['budget_committed']);
+        $verified = $this->controls->forPosting($society, $cash, (int) $proposal->id, $date);
+        $used = min($budget, max($funding['budget_committed'], $verified['budget_committed']));
         $postedExposure = 0;
         foreach ($posted as $entry) {
             $postedAmount = (int) $entry->amount_paisa;
@@ -183,7 +185,8 @@ class InvestmentDisbursement
         }
 
         $capacity = $this->limits->calculate(
-            $budget, $used, $cashBalance, $funding['restricted'], $funding['committed'],
+            $budget, $used, $cashBalance, max($funding['restricted'], $verified['restricted']),
+            max($funding['committed'], $verified['committed']),
             (int) $policy->liquidity_reserve_paisa, $funding['concentration_base'],
             max($postedExposure, $funding['exposure']), (int) $policy->concentration_basis_points,
         );

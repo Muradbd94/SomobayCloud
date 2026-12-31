@@ -21,7 +21,7 @@ return [
     'post' => 'Record completed payment',
     'empty' => 'No disbursements have been submitted.',
     'unavailable' => 'An approved project and both ledger accounts are required.',
-    'blocked' => 'Check investment authority, the current policy, reconciled funding, funding limits, and payment reference. Submit a new assessment if the ledger changed.',
+    'blocked' => 'Check investment authority, the current policy, approved funding controls, reconciled funding, funding limits, and payment reference. Submit a new assessment if the ledger changed.',
     'previous' => 'Previous',
     'next' => 'Next',
 ];

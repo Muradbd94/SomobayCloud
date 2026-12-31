@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
+use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\PostJournal;
@@ -310,6 +311,7 @@ class JournalPostingTest extends TestCase
         $role->permissions()->attach(Permission::query()->whereIn('code', [
             FundingReconciliation::PROPOSE, FundingReconciliation::REVIEW,
             InvestmentFundingPolicy::PROPOSE, InvestmentFundingPolicy::REVIEW,
+            InvestmentFundingControls::SUBMIT, InvestmentFundingControls::REVIEW,
             InvestmentDisbursement::SUBMIT, InvestmentDisbursement::POST,
             InvestmentPrincipalMovement::SUBMIT, InvestmentPrincipalMovement::POST,
         ])->pluck('id'));
@@ -345,6 +347,35 @@ class JournalPostingTest extends TestCase
 
         $service = app(InvestmentDisbursement::class);
         $funding = ['restricted' => 300, 'committed' => 100, 'budget_committed' => 100, 'concentration_base' => 1000, 'exposure' => 50];
+        try {
+            $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 10, $funding, 'Missing controls');
+            $this->fail('A disbursement without approved controls was accepted.');
+        } catch (DomainException $error) {
+            $this->assertSame('Approved cash restrictions and project budget commitments are required.', $error->getMessage());
+        }
+
+        $controls = app(InvestmentFundingControls::class);
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->post(route('investment-funding-controls.store'), [
+                'kind' => 'cash', 'scope' => $this->cash, 'date' => $this->date->toDateString(),
+                'restricted' => 300, 'committed' => 100, 'evidence' => 'Cash schedule',
+            ])->assertRedirect(route('investment-funding-controls.index'));
+        $cashControl = (int) DB::table('investment_funding_controls')->where('cash_account_id', $this->cash)->value('id');
+        $decision = ['approved' => '1', 'reference' => 'Reviewed funding schedule'];
+        $this->post(route('investment-funding-controls.review', $cashControl), $decision)->assertForbidden();
+        $this->actingAs($reviewer)->post(route('investment-funding-controls.review', $cashControl), $decision)->assertRedirect();
+        $this->get(route('investment-funding-controls.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('projects/funding-controls')->where('records.data.0.approved', true));
+        $budgetControl = $controls->submit($this->society, $this->treasurer, null, $proposal, $this->date, 0, 100, 'Budget schedule');
+        $controls->review($this->society, $reviewer, $budgetControl, true, 'Reviewed budget schedule');
+
+        $understatedCash = [...$funding, 'restricted' => 0, 'committed' => 0, 'concentration_base' => 5000];
+        try {
+            $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 501, $understatedCash, 'Understated cash');
+            $this->fail('The manually reported amounts bypassed approved cash limits.');
+        } catch (DomainException $error) {
+            $this->assertSame('The amount exceeds the approved budget, liquidity or concentration limit.', $error->getMessage());
+        }
         try {
             $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 251, $funding, 'Funding record');
             $this->fail('The concentration cap was exceeded.');
@@ -424,6 +455,14 @@ class JournalPostingTest extends TestCase
         $reconciliation->decide($this->society, $reviewer, $this->cash, $latestStatement, true, 'Matched recovery');
         $next = $service->submit($this->society, $this->treasurer, $proposal, $this->cash, $investment, $this->date, 125, $underreported, 'Funding after recovery');
         $this->assertDatabaseHas('investment_disbursements', ['id' => $next, 'amount_paisa' => 125]);
+        $revised = $controls->submit($this->society, $this->treasurer, $this->cash, null, $this->date, 700, 100, 'Updated restrictions');
+        $controls->review($this->society, $reviewer, $revised, true, 'Reviewed updated restrictions');
+        try {
+            $service->post($this->society, $reviewer, $next, 'Approved', 'Later bank transfer');
+            $this->fail('A pending disbursement bypassed newly approved restrictions.');
+        } catch (DomainException $error) {
+            $this->assertSame('The amount exceeds the approved budget, liquidity or concentration limit.', $error->getMessage());
+        }
 
         $this->expectExceptionMessage('The movement exceeds the remaining principal.');
         $movement->submit($this->society, $this->treasurer, $id, 'recovery', $this->cash, $this->date, 176, 'Excess recovery');

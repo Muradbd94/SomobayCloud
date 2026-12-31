@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
+use App\Actions\InvestmentFundingControls;
 use App\Actions\InvestmentFundingPolicy;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\ManageMemberAccount;
@@ -36,6 +37,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => InvestmentProjectController::REVIEW_PERMISSION]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::PROPOSE]);
         Permission::query()->firstOrCreate(['code' => InvestmentFundingPolicy::REVIEW]);
+        Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::SUBMIT]);
+        Permission::query()->firstOrCreate(['code' => InvestmentFundingControls::REVIEW]);
         Permission::query()->firstOrCreate(['code' => InvestmentDisbursement::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => InvestmentDisbursement::POST]);
         Permission::query()->firstOrCreate(['code' => InvestmentPrincipalMovement::SUBMIT]);
