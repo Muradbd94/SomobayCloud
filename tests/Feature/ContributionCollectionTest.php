@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Actions\CollectContribution;
+use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\GenerateContributionObligations;
 use App\Actions\MemberPassbook;
 use App\Actions\PostJournal;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
+use App\Actions\SocietyProfitLoss;
 use App\Enums\LiveActivity;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Models\Member;
@@ -293,6 +295,50 @@ class ContributionCollectionTest extends TestCase
         $this->get(route('member-register.passbook-print', ['member' => $member, 'year' => 2026]))->assertOk()
             ->assertSee('১,৫০০.০০')->assertSee('−৬০০.০০')->assertSee(__('member-passbook.kinds.reversal'));
         $this->assertReconciled();
+    }
+
+    public function test_collector_register_and_confirmed_handover_move_cash_without_income(): void
+    {
+        $this->policy(10_000);
+        $member = $this->member(1, '2026-11-01');
+        $this->generate(['2026-11', '2026-12']);
+        $main = DB::table('ledger_accounts')->insertGetId(['society_id' => $this->society->id, 'code' => '1000', 'name' => 'Main', 'type' => 'asset', 'enforce_nonnegative_balance' => true]);
+        foreach ([['treasurer', CollectorCash::SUBMIT], ['president', CollectorCash::CONFIRM]] as [$code, $permission]) {
+            Role::query()->where('code', $code)->firstOrFail()->permissions()->attach(Permission::query()->where('code', $permission)->firstOrFail());
+        }
+        $cash = app(CollectorCash::class);
+        $this->collect($member, 100_000);
+        $this->collect($member, 100_000);
+        $this->collector->collect($this->society, $this->treasurer, $member, CarbonImmutable::parse('2026-12-20'), $this->accounts['1100'], 'bkash', 'TRX-1', 50_000, (string) Str::uuid());
+        $date = CarbonImmutable::parse('2026-12-20');
+
+        $this->assertDomainError('The handover exceeds the cash this collector holds.',
+            fn () => $cash->submit($this->society, $this->treasurer, $this->accounts['1100'], $main, 200_001, $date, null));
+        $handover = $cash->submit($this->society, $this->treasurer, $this->accounts['1100'], $main, 150_000, $date, 'Evening handover');
+        $this->assertDomainError('The handover exceeds the cash this collector holds.',
+            fn () => $cash->submit($this->society, $this->treasurer, $this->accounts['1100'], $main, 50_001, $date, null));
+        $this->assertThrows(fn () => $cash->confirm($this->society, $this->treasurer, $handover, true, 'Self'), AuthorizationException::class);
+        $entry = $cash->confirm($this->society, $this->president, $handover, true, 'Counted');
+
+        $this->assertDatabaseHas('journal_entries', ['id' => $entry, 'source_reference' => 'handover:'.$handover]);
+        $this->assertSame(1_500_00, (int) DB::table('journal_lines')->where('ledger_account_id', $main)->where('side', 'debit')->sum('amount_paisa'));
+        $this->assertSame(100_000, $this->balance('1100'));
+        $this->assertSame('0', app(SocietyProfitLoss::class)->calculate($this->society, $date->startOfYear(), $date)['net']);
+        $this->assertSame(
+            ['opening' => 0, 'cash' => 200_000, 'cash_count' => 2, 'noncash' => 50_000, 'noncash_count' => 1, 'reversals' => 0, 'handed_over' => 150_000, 'pending' => 0, 'closing' => 50_000],
+            $cash->register($this->society, $this->treasurer->id, $this->accounts['1100'], $date),
+        );
+        $this->assertSame(50_000, $cash->register($this->society, $this->treasurer->id, $this->accounts['1100'], $date->addDay())['opening']);
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get(route('collector-register.index', ['date' => '2026-12-20', 'account' => $this->accounts['1100'], 'collector' => $this->president->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('collections/register')
+                ->where('filters.collector', $this->treasurer->id)->where('summary.closing', '50000')->where('canHandOver', true)->has('receipts', 3));
+        $this->post(route('collector-register.store'), ['from' => $this->accounts['1100'], 'to' => $main, 'amount' => '৫০০', 'date' => '2026-12-20'])
+            ->assertRedirect();
+        $this->actingAs($this->president)->get(route('collector-register.index'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('pending.0.amount', '50000')->where('pending.0.canConfirm', true));
+        $this->actingAs(User::factory()->create())->get(route('collector-register.index'))->assertForbidden();
     }
 
     /** @return array{receipt_id: int, receipt_number: string, allocated_paisa: int, advance_paisa: int} */

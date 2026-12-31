@@ -3,6 +3,7 @@
 use App\Actions\AdmissionPolicy;
 use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
+use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
@@ -21,6 +22,7 @@ use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
+use App\Http\Controllers\CollectorRegisterController;
 use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FundingReconciliationController;
@@ -151,6 +153,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('collector-register')->name('collector-register.')->group(function () {
+        Route::get('/', [CollectorRegisterController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('handovers', [CollectorRegisterController::class, 'store'])
+            ->middleware(["can:permission,'".CollectorCash::SUBMIT."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('handovers/{handover}/confirm', [CollectorRegisterController::class, 'confirm'])
+            ->whereNumber('handover')
+            ->middleware(["can:permission,'".CollectorCash::CONFIRM."'", RequirePassword::using('password.confirm', 600)])->name('confirm');
+    });
 
     Route::prefix('receipt-reversals')->name('receipt-reversals.')->group(function () {
         Route::get('/', [ReceiptReversalController::class, 'index'])

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Actions\AdmissionPolicy;
+use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\FundingReconciliation;
 use App\Actions\InvestmentDisbursement;
@@ -75,6 +76,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'collectorRegisterLabel' => ($request->user()?->hasPermission(CollectorCash::SUBMIT) || $request->user()?->hasPermission(CollectorCash::CONFIRM)
+                || $request->user()?->hasPermission(CollectorCash::VIEW_ALL)) ? __('collector-register.title') : null,
             'receiptReversalsLabel' => ($request->user()?->hasPermission(ReverseReceipt::REQUEST)
                 || $request->user()?->hasPermission(ReverseReceipt::REVIEW)) ? __('receipt-reversals.title') : null,
             'contributionAccountsLabel' => ($request->user()?->hasPermission(ContributionAccounts::PROPOSE)

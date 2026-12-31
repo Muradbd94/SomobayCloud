@@ -25,6 +25,7 @@ declare module '@inertiajs/core' {
             admissionPolicyLabel: string | null;
             contributionAccountsLabel: string | null;
             receiptReversalsLabel: string | null;
+            collectorRegisterLabel: string | null;
             fundingReconciliationLabel: string | null;
             investmentProjectsLabel: string | null;
             auth: Auth;

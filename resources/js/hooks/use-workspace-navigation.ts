@@ -15,10 +15,12 @@ import {
     Undo2,
     UserPlus,
     Users,
+    Wallet,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as admissionPolicy } from '@/routes/admission-policy';
+import { index as collectorRegister } from '@/routes/collector-register';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
 import { index as receiptReversals } from '@/routes/receipt-reversals';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
@@ -56,9 +58,15 @@ export function useWorkspaceNavigation() {
         admissionPolicyLabel,
         contributionAccountsLabel,
         receiptReversalsLabel,
+        collectorRegisterLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: collectorRegisterLabel,
+            href: collectorRegister(),
+            icon: Wallet,
+        },
         {
             title: receiptReversalsLabel,
             href: receiptReversals(),
