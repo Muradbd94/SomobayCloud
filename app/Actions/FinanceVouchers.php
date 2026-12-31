@@ -125,7 +125,9 @@ class FinanceVouchers
             ->get(['share_account_id', 'savings_account_id', 'advance_account_id'])
             ->flatMap(fn (stdClass $row): array => [(int) $row->share_account_id, (int) $row->savings_account_id, (int) $row->advance_account_id])->all();
         // Investment principal moves only through the reviewed disbursement and recovery workflows.
-        $investmentAccounts = DB::table('investment_disbursements')->distinct()->pluck('investment_account_id')->map(fn ($id): int => (int) $id)->all();
+        $investmentAccounts = DB::table('investment_disbursements')->distinct()->pluck('investment_account_id')
+            ->merge(DB::table('dividend_declarations')->where('society_id', $society->id)->distinct()->pluck('payable_account_id'))
+            ->map(fn ($id): int => (int) $id)->all();
         if (! $allowed || in_array($counterAccount, $memberAccounts, true) || in_array($counterAccount, $investmentAccounts, true)) {
             throw new DomainException('Choose valid accounts for this voucher.');
         }

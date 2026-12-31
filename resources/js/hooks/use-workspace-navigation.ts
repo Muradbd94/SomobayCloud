@@ -24,6 +24,7 @@ import { index as admissionPolicy } from '@/routes/admission-policy';
 import { index as collectorRegister } from '@/routes/collector-register';
 import { home as memberPortal } from '@/routes/portal';
 import { index as contributionAccounts } from '@/routes/contribution-accounts';
+import { index as dividends } from '@/routes/dividends';
 import { index as financeVouchers } from '@/routes/finance-vouchers';
 import { index as receiptReversals } from '@/routes/receipt-reversals';
 import { index as fundingReconciliation } from '@/routes/funding-reconciliation';
@@ -68,9 +69,15 @@ export function useWorkspaceNavigation() {
         financeVouchersLabel,
         financialPositionLabel,
         yearEndLabel,
+        dividendsLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: dividendsLabel,
+            href: dividends(),
+            icon: PiggyBank,
+        },
         {
             title: yearEndLabel,
             href: yearEnd(),

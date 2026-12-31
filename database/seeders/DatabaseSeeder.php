@@ -7,6 +7,7 @@ use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
+use App\Actions\Dividends;
 use App\Actions\FinanceVouchers;
 use App\Actions\FinancialPosition;
 use App\Actions\FundingReconciliation;
@@ -62,6 +63,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => FinancialPosition::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => Dividends::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => Dividends::REVIEW]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REVIEW]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::REVIEW]);

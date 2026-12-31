@@ -5,6 +5,7 @@ use App\Actions\CollectAdmission;
 use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
+use App\Actions\Dividends;
 use App\Actions\FinanceVouchers;
 use App\Actions\FinancialPosition;
 use App\Actions\FundingReconciliation;
@@ -28,6 +29,7 @@ use App\Http\Controllers\AdmissionPolicyController;
 use App\Http\Controllers\CollectorRegisterController;
 use App\Http\Controllers\ContributionAccountsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DividendController;
 use App\Http\Controllers\FinanceVoucherController;
 use App\Http\Controllers\FinancialPositionController;
 use App\Http\Controllers\FundingReconciliationController;
@@ -166,6 +168,19 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('dividends')->name('dividends.')->group(function () {
+        Route::get('/', [DividendController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [DividendController::class, 'store'])
+            ->middleware(["can:permission,'".Dividends::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{declaration}/review', [DividendController::class, 'review'])->whereNumber('declaration')
+            ->middleware(["can:permission,'".Dividends::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+        Route::post('{declaration}/settle', [DividendController::class, 'settle'])->whereNumber('declaration')
+            ->middleware(["can:permission,'".Dividends::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('settle');
+        Route::post('settlements/{settlement}/review', [DividendController::class, 'reviewSettlement'])->whereNumber('settlement')
+            ->middleware(["can:permission,'".Dividends::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review-settlement');
+    });
 
     Route::prefix('year-end')->name('year-end.')->group(function () {
         Route::get('/', [YearEndCloseController::class, 'index'])

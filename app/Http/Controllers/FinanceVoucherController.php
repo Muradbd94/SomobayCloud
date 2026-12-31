@@ -38,7 +38,8 @@ class FinanceVoucherController extends Controller
         $name = fn (?string $code, ?string $bn, ?string $en): string => $code.' · '.($english ? ($en ?? $bn) : $bn);
         $blocked = DB::table('contribution_account_settings')->where('society_id', $society->id)->where('approved', true)
             ->get()->flatMap(fn (stdClass $row): array => [(int) $row->share_account_id, (int) $row->savings_account_id, (int) $row->advance_account_id])
-            ->merge(DB::table('investment_disbursements')->distinct()->pluck('investment_account_id')->map(fn ($id): int => (int) $id))->all();
+            ->merge(DB::table('investment_disbursements')->distinct()->pluck('investment_account_id')->map(fn ($id): int => (int) $id))
+            ->merge(DB::table('dividend_declarations')->where('society_id', $society->id)->distinct()->pluck('payable_account_id')->map(fn ($id): int => (int) $id))->all();
 
         return Inertia::render('finance/vouchers', [
             'copy' => __('finance-vouchers'),

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Actions\AdmissionPolicy;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
+use App\Actions\Dividends;
 use App\Actions\FinanceVouchers;
 use App\Actions\FinancialPosition;
 use App\Actions\FundingReconciliation;
@@ -79,6 +80,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'dividendsLabel' => ($request->user()?->hasPermission(Dividends::REQUEST) || $request->user()?->hasPermission(Dividends::REVIEW))
+                ? __('dividends.title') : null,
             'yearEndLabel' => ($request->user()?->hasPermission(YearEndClose::REQUEST) || $request->user()?->hasPermission(YearEndClose::REVIEW))
                 ? __('year-end.title') : null,
             'financialPositionLabel' => $request->user()?->hasPermission(FinancialPosition::PERMISSION) ? __('financial-position.title') : null,
