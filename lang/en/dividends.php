@@ -26,6 +26,13 @@ return [
     'decision' => 'Decision reference or reason',
     'record_decision' => 'Record decision',
     'empty' => 'No dividends have been declared.',
+    'appropriations' => 'Reserve and fund appropriations',
+    'appropriation_help' => 'Transfer retained earnings to a reserve or fund under an approved resolution. Enter the amount and its basis, such as the approved percentage. Nothing is calculated automatically.',
+    'date' => 'Date',
+    'target' => 'Reserve or fund account',
+    'amount' => 'Amount (৳)',
+    'basis' => 'Basis (for example, the approved percentage)',
+    'appropriate' => 'Submit appropriation',
     'errors' => [
         'amount' => 'Enter a valid amount, date and reference.',
         'exceeds' => 'The dividend is more than the retained earnings available.',

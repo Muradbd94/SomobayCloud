@@ -6,7 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
 import { formatPaisa } from '@/lib/money';
-import { review, reviewSettlement, settle, store } from '@/routes/dividends';
+import {
+    appropriate,
+    review,
+    reviewAppropriation,
+    reviewSettlement,
+    settle,
+    store,
+} from '@/routes/dividends';
 
 type Kind = 'pay' | 'convert';
 type Copy = Record<string, string> & { kinds: Record<Kind, string> };
@@ -37,6 +44,17 @@ type Props = {
     today: string;
     accounts: Account[];
     declarations: Declaration[];
+    canAppropriate: boolean;
+    appropriations: {
+        id: number;
+        date: string;
+        amount: string;
+        basis: string;
+        resolution: string;
+        target: string;
+        approved: boolean | null;
+        canReview: boolean;
+    }[];
 };
 
 const selectClass = 'min-h-12 rounded-xl border bg-background px-3';
@@ -48,6 +66,8 @@ export default function Dividends({
     today,
     accounts,
     declarations,
+    canAppropriate,
+    appropriations,
 }: Props) {
     const { appLocale } = usePage().props;
     const money = (paisa: string) => formatPaisa(paisa, appLocale);
@@ -190,6 +210,105 @@ export default function Dividends({
                     )}
                 </Form>
             )}
+            <section className="space-y-3">
+                <h2 className="text-lg font-semibold">{copy.appropriations}</h2>
+                <p className="text-sm text-muted-foreground">
+                    {copy.appropriation_help}
+                </p>
+                {canAppropriate && (
+                    <Form
+                        {...appropriate.form()}
+                        resetOnSuccess
+                        className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <label className="grid gap-1">
+                                    {copy.date}
+                                    <Input
+                                        name="date"
+                                        type="date"
+                                        max={today}
+                                        defaultValue={today}
+                                        required
+                                        className="min-h-12"
+                                    />
+                                </label>
+                                <label className="grid gap-1">
+                                    {copy.amount}
+                                    <Input
+                                        name="amount"
+                                        inputMode="decimal"
+                                        required
+                                        autoComplete="off"
+                                        className="min-h-12"
+                                    />
+                                    <InputError message={errors.amount} />
+                                </label>
+                                <label className="grid gap-1">
+                                    {copy.retained}
+                                    {accountSelect(
+                                        'retained',
+                                        (a) => a.type === 'equity',
+                                    )}
+                                </label>
+                                <label className="grid gap-1">
+                                    {copy.target}
+                                    {accountSelect(
+                                        'target',
+                                        (a) =>
+                                            a.type === 'equity' ||
+                                            a.type === 'liability',
+                                    )}
+                                </label>
+                                <label className="grid gap-1">
+                                    {copy.basis}
+                                    <Input
+                                        name="basis"
+                                        required
+                                        maxLength={255}
+                                        className="min-h-12"
+                                    />
+                                </label>
+                                <label className="grid gap-1">
+                                    {copy.resolution}
+                                    <Input
+                                        name="resolution"
+                                        required
+                                        maxLength={255}
+                                        className="min-h-12"
+                                    />
+                                </label>
+                                <Button
+                                    className="min-h-12 w-fit"
+                                    disabled={processing}
+                                >
+                                    {copy.appropriate}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                )}
+                {appropriations.map((item) => (
+                    <div
+                        key={item.id}
+                        className="space-y-2 rounded-2xl border bg-card p-4"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold">
+                                {money(item.amount)} → <bdi>{item.target}</bdi>
+                            </span>
+                            {badge(item.approved)}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                            {item.date} · <bdi>{item.basis}</bdi> ·{' '}
+                            <bdi>{item.resolution}</bdi>
+                        </p>
+                        {item.canReview &&
+                            decisionForm(reviewAppropriation.form(item.id))}
+                    </div>
+                ))}
+            </section>
             {declarations.length === 0 && <p>{copy.empty}</p>}
             {declarations.map((declaration) => (
                 <section

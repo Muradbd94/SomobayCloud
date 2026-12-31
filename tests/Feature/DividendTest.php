@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Actions\Dividends;
+use App\Actions\FinancialPosition;
 use App\Actions\PostJournal;
+use App\Actions\ProfitAppropriation;
 use App\Actions\SocietyProfitLoss;
 use App\Models\Member;
 use App\Models\Permission;
@@ -92,5 +94,42 @@ class DividendTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->component('finance/dividends')
                 ->where('declarations.0.unsettled', '0')->where('declarations.0.settlements.0.kind', 'convert')->where('declarations.0.members', 2));
         $this->actingAs(User::factory()->create())->get(route('dividends.index'))->assertForbidden();
+    }
+
+    public function test_appropriation_moves_retained_earnings_to_a_reserve_without_changing_equity(): void
+    {
+        $this->seed();
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 10:00:00'));
+        $society = Society::query()->sole();
+        [$treasurer, $president] = [User::factory()->create(), User::factory()->create()];
+        $grants = Permission::query()->whereIn('code', [ProfitAppropriation::REQUEST, ProfitAppropriation::REVIEW, PostJournal::PERMISSION])->pluck('id');
+        foreach ([[$treasurer, 'treasurer'], [$president, 'president']] as [$user, $code]) {
+            $role = Role::query()->where('code', $code)->firstOrFail();
+            $role->permissions()->attach($grants);
+            $user->roles()->attach($role);
+        }
+        DB::table('accounting_periods')->insert(['society_id' => $society->id, 'month_start' => '2026-12-01']);
+        $account = fn (string $code, string $type, bool $cash = false): int => DB::table('ledger_accounts')->insertGetId(
+            ['society_id' => $society->id, 'code' => $code, 'name' => $code, 'type' => $type, 'enforce_nonnegative_balance' => $cash]);
+        [$cash, $retained, $reserve, $income] = [$account('1100', 'asset', true), $account('3300', 'equity'), $account('3400', 'equity'), $account('4200', 'income')];
+        app(PostJournal::class)->handle($society, $treasurer, CarbonImmutable::parse('2026-12-01'), 'opening:retained', [
+            ['ledger_account_id' => $cash, 'side' => 'debit', 'amount_paisa' => 1_000_000],
+            ['ledger_account_id' => $retained, 'side' => 'credit', 'amount_paisa' => 1_000_000],
+        ]);
+        $appropriations = app(ProfitAppropriation::class);
+        $date = CarbonImmutable::parse('2026-12-20');
+        $this->assertThrows(fn () => $appropriations->request($society, $treasurer, $date, $retained, $income, 100, '15%', 'AGM'), DomainException::class);
+        $tooLarge = $appropriations->request($society, $treasurer, $date, $retained, $reserve, 1_000_001, '100%', 'AGM');
+        $this->assertThrows(fn () => $appropriations->review($society, $president, $tooLarge, true, 'Approve'), DomainException::class);
+        $id = $appropriations->request($society, $treasurer, $date, $retained, $reserve, 200_000, 'Statutory reserve at the approved 20%', 'AGM 2026 resolution 3');
+        $this->assertThrows(fn () => $appropriations->review($society, $treasurer, $id, true, 'Self'), AuthorizationException::class);
+        $appropriations->review($society, $president, $id, true, 'Approved');
+
+        $sheet = app(FinancialPosition::class)->balanceSheet($society, $date);
+        $this->assertSame(1_000_000, $sheet['totals']['equity']);
+        $this->assertTrue($sheet['balanced']);
+        $this->assertSame([800_000, 200_000], [collect($sheet['equity'])->firstWhere('code', '3300')['amount'], collect($sheet['equity'])->firstWhere('code', '3400')['amount']]);
+        $this->actingAs($treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])->get(route('dividends.index'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('appropriations.0.approved', true)->where('appropriations.1.approved', null));
     }
 }

@@ -19,6 +19,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
+use App\Actions\ProfitAppropriation;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
@@ -178,6 +179,10 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->middleware(["can:permission,'".Dividends::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
         Route::post('{declaration}/settle', [DividendController::class, 'settle'])->whereNumber('declaration')
             ->middleware(["can:permission,'".Dividends::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('settle');
+        Route::post('appropriations', [DividendController::class, 'appropriate'])
+            ->middleware(["can:permission,'".ProfitAppropriation::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('appropriate');
+        Route::post('appropriations/{appropriation}/review', [DividendController::class, 'reviewAppropriation'])->whereNumber('appropriation')
+            ->middleware(["can:permission,'".ProfitAppropriation::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review-appropriation');
         Route::post('settlements/{settlement}/review', [DividendController::class, 'reviewSettlement'])->whereNumber('settlement')
             ->middleware(["can:permission,'".Dividends::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review-settlement');
     });

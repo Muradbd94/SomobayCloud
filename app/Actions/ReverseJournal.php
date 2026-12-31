@@ -23,7 +23,7 @@ class ReverseJournal
     private const WORKFLOW_SOURCES = [
         'investment_disbursements', 'investment_principal_movements', 'receipts', 'share_transactions',
         'contribution_allocations', 'savings_transactions', 'member_advance_movements', 'year_end_closings',
-        'dividend_declarations', 'dividend_settlements',
+        'dividend_declarations', 'dividend_settlements', 'profit_appropriations',
     ];
 
     public function __construct(private PostJournal $journal) {}

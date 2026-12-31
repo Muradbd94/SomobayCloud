@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Dividends;
 use App\Actions\PostJournal;
+use App\Actions\ProfitAppropriation;
 use App\Models\Society;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -28,6 +29,8 @@ class DividendController extends Controller
         'Every member allocation has already been settled.' => 'settled',
         'Choose a cash account for payment or the share capital account for conversion.' => 'target',
         'Choose an equity account for retained earnings and a liability account for dividends payable.' => 'accounts',
+        'The appropriation exceeds the retained earnings available.' => 'exceeds',
+        'Choose the retained earnings account and a reserve or fund account.' => 'accounts',
         'An open accounting period is required.' => 'period',
         'The posting would create a negative cash balance.' => 'negative_cash',
     ];
@@ -37,7 +40,9 @@ class DividendController extends Controller
         $actor = $request->user();
         $canRequest = $actor->hasPermission(Dividends::REQUEST);
         $canReview = $actor->hasPermission(Dividends::REVIEW);
-        abort_unless($canRequest || $canReview, 403);
+        $canAppropriate = $actor->hasPermission(ProfitAppropriation::REQUEST);
+        $canReviewAppropriation = $actor->hasPermission(ProfitAppropriation::REVIEW);
+        abort_unless($canRequest || $canReview || $canAppropriate || $canReviewAppropriation, 403);
         $society = $this->society();
         $english = app()->isLocale('en');
         $accounts = DB::table('ledger_accounts')->where('society_id', $society->id)->where('is_active', true)->orderBy('code')->get()
@@ -50,7 +55,15 @@ class DividendController extends Controller
             'canRequest' => $canRequest,
             'canApprove' => $actor->hasPermission(PostJournal::PERMISSION),
             'today' => now()->toDateString(),
-            'accounts' => $canRequest ? $accounts : [],
+            'accounts' => ($canRequest || $canAppropriate) ? $accounts : [],
+            'canAppropriate' => $canAppropriate,
+            'appropriations' => DB::table('profit_appropriations')->where('society_id', $society->id)->latest('id')->limit(20)->get()
+                ->map(fn (stdClass $row): array => [
+                    'id' => (int) $row->id, 'date' => $row->effective_on, 'amount' => (string) $row->amount_paisa, 'basis' => $row->basis,
+                    'resolution' => $row->resolution_reference, 'target' => (string) $accounts->firstWhere('id', (int) $row->target_account_id)['name'],
+                    'approved' => $row->approved === null ? null : (bool) $row->approved,
+                    'canReview' => $canReviewAppropriation && $row->reviewed_at === null && (int) $row->requested_by !== $actor->id,
+                ]),
             'declarations' => DB::table('dividend_declarations as declaration')->where('declaration.society_id', $society->id)->latest('declaration.id')->limit(20)
                 ->get()->map(function (stdClass $row) use ($settlements, $canReview, $actor): array {
                     $allocations = DB::table('dividend_allocations')->where('dividend_declaration_id', $row->id);
@@ -115,6 +128,34 @@ class DividendController extends Controller
     {
         $data = $request->validate(['approved' => ['required', 'boolean'], 'decision' => ['required', 'string', 'max:255']]);
         $this->attempt(fn () => $dividends->reviewSettlement($this->society(), $request->user(), $settlement, (bool) $data['approved'], $data['decision']), 'approved');
+
+        return to_route('dividends.index');
+    }
+
+    public function appropriate(Request $request, ProfitAppropriation $appropriations): RedirectResponse
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'retained' => ['required', 'integer', 'min:1'],
+            'target' => ['required', 'integer', 'min:1', 'different:retained'],
+            'amount' => ['required', 'string', 'max:20'],
+            'basis' => ['required', 'string', 'max:255'],
+            'resolution' => ['required', 'string', 'max:255'],
+        ]);
+        $amount = Money::parseTaka($data['amount']);
+        if ($amount === null || $amount === 0) {
+            throw ValidationException::withMessages(['amount' => __('dividends.errors.amount')]);
+        }
+        $this->attempt(fn () => $appropriations->request($this->society(), $request->user(), CarbonImmutable::parse($data['date']),
+            (int) $data['retained'], (int) $data['target'], $amount, $data['basis'], $data['resolution']), 'amount');
+
+        return to_route('dividends.index');
+    }
+
+    public function reviewAppropriation(Request $request, int $appropriation, ProfitAppropriation $appropriations): RedirectResponse
+    {
+        $data = $request->validate(['approved' => ['required', 'boolean'], 'decision' => ['required', 'string', 'max:255']]);
+        $this->attempt(fn () => $appropriations->review($this->society(), $request->user(), $appropriation, (bool) $data['approved'], $data['decision']), 'approved');
 
         return to_route('dividends.index');
     }

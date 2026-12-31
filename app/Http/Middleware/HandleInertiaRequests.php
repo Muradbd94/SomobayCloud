@@ -19,6 +19,7 @@ use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
+use App\Actions\ProfitAppropriation;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
@@ -80,7 +81,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
-            'dividendsLabel' => ($request->user()?->hasPermission(Dividends::REQUEST) || $request->user()?->hasPermission(Dividends::REVIEW))
+            'dividendsLabel' => ($request->user()?->hasPermission(Dividends::REQUEST) || $request->user()?->hasPermission(Dividends::REVIEW)
+                || $request->user()?->hasPermission(ProfitAppropriation::REQUEST) || $request->user()?->hasPermission(ProfitAppropriation::REVIEW))
                 ? __('dividends.title') : null,
             'yearEndLabel' => ($request->user()?->hasPermission(YearEndClose::REQUEST) || $request->user()?->hasPermission(YearEndClose::REVIEW))
                 ? __('year-end.title') : null,

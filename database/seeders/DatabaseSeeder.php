@@ -22,6 +22,7 @@ use App\Actions\ManageRoleAccess;
 use App\Actions\MemberPassbook;
 use App\Actions\OpeningBalances;
 use App\Actions\PostJournal;
+use App\Actions\ProfitAppropriation;
 use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
@@ -65,6 +66,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);
         Permission::query()->firstOrCreate(['code' => Dividends::REQUEST]);
         Permission::query()->firstOrCreate(['code' => Dividends::REVIEW]);
+        Permission::query()->firstOrCreate(['code' => ProfitAppropriation::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => ProfitAppropriation::REVIEW]);
         Permission::query()->firstOrCreate(['code' => YearEndClose::REVIEW]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::REVIEW]);
