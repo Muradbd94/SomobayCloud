@@ -41,6 +41,7 @@ class SocietyProfitLoss
                     ->on('account.society_id', '=', 'entry.society_id');
             })
             ->where('entry.society_id', $society->id)
+            ->where('entry.is_closing', false)
             ->whereBetween('entry.effective_on', [$from->toDateString(), $through->toDateString()])
             ->whereIn('account.type', ['income', 'expense'])
             ->when($projectId !== null, fn ($query) => $query->where('entry.investment_project_id', $projectId))

@@ -22,6 +22,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\YearEndClose;
 use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AdmissionPolicyController;
 use App\Http\Controllers\CollectorRegisterController;
@@ -56,6 +57,7 @@ use App\Http\Controllers\Settings\ProvisionAccountController;
 use App\Http\Controllers\Settings\RoleAccessController;
 use App\Http\Controllers\Settings\SocietyProfileController;
 use App\Http\Controllers\SocietyProfitLossController;
+use App\Http\Controllers\YearEndCloseController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use App\Models\Society;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -164,6 +166,16 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->name('receipts.print');
+
+    Route::prefix('year-end')->name('year-end.')->group(function () {
+        Route::get('/', [YearEndCloseController::class, 'index'])
+            ->middleware(RequirePassword::using('password.confirm', 600))->name('index');
+        Route::post('/', [YearEndCloseController::class, 'store'])
+            ->middleware(["can:permission,'".YearEndClose::REQUEST."'", RequirePassword::using('password.confirm', 600)])->name('store');
+        Route::post('{closing}/review', [YearEndCloseController::class, 'review'])
+            ->whereNumber('closing')
+            ->middleware(["can:permission,'".YearEndClose::REVIEW."'", RequirePassword::using('password.confirm', 600)])->name('review');
+    });
 
     Route::prefix('finance/vouchers')->name('finance-vouchers.')->group(function () {
         Route::get('/', [FinanceVoucherController::class, 'index'])

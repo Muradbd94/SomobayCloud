@@ -17,7 +17,7 @@ class PostJournal
     /**
      * @param  list<array<string, mixed>>  $lines
      */
-    public function handle(Society $society, User $actor, CarbonImmutable $effectiveDate, string $sourceReference, array $lines, ?int $projectId = null, ?int $reversesEntryId = null): int
+    public function handle(Society $society, User $actor, CarbonImmutable $effectiveDate, string $sourceReference, array $lines, ?int $projectId = null, ?int $reversesEntryId = null, bool $closing = false): int
     {
         if ($actor->isSuspended() || $actor->must_change_password || ! $actor->hasPermission(self::PERMISSION)) {
             throw new AuthorizationException;
@@ -38,7 +38,7 @@ class PostJournal
         }
         $hash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
 
-        return DB::transaction(function () use ($society, $actor, $lines, $date, $month, $reference, $hash, $projectId, $reversesEntryId): int {
+        return DB::transaction(function () use ($society, $actor, $lines, $date, $month, $reference, $hash, $projectId, $reversesEntryId, $closing): int {
             // Serialize posts for one society, including checks on cash affected by backdated entries.
             Society::query()->whereKey($society->id)->lockForUpdate()->firstOrFail();
 
@@ -88,6 +88,7 @@ class PostJournal
                 'accounting_period_id' => $period->id,
                 'investment_project_id' => $projectId,
                 'reverses_journal_entry_id' => $reversesEntryId,
+                'is_closing' => $closing,
                 'posted_by' => $actor->id,
                 'source_reference' => $reference,
                 'payload_hash' => $hash,

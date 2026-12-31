@@ -22,7 +22,7 @@ class ReverseJournal
     /** Operational records whose subledgers must be corrected through their own workflows. */
     private const WORKFLOW_SOURCES = [
         'investment_disbursements', 'investment_principal_movements', 'receipts', 'share_transactions',
-        'contribution_allocations', 'savings_transactions', 'member_advance_movements',
+        'contribution_allocations', 'savings_transactions', 'member_advance_movements', 'year_end_closings',
     ];
 
     public function __construct(private PostJournal $journal) {}

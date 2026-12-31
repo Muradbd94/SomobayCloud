@@ -42,6 +42,7 @@ import { index as membershipApplications } from '@/routes/membership-application
 import { edit as profile } from '@/routes/profile';
 import { index as financialPosition } from '@/routes/reports/financial-position';
 import { index as profitLoss } from '@/routes/reports/profit-loss';
+import { index as yearEnd } from '@/routes/year-end';
 import { index as roleAccess } from '@/routes/role-access';
 
 export function useWorkspaceNavigation() {
@@ -66,9 +67,15 @@ export function useWorkspaceNavigation() {
         memberPortalLabel,
         financeVouchersLabel,
         financialPositionLabel,
+        yearEndLabel,
         fundingReconciliationLabel,
     } = usePage().props;
     const actions = [
+        {
+            title: yearEndLabel,
+            href: yearEnd(),
+            icon: CalendarCheck,
+        },
         {
             title: financialPositionLabel,
             href: financialPosition(),

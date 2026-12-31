@@ -29,6 +29,7 @@ declare module '@inertiajs/core' {
             memberPortalLabel: string | null;
             financeVouchersLabel: string | null;
             financialPositionLabel: string | null;
+            yearEndLabel: string | null;
             fundingReconciliationLabel: string | null;
             investmentProjectsLabel: string | null;
             auth: Auth;

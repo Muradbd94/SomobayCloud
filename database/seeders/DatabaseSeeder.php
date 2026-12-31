@@ -25,6 +25,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\YearEndClose;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\ReceiptPrintController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
@@ -60,6 +61,8 @@ class DatabaseSeeder extends Seeder
         Permission::query()->firstOrCreate(['code' => CollectAdmission::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => CollectContribution::PERMISSION]);
         Permission::query()->firstOrCreate(['code' => FinancialPosition::PERMISSION]);
+        Permission::query()->firstOrCreate(['code' => YearEndClose::REQUEST]);
+        Permission::query()->firstOrCreate(['code' => YearEndClose::REVIEW]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::SUBMIT]);
         Permission::query()->firstOrCreate(['code' => FinanceVouchers::REVIEW]);
         Permission::query()->firstOrCreate(['code' => CollectorCash::SUBMIT]);

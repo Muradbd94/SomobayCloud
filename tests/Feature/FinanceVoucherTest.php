@@ -6,7 +6,9 @@ use App\Actions\ContributionAccounts;
 use App\Actions\FinanceVouchers;
 use App\Actions\FinancialPosition;
 use App\Actions\PostJournal;
+use App\Actions\ReverseJournal;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\YearEndClose;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Society;
@@ -172,6 +174,56 @@ class FinanceVoucherTest extends TestCase
             ->where('financialOverview.cash', '17500000')->where('financialOverview.assets', '17500000')
             ->where('financialOverview.equity', '17500000')->where('financialOverview.earnings', '-500000')
             ->where('financialOverview.overdue', '0')->where('financialOverview.monthCollections', '0'));
+    }
+
+    public function test_year_end_close_moves_results_to_retained_earnings_once(): void
+    {
+        $this->society->forceFill(['fiscal_start_month' => 7, 'fiscal_start_day' => 1])->save();
+        $retained = DB::table('ledger_accounts')->insertGetId(['society_id' => $this->society->id, 'code' => '3300', 'name' => 'Retained', 'type' => 'equity']);
+        DB::table('accounting_periods')->insert([['society_id' => $this->society->id, 'month_start' => '2026-05-01'], ['society_id' => $this->society->id, 'month_start' => '2026-06-01']]);
+        app(PostJournal::class)->handle($this->society, $this->treasurer, CarbonImmutable::parse('2026-05-01'), 'opening:may', [
+            ['ledger_account_id' => $this->accounts['1200'], 'side' => 'debit', 'amount_paisa' => 1_000_000],
+            ['ledger_account_id' => $this->accounts['3100'], 'side' => 'credit', 'amount_paisa' => 1_000_000],
+        ]);
+        foreach ([['receipt', '4200', 2_000_000], ['payment', '5200', 500_000]] as [$kind, $counter, $amount]) {
+            $voucher = $this->vouchers->submit($this->society, $this->treasurer, $kind, CarbonImmutable::parse('2026-06-15'), $this->accounts[$counter], $this->accounts['1200'], $amount, 'FY entry');
+            $this->vouchers->review($this->society, $this->president, $voucher, true, 'OK');
+        }
+        foreach (['treasurer' => YearEndClose::REQUEST, 'president' => YearEndClose::REVIEW] as $code => $permission) {
+            Role::query()->where('code', $code)->firstOrFail()->permissions()->attach(Permission::query()->where('code', $permission)->firstOrFail());
+        }
+        $close = app(YearEndClose::class);
+
+        $this->assertDomainError('Choose the last day of a fiscal year.',
+            fn () => $close->request($this->society, $this->treasurer, CarbonImmutable::parse('2026-12-31'), $retained, 'Wrong'));
+        $this->assertDomainError('A fiscal year can be closed only after it ends.',
+            fn () => $close->request($this->society, $this->treasurer, CarbonImmutable::parse('2027-06-30'), $retained, 'Early'));
+        $request = $close->request($this->society, $this->treasurer, CarbonImmutable::parse('2026-06-30'), $retained, 'AGM 2026');
+        $this->assertDomainError('Close every earlier month of the fiscal year first.',
+            fn () => $close->review($this->society, $this->president, $request, true, 'Approve'));
+        DB::table('accounting_periods')->where('month_start', '2026-05-01')->update(['status' => 'closed']);
+        $this->assertThrows(fn () => $close->review($this->society, $this->treasurer, $request, true, 'Self'), AuthorizationException::class);
+        $entry = $close->review($this->society, $this->president, $request, true, 'Approved by committee');
+
+        $this->assertDatabaseHas('journal_entries', ['id' => $entry, 'is_closing' => true, 'effective_on' => '2026-06-30']);
+        $this->assertSame(0, $this->balance('4200'));
+        $this->assertSame(0, $this->balance('5200'));
+        $this->assertSame(-1_500_000, (int) DB::table('journal_lines')->where('ledger_account_id', $retained)
+            ->selectRaw("SUM(CASE WHEN side = 'debit' THEN amount_paisa ELSE -amount_paisa END) as net")->value('net'));
+        // The income statement still reports the year's profit once; closing entries are excluded.
+        $this->assertSame('1500000', app(SocietyProfitLoss::class)->calculate($this->society, CarbonImmutable::parse('2025-07-01'), CarbonImmutable::parse('2026-06-30'))['net']);
+        $sheet = app(FinancialPosition::class)->balanceSheet($this->society, $this->date);
+        $this->assertTrue($sheet['balanced']);
+        $this->assertSame(0, $sheet['totals']['current_earnings']);
+        $this->assertDomainError('This fiscal year has already been closed.',
+            fn () => $close->request($this->society, $this->treasurer, CarbonImmutable::parse('2026-06-30'), $retained, 'Again'));
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', ReverseJournal::REQUEST)->firstOrFail());
+        $this->assertDomainError('This entry belongs to a workflow record and must be corrected there.',
+            fn () => app(ReverseJournal::class)->request($this->society, $this->treasurer, 'closing:2026-06-30', $this->date, 'Undo'));
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
+            ->get(route('year-end.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('accounting/year-end')->where('closings.0.approved', true)->where('years.0.end', '2026-06-30')->where('years.0.net', '1500000'));
     }
 
     private function submit(string $kind, string $counter, string $cash, int $amount, string $description): int

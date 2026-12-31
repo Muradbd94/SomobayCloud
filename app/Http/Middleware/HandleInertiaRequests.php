@@ -22,6 +22,7 @@ use App\Actions\ProvisionAccount;
 use App\Actions\ReverseJournal;
 use App\Actions\ReverseReceipt;
 use App\Actions\SocietyProfitLoss;
+use App\Actions\YearEndClose;
 use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipReviewController;
@@ -78,6 +79,8 @@ class HandleInertiaRequests extends Middleware
             'ui' => __('interface'),
             'accountingPeriodsLabel' => ($request->user()?->hasPermission(ManageAccountingPeriods::MANAGE)
                 || $request->user()?->hasPermission(ManageAccountingPeriods::REOPEN)) ? __('accounting-periods.title') : null,
+            'yearEndLabel' => ($request->user()?->hasPermission(YearEndClose::REQUEST) || $request->user()?->hasPermission(YearEndClose::REVIEW))
+                ? __('year-end.title') : null,
             'financialPositionLabel' => $request->user()?->hasPermission(FinancialPosition::PERMISSION) ? __('financial-position.title') : null,
             'financeVouchersLabel' => ($request->user()?->hasPermission(FinanceVouchers::SUBMIT)
                 || $request->user()?->hasPermission(FinanceVouchers::REVIEW)) ? __('finance-vouchers.title') : null,
