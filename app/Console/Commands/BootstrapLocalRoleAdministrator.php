@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Actions\ManageMemberAccount;
 use App\Actions\ManageRoleAccess;
 use App\Actions\ProvisionAccount;
+use App\Actions\ViewAs;
 use App\Http\Controllers\Settings\ContributionPolicyController;
 use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
@@ -22,7 +23,8 @@ class BootstrapLocalRoleAdministrator extends Command
     protected $signature = 'somobay:local-role-admin {email}
         {--enable-provisioning : Add account provisioning to the existing local role administrator}
         {--enable-settings : Add organization, registration and contribution policy permissions}
-        {--enable-membership : Add membership intake and review access}';
+        {--enable-membership : Add membership intake and review access}
+        {--enable-view-as : Add read-only View As for support}';
 
     protected $description = 'Grant initial role administration access to a local development account';
 
@@ -55,6 +57,10 @@ class BootstrapLocalRoleAdministrator extends Command
         if ($this->option('enable-membership')) {
             $additional = [...$additional, MembershipApplicationController::PERMISSION, MembershipReviewController::PERMISSION];
             $areas[] = 'membership intake and review';
+        }
+        if ($this->option('enable-view-as')) {
+            $additional[] = ViewAs::PERMISSION;
+            $areas[] = 'read-only View As';
         }
         $confirmation = $additional === []
             ? 'Grant role administration, account provisioning and member recovery to this local account?'
