@@ -61,3 +61,17 @@ php artisan db:seed --class=DemoSeeder
 ```
 
 This creates 30 fictional members, six months of contributions (full, partial, advance and overdue), three projects with tagged income and expenses, a reversed receipt and a cash handover. Every entry is posted through the real workflows. It prints one-time random passwords for two demo staff accounts. The seeder refuses to run in production or on a society that already has members or journals.
+
+## Historical contribution preview
+
+Run the preview from a trusted workstation with application database access. Use one row per historical contribution allocation and a unique source reference for each allocation. Save the input as UTF-8 CSV with this header.
+
+```csv
+source_reference,member_number,paid_on,period,share_taka,savings_taka
+```
+
+```shell
+php artisan contributions:preview-history historical.csv --cutover=2026-12-01
+```
+
+The cutover argument is a proposed first live date. The preview checks that payments precede it and contribution months precede its calendar month. It reports row errors and whole-paisa totals for valid rows. An existing allocation in a member and month is flagged for review, including reversed activity. Reconcile these totals against opening balances and obtain approval for the actual cutover before any financial import. The preview writes no journal, receipt, or balance records.

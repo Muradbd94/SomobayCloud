@@ -61,5 +61,26 @@ class MemberImportTest extends TestCase
         $this->actingAs($clerk)->post(route('member-import.store'), ['file' => UploadedFile::fake()->createWithContent('again.csv', "name_bn,mobile,date_of_birth,national_id\nরহিমা,01711000009,1990-01-01,1234567890\n")]);
         $this->assertDatabaseHas('member_import_batches', ['file_name' => 'again.csv', 'valid_count' => 0]);
         $this->get(route('member-import.template'))->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+        $application = MembershipApplication::query()->where('mobile', '01711000001')->firstOrFail();
+        DB::table('members')->insert([
+            'society_id' => $application->society_id, 'membership_application_id' => $application->id,
+            'member_number' => 'KPS-TEST',
+        ]);
+        $file = tempnam(sys_get_temp_dir(), 'somobay-history-');
+        $this->assertIsString($file);
+        try {
+            file_put_contents($file, "source_reference,member_number,paid_on,period,share_taka,savings_taka\n"
+                ."history:1,KPS-TEST,2026-11-10,2026-11,১২.৫০,1.25\n"
+                ."HISTORY:1,KPS-TEST,2026-12-01,2026-12,12.50,1.25\n");
+            $this->artisan('contributions:preview-history', ['file' => $file, '--cutover' => '2026-12-01'])
+                ->expectsOutputToContain('Duplicate source reference from row 2.')
+                ->expectsOutputToContain('Valid allocations 1. Rows with errors 1. Valid share total 1250 paisa and savings total 125 paisa.')
+                ->assertFailed();
+            $this->assertDatabaseCount('journal_entries', 0);
+            $this->assertDatabaseCount('contribution_allocations', 0);
+        } finally {
+            unlink($file);
+        }
     }
 }
