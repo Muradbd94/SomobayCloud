@@ -17,6 +17,11 @@ function applyTheme(mode: Appearance) {
 }
 
 export function initializeTheme() {
+    // app.tsx is also evaluated on the server, where there is no DOM.
+    if (typeof document === 'undefined') {
+        return;
+    }
+
     currentAppearance = document.documentElement.classList.contains('dark')
         ? 'dark'
         : 'light';
