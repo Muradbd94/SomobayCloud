@@ -16,16 +16,15 @@
 
 ## View as
 
-`accounts.view-as` lets an authorized administrator act as another account, for support. The product owner decided that View As acts as the real user rather than being read-only.
+`accounts.view-as` lets an authorized administrator preview another account for support.
 
-- Requests run with the viewed account's own roles and permissions, not the administrator's. Anything that account may do, including submitting and approving, is possible. Anything it may not do is refused.
+- Read requests run with the viewed account's roles and permissions. The middleware rejects write requests before the viewed account is applied.
 - Starting a view requires the permission, recent password confirmation and a written reason. It is rate limited.
 - Excluded targets: the administrator's own account, suspended accounts, accounts waiting for a first password change, and other accounts that hold `accounts.view-as`.
 - The viewed account's sign-in security cannot be changed while acting as it. That covers its password, profile, two-factor setup, passkeys and password-confirmation preference.
 - Stopping the view, signing out, confirming a password and changing the language always run as the real administrator.
 - The real session stays the administrator's. The viewed account is applied only for the duration of each request and is always restored afterward. The view ends automatically if permissions or account status change.
-- Every view (actor, target, reason, start and end) is recorded in `view_as_sessions`. Every change made while viewing (method, route, path and response status) is recorded in `view_as_actions` and shown on the View As page. A banner is shown on every page while viewing.
-- **Residual risk:** an administrator could submit a request as one member of staff and approve it as another, which defeats independent review. Grant `accounts.view-as` only to a small number of trusted people, and audit `view_as_actions` regularly, especially changes made through approval routes.
+- Every preview (actor, target, reason, start and end) is recorded in `view_as_sessions`. Blocked write attempts (method, route, path and response status) are recorded in `view_as_actions`. A banner identifies the active preview and gives the administrator a way to stop it.
 
 ## Data protection
 

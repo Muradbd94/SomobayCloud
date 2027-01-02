@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -43,7 +45,7 @@ export default function YearEnd({
             : `${copy.profit} ${formatPaisa(net, appLocale)}`;
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -51,11 +53,11 @@ export default function YearEnd({
                 <Form
                     {...store.form()}
                     resetOnSuccess={['reason']}
-                    className="grid gap-3 rounded-2xl border bg-card p-4"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.year}
                                 <select
                                     name="year_end"
@@ -75,7 +77,7 @@ export default function YearEnd({
                                 </select>
                                 <InputError message={errors.year_end} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.account}
                                 <select
                                     name="account"
@@ -96,7 +98,7 @@ export default function YearEnd({
                                     ))}
                                 </select>
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.reason}
                                 <Input
                                     name="reason"
@@ -106,7 +108,7 @@ export default function YearEnd({
                                 />
                             </label>
                             <Button
-                                className="min-h-12 w-fit"
+                                className="col-span-full min-h-12 w-fit justify-self-start"
                                 disabled={processing}
                             >
                                 {copy.submit}
@@ -116,7 +118,7 @@ export default function YearEnd({
                 </Form>
             )}
             {closings.length === 0 && <p>{copy.empty}</p>}
-            {closings.map((closing) => {
+            {closings.map((closing, rowIndex) => {
                 const [label, Icon] =
                     closing.approved === null
                         ? [copy.pending, Clock]
@@ -129,6 +131,7 @@ export default function YearEnd({
                         key={closing.id}
                         className="space-y-2 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 {closing.start} – {closing.end}
@@ -208,6 +211,6 @@ export default function YearEnd({
                     </section>
                 );
             })}
-        </div>
+        </WorkspacePage>
     );
 }

@@ -1,3 +1,4 @@
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock, Star } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -57,7 +58,7 @@ export default function ContributionAccounts({
     );
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <div className="min-w-0 space-y-5">
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -65,11 +66,11 @@ export default function ContributionAccounts({
                 <Form
                     {...store.form()}
                     resetOnSuccess
-                    className="grid gap-3 rounded-2xl border bg-card p-4"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.date}
                                 <Input
                                     name="date"
@@ -79,20 +80,20 @@ export default function ContributionAccounts({
                                 />
                                 <InputError message={errors.date} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.share}
                                 {accountSelect('share', equity)}
                                 <InputError message={errors.share} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.savings}
                                 {accountSelect('savings', liabilities)}
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.advance}
                                 {accountSelect('advance', liabilities)}
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.resolution}
                                 <Input
                                     name="resolution"
@@ -103,7 +104,7 @@ export default function ContributionAccounts({
                                 <InputError message={errors.resolution} />
                             </label>
                             <Button
-                                className="min-h-12 w-fit"
+                                className="col-span-full min-h-12 w-fit justify-self-start"
                                 disabled={processing}
                             >
                                 {copy.submit}
@@ -113,7 +114,7 @@ export default function ContributionAccounts({
                 </Form>
             )}
             {settings.data.length === 0 && <p>{copy.empty}</p>}
-            {settings.data.map((setting) => {
+            {settings.data.map((setting, rowIndex) => {
                 const [label, Icon] =
                     setting.approved === null
                         ? [copy.pending, Clock]
@@ -126,6 +127,7 @@ export default function ContributionAccounts({
                         key={setting.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 {copy.date}: {setting.date}

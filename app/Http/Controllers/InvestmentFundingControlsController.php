@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\InvestmentFundingControls;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +55,8 @@ class InvestmentFundingControlsController extends Controller
 
     public function store(Request $request, InvestmentFundingControls $controls): RedirectResponse
     {
+        TakaInput::normalize($request, ['restricted', 'committed']);
+
         $data = $request->validate([
             'kind' => ['required', 'in:cash,project'],
             'scope' => ['required', 'integer', 'min:1'],

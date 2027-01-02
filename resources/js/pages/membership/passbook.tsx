@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -82,7 +84,7 @@ export default function MemberPassbook({
         ));
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <section className="rounded-2xl border bg-card p-4">
@@ -142,6 +144,7 @@ export default function MemberPassbook({
                         key={index}
                         className="space-y-2 rounded-2xl border bg-card p-3"
                     >
+                        <RowSerial number={index + 1} />
                         <div className="flex flex-wrap justify-between gap-2">
                             <p className="font-medium">
                                 {copy.kinds[row.kind]}
@@ -198,6 +201,6 @@ export default function MemberPassbook({
             <Button variant="outline" className="min-h-12" asChild>
                 <Link href={show(member.id)}>{copy.back}</Link>
             </Button>
-        </div>
+        </WorkspacePage>
     );
 }

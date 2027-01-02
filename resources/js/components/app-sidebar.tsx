@@ -15,7 +15,7 @@ import { useWorkspaceNavigation } from '@/hooks/use-workspace-navigation';
 
 export function AppSidebar() {
     const { ui } = usePage().props;
-    const { actions, overview } = useWorkspaceNavigation();
+    const { groups, overview, setup } = useWorkspaceNavigation();
 
     return (
         <Sidebar collapsible="icon" variant="inset" mobileLabel={ui.workspace}>
@@ -32,7 +32,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={[overview, ...actions]} />
+                <NavMain groups={groups} overview={overview} setup={setup} />
             </SidebarContent>
 
             <SidebarFooter>

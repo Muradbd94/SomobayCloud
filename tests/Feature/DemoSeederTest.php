@@ -4,11 +4,15 @@ namespace Tests\Feature;
 
 use App\Actions\FinancialPosition;
 use App\Actions\ProjectResults;
+use App\Http\Controllers\Settings\MembershipApplicationController;
+use App\Models\Role;
 use App\Models\Society;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class DemoSeederTest extends TestCase
@@ -25,6 +29,29 @@ class DemoSeederTest extends TestCase
         $this->assertSame(30, DB::table('members')->count());
         $this->assertSame(180, DB::table('contribution_obligations')->count());
         $this->assertSame(3, DB::table('investment_projects')->count());
+        $this->assertSame(30, DB::table('members')->join('users', 'users.member_number', '=', 'members.member_number')->count());
+        $this->assertSame(2, DB::table('notices')->count());
+        $this->assertSame(1, DB::table('meetings')->count());
+        $staff = User::query()->where('email', 'demo.treasurer@example.test')->firstOrFail();
+        Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(
+            DB::table('permissions')->where('code', MembershipApplicationController::PERMISSION)->value('id'),
+        );
+        $this->actingAs($staff)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $nextUrl = null;
+        $this->get(route('member-register.index', ['status' => 'active', 'sort' => 'oldest']))
+            ->assertInertia(function (AssertableInertia $page) use (&$nextUrl): void {
+                $page->has('members.data', 20)->where('members.data.0.nameEn', 'Demo Member 1');
+                $nextUrl = $page->toArray()['props']['members']['next_page_url'];
+            });
+        $this->get($nextUrl)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sort', 'oldest')->where('status', 'active')
+            ->has('members.data', 10)->where('members.data.0.nameEn', 'Demo Member 21'));
+        $this->get(route('membership-applications.index', ['status' => 'approved', 'q' => 'Demo Member 30']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('applications.data', 1)->where('applications.data.0.name_en', 'Demo Member 30'));
+        $this->get(route('collector-register.index', ['date' => '2026-12-05', 'method' => 'bkash']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('filters.method', 'bkash')->has('receipts.data', 5)->where('receipts.data.0.method', 'bkash'));
         $sheet = app(FinancialPosition::class)->balanceSheet($society, $today);
         $this->assertTrue($sheet['balanced']);
         [$debits, $credits] = app(FinancialPosition::class)->postedTotals($society, $today);

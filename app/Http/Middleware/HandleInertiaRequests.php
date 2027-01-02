@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Actions\AdmissionPolicy;
 use App\Actions\BankReconciliation;
+use App\Actions\CollectContribution;
 use App\Actions\CollectorCash;
 use App\Actions\ContributionAccounts;
 use App\Actions\Dividends;
@@ -32,6 +33,7 @@ use App\Http\Controllers\InvestmentProjectController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\Settings\ContributionPolicyController;
+use App\Http\Controllers\Settings\MembershipApplicationController;
 use App\Http\Controllers\Settings\MembershipReviewController;
 use App\Http\Controllers\Settings\RegistrationReviewController;
 use App\Http\Controllers\Settings\SocietyProfileController;
@@ -144,6 +146,18 @@ class HandleInertiaRequests extends Middleware
             'membershipApplicationsLabel' => $request->user()?->can(MembershipReviewController::VIEW)
                 ? __('membership-applications.title')
                 : null,
+            'taskAccess' => [
+                'collect' => $request->user()?->can(MembershipReviewController::VIEW) === true
+                    && $request->user()->hasPermission(CollectContribution::PERMISSION),
+                'addMember' => $request->user()?->hasPermission(MembershipApplicationController::PERMISSION) === true,
+                'recordExpense' => $request->user()?->hasPermission(FinanceVouchers::SUBMIT) === true,
+                'startProject' => $request->user()?->hasPermission(InvestmentProjectController::PERMISSION) === true,
+                'review' => $request->user()?->hasPermission(MembershipReviewController::PERMISSION) === true
+                    || $request->user()?->hasPermission(FinanceVouchers::REVIEW) === true
+                    || $request->user()?->hasPermission(CollectorCash::CONFIRM) === true
+                    || $request->user()?->hasPermission(ReverseReceipt::REVIEW) === true
+                    || $request->user()?->hasPermission(InvestmentDisbursement::POST) === true,
+            ],
             'societyProfileLabel' => $request->user()?->hasPermission(SocietyProfileController::PERMISSION)
                 ? __('society-profile.title')
                 : null,

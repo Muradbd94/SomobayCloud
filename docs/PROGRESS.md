@@ -1,5 +1,51 @@
 # Progress
 
+## UI/UX upgrade foundation
+
+- Used the feedback already supplied in this thread for the initial review. The repeated issues were oversized desktop gutters, one-field-per-row forms, hard-to-find row actions, blank collection pages, and wording that felt unfamiliar to Bangladeshi users. Observed user sessions and timing baselines from the upgrade plan remain pending.
+- Aligned the light palette with the cooperative brand and added paired light and dark status tones. Added or extended shared status badges, money cards, headers, empty states, select fields, and localized confirmation dialogs. Replaced native confirm prompts on drafts, notices, and meetings.
+- Kept the existing Vite-managed Inter and Hind Siliguri assets and the native select behavior on phones. Standalone font packaging, the wider select rollout, and real-device Bangla checks remain pending.
+- The client approved the proposed task-based staff home and Settings & Setup layout. Added permission-filtered daily groups, four task shortcuts, review counts for membership, vouchers, handovers, receipt reversals and disbursements, and separate monthly and balance summaries.
+- Added a dedicated active-member search for collections, amount shortcuts, a review step and a receipt success panel. Added a separate member shell and routes for deposits, dues, receipts and notices. Moved application edit and review controls into dialogs, and added a six-month collections chart backed by posted contribution receipts and obligations.
+- Verified the approved staff home, setup area, and collection review in Chrome at 360 px without posting a payment. Verified all five member portal routes with a temporary read-only View As session. The full suite passed with 153 tests and 2,330 assertions.
+- Pending: verify society contact and payment instructions, extend review listings and detail patterns to the remaining workflows, expand the report charts, and complete observed user sessions, slow-network benchmarks and physical-device accessibility checks.
+
+- Changed wide workspace forms to use two or three columns based on available form width, with full-width notes and a separate submit row. Applied this to contribution policies, settings, membership, collection handovers, finance and investment screens.
+
+- Replaced repeated member account access forms with a searchable, status-filtered table and a focused action dialog.
+
+- Clarified that collectors use the actual receipt date independently of the installment due date. Added a Today shortcut and plain-language payment validation in both languages.
+
+- Added a permission-gated member profile contribution summary with total received, outstanding dues, advance, fully paid installments and latest unreversed payment.
+
+- Added an explicit Receipt date column to the daily collection register and shared labeled View receipt and Correct payment actions across both collections screens.
+
+- Reworked member collections with a responsive payment form, shared dues and receipt tables, and separate View, Print and Request reversal actions for authorized users.
+
+- Changed monetary screens that asked for minor-unit amounts to taka entry and display. Bangla and Latin decimal amounts are converted to exact minor units at the server boundary. Updated display symbols, receipt wording and both user guides for Bangladesh.
+
+- Expanded the Bangla and English user guides with role-based navigation, operational workflows, and troubleshooting. Added public Help pages and linked them from the landing page and workspace.
+
+- Fixed the browser build of the contribution form and related accounting screens by sharing an explicit BigInt zero for money calculations.
+
+- Added labeled row-action icons and a confirmed delete action for an applicant submitter's untouched pending drafts. The server rejects deletion after evidence, review, withdrawal or membership linkage.
+
+- Applied the shared workspace gutters to remaining detail, register, accounting, settings, governance, project and portal pages, including the member profile.
+
+- Added row serials to data tables and print tables and made View actions visible. Added pending application edits and audited withdrawal, scheduled meeting edits and cancellation, notice edits and withdrawal, and receipt preview and reversal links.
+
+- Aligned the dashboard and data-table pages to shared responsive workspace gutters. Tables display labeled records on mobile, and indented sidebar links fit within the sidebar width.
+
+- Converted the member register, membership applications and daily collection receipts to shared data tables. Added SQL-side filters, cursor pagination and composite indexes for the main list queries. Added SSR build and worker instructions.
+
+- Grouped the workspace sidebar and mobile More drawer by workflow, with bilingual labels, expandable groups, and permission-filtered links.
+
+- Expanded the local demo seeder with 30 linked member accounts for View As, sample portal notices and an upcoming meeting. The bulk seed runs in a transaction and requires a local or testing environment.
+
+- Changed View As to a read-only preview. The server blocks and audits attempted writes while using the selected account's permissions for navigation and reads.
+
+- Added a View As shortcut in the account menu and a bilingual account picker with role badges and role search. The picker asks for a reason after selecting an account and uses the existing permission and audit workflow.
+
 ## Phase 1 in progress
 
 - Inspected the new repository, which contained AGENTS.md and no application or database.

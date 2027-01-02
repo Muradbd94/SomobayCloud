@@ -1,27 +1,26 @@
+// Keep the zero value outside React-compiled components so it stays a BigInt
+// in both the SSR and browser builds.
+export const zeroPaisa = BigInt(0);
+
 /**
  * Formats an integer paisa string as BDT without floating-point conversion.
  */
 export function formatPaisa(raw: string, appLocale: string): string {
-    const locale = appLocale === 'bn' ? 'bn-BD' : 'en-BD';
-    const currency = new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: 'BDT',
+    const locale = appLocale === 'bn' ? 'bn-BD' : 'bn-BD-u-nu-latn';
+    const integer = new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 0,
     });
     const digits = new Intl.NumberFormat(locale, {
         minimumIntegerDigits: 2,
         useGrouping: false,
     });
     const paisa = BigInt(raw);
-    const whole = paisa / 100n;
-    const fraction = paisa < 0n ? -(paisa % 100n) : paisa % 100n;
-    const units = whole === 0n && paisa < 0n ? -0 : whole;
+    const negative = paisa < 0n;
+    const magnitude = negative ? -paisa : paisa;
+    const whole = integer.format(magnitude / 100n);
+    const fraction = digits.format(magnitude % 100n);
 
-    return currency
-        .formatToParts(units)
-        .map(({ type, value }) =>
-            type === 'fraction' ? digits.format(fraction) : value,
-        )
-        .join('');
+    return `${negative ? '−' : ''}৳ ${whole}.${fraction}`;
 }
 
 const bengaliDigits: Record<string, string> = {

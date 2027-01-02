@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -72,7 +74,7 @@ export default function RoleAccess({
     ];
 
     return (
-        <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+        <WorkspacePage>
             <Head title={copy.title} />
             <h1 className="text-2xl font-semibold">{copy.title}</h1>
             <div className="grid gap-6 md:grid-cols-2">
@@ -120,8 +122,9 @@ export default function RoleAccess({
                         )}
                     </Form>
                     <ul className="divide-y text-sm">
-                        {accounts.data.map((account) => (
+                        {accounts.data.map((account, rowIndex) => (
                             <li key={account.id} className="py-2">
+                                <RowSerial number={rowIndex + 1} />
                                 <p className="font-medium">{account.name}</p>
                                 <p className="text-muted-foreground">
                                     {account.roles.join(', ') ||
@@ -191,8 +194,9 @@ export default function RoleAccess({
                         )}
                     </Form>
                     <ul className="divide-y text-sm">
-                        {roles.map((role) => (
+                        {roles.map((role, rowIndex) => (
                             <li key={role.id} className="py-2">
+                                <RowSerial number={rowIndex + 1} />
                                 <p className="font-medium">{role.name}</p>
                                 <p className="text-muted-foreground">
                                     {role.permissions
@@ -204,6 +208,6 @@ export default function RoleAccess({
                     </ul>
                 </section>
             </div>
-        </main>
+        </WorkspacePage>
     );
 }

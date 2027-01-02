@@ -1,3 +1,4 @@
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import LanguageSwitcher from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
@@ -94,11 +95,12 @@ export default function AccountPreferences({
                     <p className="text-sm">{copy.empty}</p>
                 ) : (
                     <ul className="divide-y rounded-lg border">
-                        {history.data.map((entry) => (
+                        {history.data.map((entry, rowIndex) => (
                             <li
                                 key={entry.id}
                                 className="space-y-1 px-4 py-3 text-sm"
                             >
+                                <RowSerial number={rowIndex + 1} />
                                 <time
                                     className="font-medium"
                                     dateTime={entry.occurredAt}

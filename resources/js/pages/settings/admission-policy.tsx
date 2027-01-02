@@ -1,10 +1,11 @@
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock, Star } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
-import { formatPaisa } from '@/lib/money';
+import { formatPaisa, zeroPaisa } from '@/lib/money';
 import { review, store } from '@/routes/admission-policy';
 
 type Option = { id: number; name: string };
@@ -61,7 +62,7 @@ export default function AdmissionPolicy({
     );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <div className="min-w-0 space-y-5">
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -151,7 +152,7 @@ export default function AdmissionPolicy({
                 </Form>
             )}
             {policies.data.length === 0 && <p>{copy.empty}</p>}
-            {policies.data.map((policy) => {
+            {policies.data.map((policy, rowIndex) => {
                 const [label, Icon] =
                     policy.approved === null
                         ? [copy.pending, Clock]
@@ -160,7 +161,7 @@ export default function AdmissionPolicy({
                           : [copy.rejected, CircleX];
                 const shares =
                     policy.unit === null
-                        ? 0n
+                        ? zeroPaisa
                         : BigInt(policy.unit) * BigInt(policy.units);
 
                 return (
@@ -168,6 +169,7 @@ export default function AdmissionPolicy({
                         key={policy.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 {copy.date}: {policy.date}

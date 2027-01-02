@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\InvestmentPrincipalMovement;
 use App\Actions\PostJournal;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,8 @@ class InvestmentPrincipalMovementController extends Controller
 
     public function store(Request $request, InvestmentPrincipalMovement $workflow): RedirectResponse
     {
+        TakaInput::normalize($request, ['amount']);
+
         $data = $request->validate([
             'disbursement' => ['required', 'integer', 'min:1'],
             'kind' => ['required', 'in:recovery,impairment'],

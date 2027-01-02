@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -51,7 +53,7 @@ export default function Meeting({
     );
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={meeting.title} />
             <WorkspacePageHeader title={meeting.title} />
             <p className="text-muted-foreground">
@@ -169,11 +171,12 @@ export default function Meeting({
                         {copy.no_resolutions}
                     </p>
                 )}
-                {resolutions.map((item) => (
+                {resolutions.map((item, rowIndex) => (
                     <article
                         key={item.number}
                         className="space-y-1 rounded-2xl border bg-card p-3"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <p className="font-semibold">
                             <bdi>{item.number}</bdi> ·{' '}
                             {copy.outcomes[item.outcome]}
@@ -253,6 +256,6 @@ export default function Meeting({
             <Button variant="outline" className="min-h-12" asChild>
                 <Link href={index()}>{copy.back}</Link>
             </Button>
-        </div>
+        </WorkspacePage>
     );
 }

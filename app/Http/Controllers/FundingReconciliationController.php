@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\FundingReconciliation;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -51,6 +52,8 @@ class FundingReconciliationController extends Controller
 
     public function store(Request $request, FundingReconciliation $workflow): RedirectResponse
     {
+        TakaInput::normalize($request, ['balance']);
+
         $data = $request->validate([
             'account' => ['required', 'integer', 'min:1'],
             'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],

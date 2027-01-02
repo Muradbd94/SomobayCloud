@@ -168,13 +168,17 @@ class FinanceVoucherTest extends TestCase
 
     public function test_dashboard_financial_overview_is_ledger_derived_and_permission_gated(): void
     {
-        $this->vouchers->review($this->society, $this->president, $this->submit('payment', '5200', '1100', 500_000, 'Rent'), true, 'OK');
+        $voucher = $this->submit('payment', '5200', '1100', 500_000, 'Rent');
+        $this->actingAs($this->president)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('pendingApprovals', 1)->where('pendingApprovals.0.count', 1));
+        $this->vouchers->review($this->society, $this->president, $voucher, true, 'OK');
         $this->actingAs($this->treasurer)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('financialOverview', null));
         Role::query()->where('code', 'treasurer')->firstOrFail()->permissions()->attach(Permission::query()->where('code', FinancialPosition::PERMISSION)->firstOrFail());
         $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('financialOverview.cash', '17500000')->where('financialOverview.assets', '17500000')
             ->where('financialOverview.equity', '17500000')->where('financialOverview.earnings', '-500000')
-            ->where('financialOverview.overdue', '0')->where('financialOverview.monthCollections', '0'));
+            ->where('financialOverview.overdue', '0')->where('financialOverview.monthCollections', '0')
+            ->has('collectionTrend', 0));
     }
 
     public function test_year_end_close_moves_results_to_retained_earnings_once(): void

@@ -3,7 +3,7 @@
 return [
     'title' => 'Investment funding policy',
     'effective_on' => 'Effective date',
-    'reserve_paisa' => 'Liquidity reserve in paisa',
+    'reserve_paisa' => 'Liquidity reserve (৳)',
     'cap_basis_points' => 'Concentration cap in basis points (100 = 1%)',
     'propose' => 'Submit for review',
     'decision' => 'Decision',

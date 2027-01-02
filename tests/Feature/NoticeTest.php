@@ -47,6 +47,11 @@ class NoticeTest extends TestCase
         $this->post(route('notices.store'), ['category' => 'general', 'title_bn' => 'পুরনো', 'body_bn' => 'বাতিল হবে'])->assertRedirect();
         $old = (int) DB::table('notices')->where('title_bn', 'পুরনো')->value('id');
         $this->post(route('notices.withdraw', $old))->assertRedirect();
+        $edit = ['category' => 'meeting', 'title_bn' => 'বার্ষিক সাধারণ সভা', 'body_bn' => 'পরিবর্তিত বার্তা'];
+        $this->patch(route('notices.update', $old), $edit)->assertConflict();
+        $meetingNotice = DB::table('notices')->where('category', 'meeting')->value('id');
+        $this->patch(route('notices.update', $meetingNotice), $edit + ['title_en' => 'Updated notice'])->assertRedirect();
+        $this->assertDatabaseHas('notices', ['id' => $meetingNotice, 'title_en' => 'Updated notice']);
 
         $this->actingAs($alice)->get(route('portal.home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('notices', 2)->where('notices.0.title', 'বকেয়া স্মরণ')->where('notices.1.title', 'বার্ষিক সাধারণ সভা'));

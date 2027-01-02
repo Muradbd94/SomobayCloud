@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'no_updates' => 'There are no notices or upcoming meetings.',
     'title' => 'My account',
     'member_number' => 'Member ID',
     'my_deposits' => 'My deposits',

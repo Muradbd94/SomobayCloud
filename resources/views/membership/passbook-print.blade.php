@@ -52,6 +52,7 @@
         <table>
             <thead>
                 <tr>
+                    <th scope="col">{{ __('interface.table_serial') }}</th>
                     <th>{{ __('member-passbook.date') }}</th>
                     <th>{{ __('member-passbook.receipt') }}</th>
                     <th>{{ __('member-passbook.details') }}</th>
@@ -67,7 +68,7 @@
             <tbody>
                 @if ($year)
                     <tr class="total">
-                        <td colspan="6">{{ __('member-passbook.opening') }}</td>
+                        <td colspan="7">{{ __('member-passbook.opening') }}</td>
                         <td class="num">{{ $money($opening['deposits']) }}</td>
                         <td class="num">{{ $money($opening['share']) }}</td>
                         <td class="num">{{ $money($opening['savings']) }}</td>
@@ -76,6 +77,7 @@
                 @endif
                 @forelse ($rows as $row)
                     <tr>
+                        <td class="num">{{ $loop->iteration }}</td>
                         <td>{{ $row['date'] }}</td>
                         <td><bdi>{{ $row['receipt'] }}</bdi></td>
                         <td>{{ __('member-passbook.kinds.'.$row['kind']) }}@if ($row['periods']) ({{ implode(', ', $row['periods']) }})@endif</td>
@@ -88,10 +90,10 @@
                         <td class="sign"></td>
                     </tr>
                 @empty
-                    <tr><td colspan="10">{{ __('member-passbook.empty') }}</td></tr>
+                    <tr><td colspan="11">{{ __('member-passbook.empty') }}</td></tr>
                 @endforelse
                 <tr class="total">
-                    <td colspan="6">{{ __('member-passbook.closing') }} · {{ __('member-passbook.advance_balance') }}: {{ $money($closing['advance']) }}</td>
+                    <td colspan="7">{{ __('member-passbook.closing') }} · {{ __('member-passbook.advance_balance') }}: {{ $money($closing['advance']) }}</td>
                     <td class="num">{{ $money($closing['deposits']) }}</td>
                     <td class="num">{{ $money($closing['share']) }}</td>
                     <td class="num">{{ $money($closing['savings']) }}</td>

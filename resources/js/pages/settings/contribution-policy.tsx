@@ -1,15 +1,17 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import RowSerial from '@/components/row-serial';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatPaisa } from '@/lib/money';
 import { approve, reject, store } from '@/routes/contribution-policy';
 
 const fields = [
     { name: 'effective_from', type: 'date' },
-    { name: 'monthly_amount_paisa', inputMode: 'numeric', value: '100000' },
+    { name: 'monthly_amount_paisa', inputMode: 'decimal', value: '1000' },
     { name: 'due_day', inputMode: 'numeric', value: '10' },
     { name: 'share_basis_points', inputMode: 'numeric' },
-    { name: 'share_unit_paisa', inputMode: 'numeric' },
+    { name: 'share_unit_paisa', inputMode: 'decimal' },
     { name: 'approval_reference' },
 ] as const;
 
@@ -38,18 +40,30 @@ export default function ContributionPolicy({
         next_page_url: string | null;
     };
 }) {
+    const { appLocale } = usePage().props;
     return (
         <>
             <Head title={copy.title} />
             <h1 className="text-xl font-semibold">{copy.title}</h1>
-            <Form {...store.form()} resetOnSuccess className="grid gap-3">
+            <Form
+                {...store.form()}
+                resetOnSuccess
+                className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2 @4xl:grid-cols-3"
+            >
                 {({ errors, processing }) => (
                     <>
                         {fields.map((field) => (
-                            <label className="grid gap-1" key={field.name}>
+                            <label
+                                className="grid min-w-0 gap-1 text-sm font-medium"
+                                key={field.name}
+                            >
                                 {copy[field.name]}
                                 <Input
-                                    name={field.name}
+                                    name={
+                                        field.name.endsWith('_paisa')
+                                            ? `taka[${field.name}]`
+                                            : field.name
+                                    }
                                     className="min-h-12"
                                     type={'type' in field ? field.type : 'text'}
                                     inputMode={
@@ -67,18 +81,22 @@ export default function ContributionPolicy({
                                 <InputError message={errors[field.name]} />
                             </label>
                         ))}
-                        <p className="text-sm text-muted-foreground">
+                        <p className="col-span-full text-sm text-muted-foreground">
                             {copy.rounding}
                         </p>
-                        <Button disabled={processing} className="min-h-12">
+                        <Button
+                            disabled={processing}
+                            className="col-span-full min-h-12 justify-self-start"
+                        >
                             {copy.submit}
                         </Button>
                     </>
                 )}
             </Form>
             <ul className="divide-y">
-                {versions.data.map((version) => (
+                {versions.data.map((version, rowIndex) => (
                     <li className="space-y-2 py-3" key={version.id}>
+                        <RowSerial number={rowIndex + 1} />
                         <p className="font-medium">
                             {version.effectiveFrom} ·{' '}
                             {version.approved
@@ -95,10 +113,19 @@ export default function ContributionPolicy({
                         )}
                         <dl className="grid grid-cols-2 gap-2 text-sm">
                             {Object.entries({
-                                monthly_amount_paisa: version.amount,
+                                monthly_amount_paisa: formatPaisa(
+                                    String(version.amount),
+                                    appLocale,
+                                ),
                                 due_day: version.dueDay,
                                 share_basis_points: version.shareBasisPoints,
-                                share_unit_paisa: version.shareUnit,
+                                share_unit_paisa:
+                                    version.shareUnit === null
+                                        ? null
+                                        : formatPaisa(
+                                              String(version.shareUnit),
+                                              appLocale,
+                                          ),
                                 approval_reference: version.reference,
                             }).map(([field, value]) => (
                                 <div key={field}>

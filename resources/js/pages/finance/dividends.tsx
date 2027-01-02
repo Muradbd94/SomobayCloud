@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -144,7 +146,7 @@ export default function Dividends({
     );
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -289,11 +291,12 @@ export default function Dividends({
                         )}
                     </Form>
                 )}
-                {appropriations.map((item) => (
+                {appropriations.map((item, rowIndex) => (
                     <div
                         key={item.id}
                         className="space-y-2 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-semibold">
                                 {money(item.amount)} → <bdi>{item.target}</bdi>
@@ -310,11 +313,12 @@ export default function Dividends({
                 ))}
             </section>
             {declarations.length === 0 && <p>{copy.empty}</p>}
-            {declarations.map((declaration) => (
+            {declarations.map((declaration, rowIndex) => (
                 <section
                     key={declaration.id}
                     className="space-y-3 rounded-2xl border bg-card p-4"
                 >
+                    <RowSerial number={rowIndex + 1} />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="font-semibold">
                             {money(declaration.total)} ·{' '}
@@ -412,6 +416,6 @@ export default function Dividends({
                         )}
                 </section>
             ))}
-        </div>
+        </WorkspacePage>
     );
 }

@@ -31,6 +31,7 @@ class NoticeController extends Controller
                 ->where('notice.society_id', $society->id)->latest('notice.id')->paginate(20)
                 ->through(fn (stdClass $row): array => $this->present($row) + [
                     'member' => $row->member_number, 'publisher' => $row->name, 'withdrawn' => $row->withdrawn_at !== null,
+                    'title_bn' => $row->title_bn, 'title_en' => $row->title_en, 'body_bn' => $row->body_bn, 'body_en' => $row->body_en,
                 ]),
         ]);
     }
@@ -38,6 +39,31 @@ class NoticeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $society = $this->society();
+        DB::table('notices')->insert($this->content($request, $society) + [
+            'society_id' => $society->id, 'published_by' => $request->user()->id, 'published_at' => now(),
+        ]);
+
+        return to_route('notices.index');
+    }
+
+    public function update(Request $request, int $notice): RedirectResponse
+    {
+        $society = $this->society();
+        $data = $this->content($request, $society);
+        DB::transaction(function () use ($society, $notice, $data): void {
+            $query = DB::table('notices')->where('society_id', $society->id)->where('id', $notice);
+            $record = $query->lockForUpdate()->first();
+            abort_if($record === null, 404);
+            abort_if($record->withdrawn_at !== null, 409);
+            $query->update($data);
+        });
+
+        return back();
+    }
+
+    /** @return array<string, mixed> */
+    private function content(Request $request, Society $society): array
+    {
         $data = $request->validate([
             'category' => ['required', Rule::in(self::CATEGORIES)],
             'member' => ['nullable', 'required_if:category,individual', 'string', 'max:64'],
@@ -53,14 +79,12 @@ class NoticeController extends Controller
                 throw ValidationException::withMessages(['member' => __('notices.member_not_found')]);
             }
         }
-        DB::table('notices')->insert([
-            'society_id' => $society->id, 'category' => $data['category'], 'member_id' => $member,
+
+        return [
+            'category' => $data['category'], 'member_id' => $member,
             'title_bn' => trim($data['title_bn']), 'title_en' => $data['title_en'] ?? null,
             'body_bn' => trim($data['body_bn']), 'body_en' => $data['body_en'] ?? null,
-            'published_by' => $request->user()->id, 'published_at' => now(),
-        ]);
-
-        return to_route('notices.index');
+        ];
     }
 
     public function withdraw(int $notice): RedirectResponse

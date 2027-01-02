@@ -1,120 +1,131 @@
-import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, Search, UserRound } from 'lucide-react';
+import WorkspacePage from '@/components/workspace-page';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { DataTable, DataTableFilters } from '@/components/data-table';
+import type { DataPage } from '@/components/data-table';
+import { Button } from '@/components/ui/button';
 import WorkspacePageHeader from '@/components/workspace-page-header';
 import WorkspaceStatus from '@/components/workspace-status';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { index, show } from '@/routes/member-register';
+import { collectPayment } from '@/routes';
+import { contributions, index, show } from '@/routes/member-register';
 import { index as applications } from '@/routes/membership-applications';
+
+type MemberRow = {
+    id: number;
+    number: string;
+    status: string;
+    nameBn: string | null;
+    nameEn: string | null;
+    mobile: string | null;
+};
 
 type Props = {
     copy: Record<string, string>;
     search: string;
-    members: {
-        data: {
-            id: number;
-            number: string;
-            status: string;
-            nameBn: string;
-            nameEn: string | null;
-            mobile: string;
-        }[];
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    status: string;
+    sort: string;
+    collecting: boolean;
+    members: DataPage<MemberRow>;
 };
 
-export default function MemberRegister({ copy, search, members }: Props) {
+export default function MemberRegister({
+    copy,
+    search,
+    status,
+    sort,
+    collecting,
+    members,
+}: Props) {
+    const { ui } = usePage().props;
+    const title = collecting ? ui.collect_payment : copy.title;
+
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-7">
-            <Head title={copy.title} />
+        <WorkspacePage>
+            <Head title={title} />
             <WorkspacePageHeader
-                title={copy.title}
+                title={title}
                 action={
-                    <Button variant="outline" asChild>
-                        <Link href={applications()}>{copy.applications}</Link>
-                    </Button>
+                    !collecting && (
+                        <Button variant="outline" asChild>
+                            <Link href={applications()}>
+                                {copy.applications}
+                            </Link>
+                        </Button>
+                    )
                 }
             />
-            <Form
-                {...index.form()}
-                className="grid gap-2 rounded-2xl border bg-card p-3 shadow-xs sm:grid-cols-[minmax(0,1fr)_auto]"
-            >
-                <Input
-                    name="q"
-                    defaultValue={search}
-                    aria-label={copy.placeholder}
-                    placeholder={copy.placeholder}
-                    maxLength={255}
-                    className="min-h-12"
-                />
-                <Button className="min-h-12">
-                    <Search aria-hidden />
-                    {copy.search}
-                </Button>
-            </Form>
-            {members.data.length === 0 ? (
-                <p className="rounded-2xl border bg-card p-6 text-muted-foreground">
-                    {copy.empty}
-                </p>
-            ) : (
-                <ul className="grid gap-3 sm:grid-cols-2">
-                    {members.data.map((member) => (
-                        <li
-                            key={member.id}
-                            className="min-w-0 space-y-2 rounded-2xl border bg-card p-4 shadow-xs"
-                        >
-                            <div className="flex min-w-0 items-center gap-3">
-                                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-                                    <UserRound aria-hidden className="size-5" />
-                                </span>
-                                <p className="min-w-0 font-semibold break-words">
+            <DataTableFilters
+                action={collecting ? collectPayment().url : index().url}
+                placeholder={copy.placeholder}
+                search={search}
+                status={status}
+                sort={sort}
+                statuses={(collecting ? [] : ['approved', 'active']).map(
+                    (value) => ({
+                        value,
+                        label: copy[value],
+                    }),
+                )}
+            />
+            <DataTable
+                label={title}
+                page={members}
+                rowKey={(member) => member.id}
+                empty={copy.empty}
+                columns={[
+                    {
+                        title: ui.table_name,
+                        cell: (member) => (
+                            <>
+                                <bdi className="block font-semibold">
                                     {member.nameBn}
-                                    {member.nameEn && ` · ${member.nameEn}`}
-                                </p>
-                            </div>
-                            <p className="text-sm text-muted-foreground tabular-nums">
-                                <bdi>{member.number}</bdi> ·{' '}
-                                <bdi>{member.mobile}</bdi>
-                            </p>
-                            <div>
-                                <WorkspaceStatus
-                                    label={copy[member.status] ?? member.status}
-                                    status={member.status}
-                                />
-                            </div>
-                            <Link
-                                href={show(member.id)}
-                                className="inline-flex min-h-12 items-center underline"
+                                </bdi>
+                                <bdi className="block text-muted-foreground">
+                                    {member.nameEn}
+                                </bdi>
+                            </>
+                        ),
+                    },
+                    {
+                        title: ui.table_member_id,
+                        cell: (member) => <bdi>{member.number}</bdi>,
+                    },
+                    {
+                        title: ui.table_mobile,
+                        cell: (member) => <bdi>{member.mobile}</bdi>,
+                    },
+                    {
+                        title: ui.table_status,
+                        cell: (member) => (
+                            <WorkspaceStatus
+                                label={copy[member.status] ?? member.status}
+                                status={member.status}
+                            />
+                        ),
+                    },
+                    {
+                        title: ui.table_actions,
+                        cell: (member) => (
+                            <Button
+                                variant="outline"
+                                asChild
+                                className="min-h-12 whitespace-nowrap"
                             >
-                                {copy.profile}
-                                <ArrowUpRight
-                                    className="ml-2 size-4"
-                                    aria-hidden
-                                />
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <div className="flex gap-4">
-                {members.prev_page_url && (
-                    <Link
-                        href={members.prev_page_url}
-                        className="inline-flex min-h-12 items-center underline"
-                    >
-                        {copy.previous}
-                    </Link>
-                )}
-                {members.next_page_url && (
-                    <Link
-                        href={members.next_page_url}
-                        className="inline-flex min-h-12 items-center underline"
-                    >
-                        {copy.next}
-                    </Link>
-                )}
-            </div>
-        </div>
+                                <Link
+                                    href={
+                                        collecting
+                                            ? contributions(member.id)
+                                            : show(member.id)
+                                    }
+                                >
+                                    {collecting
+                                        ? ui.collect_payment
+                                        : ui.row_view}
+                                </Link>
+                            </Button>
+                        ),
+                    },
+                ]}
+            />
+        </WorkspacePage>
     );
 }

@@ -6,7 +6,7 @@ return [
     'register' => 'Register project',
     'empty' => 'No projects have been registered.',
     'duplicate' => 'A project with this name already exists.',
-    'budget' => 'Budget in paisa',
+    'budget' => 'Budget (৳)',
     'risk' => 'Risk assessment',
     'reference' => 'Decision reference or reason',
     'decision' => 'Select a decision',

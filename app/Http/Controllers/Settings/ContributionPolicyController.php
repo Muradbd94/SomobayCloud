@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\ContributionPolicyVersion;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,8 @@ class ContributionPolicyController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        TakaInput::normalize($request, ['monthly_amount_paisa', 'share_unit_paisa']);
+
         foreach (['monthly_amount_paisa', 'due_day', 'share_basis_points', 'share_unit_paisa'] as $field) {
             $input = $request->input($field);
             if (is_string($input)) {

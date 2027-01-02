@@ -1,9 +1,10 @@
+import WorkspacePage from '@/components/workspace-page';
 import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
-import { formatPaisa as formatMoney } from '@/lib/money';
+import { formatPaisa as formatMoney, zeroPaisa } from '@/lib/money';
 import { index } from '@/routes/reports/profit-loss';
 
 type Props = {
@@ -17,10 +18,11 @@ export default function ProfitLoss({ copy, range, totals, projects }: Props) {
     const { appLocale } = usePage().props;
     const formatPaisa = (raw: string) => formatMoney(raw, appLocale);
     const net = BigInt(totals.net);
-    const netLabel = net > 0n ? copy.profit : net < 0n ? copy.loss : copy.net;
+    const netLabel =
+        net > zeroPaisa ? copy.profit : net < zeroPaisa ? copy.loss : copy.net;
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <Form
@@ -87,7 +89,9 @@ export default function ProfitLoss({ copy, range, totals, projects }: Props) {
                             {netLabel}
                         </dt>
                         <dd className="mt-1 text-3xl font-semibold break-words tabular-nums">
-                            {formatPaisa((net < 0n ? -net : net).toString())}
+                            {formatPaisa(
+                                (net < zeroPaisa ? -net : net).toString(),
+                            )}
                         </dd>
                     </div>
                     {[
@@ -108,6 +112,6 @@ export default function ProfitLoss({ copy, range, totals, projects }: Props) {
                     ))}
                 </dl>
             )}
-        </div>
+        </WorkspacePage>
     );
 }

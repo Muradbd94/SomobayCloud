@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { help } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 /* @chisel-passkeys */
@@ -31,6 +32,8 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword, loginCopy }: Props) {
+    const { ui } = usePage().props;
+
     return (
         <>
             <Head title={loginCopy.submit} />
@@ -124,6 +127,13 @@ export default function Login({ status, canResetPassword, loginCopy }: Props) {
                     </>
                 )}
             </Form>
+
+            <a
+                href={help().url}
+                className="inline-flex min-h-12 items-center justify-center text-sm font-medium text-primary underline underline-offset-4"
+            >
+                {ui.help}
+            </a>
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">

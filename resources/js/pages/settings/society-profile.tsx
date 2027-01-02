@@ -1,3 +1,4 @@
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -62,13 +63,23 @@ export default function SocietyProfile({
         <>
             <Head title={copy.title} />
             <h1 className="text-xl font-semibold">{copy.title}</h1>
-            <Form key={revision} {...store.form()} className="grid gap-3">
+            <Form
+                key={revision}
+                {...store.form()}
+                className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2 @4xl:grid-cols-3"
+            >
                 {({ errors, processing }) => (
                     <>
                         <input type="hidden" name="revision" value={revision} />
-                        <InputError message={errors.revision} />
+                        <InputError
+                            className="col-span-full"
+                            message={errors.revision}
+                        />
                         {fields.map((field) => (
-                            <label key={field.name} className="grid gap-1">
+                            <label
+                                key={field.name}
+                                className="grid min-w-0 content-start gap-1"
+                            >
                                 {copy[field.name]}
                                 <Input
                                     name={field.name}
@@ -85,7 +96,7 @@ export default function SocietyProfile({
                                 <InputError message={errors[field.name]} />
                             </label>
                         ))}
-                        <label className="grid gap-1">
+                        <label className="grid min-w-0 content-start gap-1">
                             {copy.default_locale}
                             <select
                                 name="default_locale"
@@ -101,7 +112,7 @@ export default function SocietyProfile({
                             </select>
                             <InputError message={errors.default_locale} />
                         </label>
-                        <label className="grid gap-1">
+                        <label className="grid min-w-0 content-start gap-1">
                             {copy.date_style}
                             <select
                                 name="date_style"
@@ -116,7 +127,7 @@ export default function SocietyProfile({
                             </select>
                             <InputError message={errors.date_style} />
                         </label>
-                        <fieldset className="grid min-w-0 gap-4 rounded-2xl border p-4">
+                        <fieldset className="col-span-full grid min-w-0 gap-4 rounded-2xl border p-4">
                             <legend className="px-2 font-semibold">
                                 {copy.brand_media}
                             </legend>
@@ -128,7 +139,7 @@ export default function SocietyProfile({
                                     className="grid min-w-0 gap-2 border-b pb-3 last:border-0 last:pb-0"
                                     key={name}
                                 >
-                                    <label className="grid gap-1">
+                                    <label className="grid min-w-0 content-start gap-1">
                                         {copy[name]}
                                         {media[name] && (
                                             <img
@@ -158,15 +169,19 @@ export default function SocietyProfile({
                                 </div>
                             ))}
                         </fieldset>
-                        <Button disabled={processing} className="min-h-12">
+                        <Button
+                            disabled={processing}
+                            className="col-span-full min-h-12 justify-self-start"
+                        >
                             {copy.submit}
                         </Button>
                     </>
                 )}
             </Form>
             <ul className="divide-y">
-                {reviews.data.map((review) => (
+                {reviews.data.map((review, rowIndex) => (
                     <li key={review.id} className="space-y-3 py-3">
+                        <RowSerial number={rowIndex + 1} />
                         <p className="font-medium">
                             {review.approved === null
                                 ? copy.pending

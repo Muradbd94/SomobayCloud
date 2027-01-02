@@ -32,8 +32,8 @@ final class AmountInWords
 
     /** @var array<string, array{crore: string, lakh: string, thousand: string, hundred: string, taka: string, paisa: string, and: string, only: string}> */
     private const UNITS = [
-        'bn' => ['crore' => 'কোটি', 'lakh' => 'লক্ষ', 'thousand' => 'হাজার', 'hundred' => 'শত', 'taka' => 'টাকা', 'paisa' => 'পয়সা', 'and' => '', 'only' => 'মাত্র'],
-        'en' => ['crore' => 'Crore', 'lakh' => 'Lakh', 'thousand' => 'Thousand', 'hundred' => 'Hundred', 'taka' => 'Taka', 'paisa' => 'Paisa', 'and' => 'and', 'only' => 'Only'],
+        'bn' => ['crore' => 'কোটি', 'lakh' => 'লাখ', 'thousand' => 'হাজার', 'hundred' => 'শত', 'taka' => 'টাকা', 'paisa' => 'পয়সা', 'and' => '', 'only' => 'মাত্র'],
+        'en' => ['crore' => 'Crore', 'lakh' => 'Lakh', 'thousand' => 'Thousand', 'hundred' => 'Hundred', 'taka' => 'Taka', 'paisa' => 'Poisha', 'and' => 'and', 'only' => 'Only'],
     ];
 
     public static function format(int $paisa, string $locale): string

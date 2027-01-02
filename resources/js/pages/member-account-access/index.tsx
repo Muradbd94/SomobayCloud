@@ -1,7 +1,20 @@
-import { Head, Link, router } from '@inertiajs/react';
+import WorkspacePage from '@/components/workspace-page';
+import { DataTable } from '@/components/data-table';
+import type { DataPage } from '@/components/data-table';
+import { Form, Head, router, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    DialogDescription,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import WorkspacePageHeader from '@/components/workspace-page-header';
+import WorkspaceStatus from '@/components/workspace-status';
+import { index } from '@/routes/member-account-access';
 
 type Account = {
     id: number;
@@ -12,24 +25,27 @@ type Account = {
 };
 
 type Props = {
-    accounts: {
-        data: Account[];
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    accounts: DataPage<Account>;
+    search: string;
+    status: string;
     csrfToken: string;
     copy: Record<string, string>;
 };
 
 export default function MemberAccountAccess({
     accounts,
+    search,
+    status,
     csrfToken,
     copy,
 }: Props) {
+    const { ui } = usePage().props;
+    const opener = useRef<HTMLButtonElement | null>(null);
+    const [selected, setSelected] = useState<Account | null>(null);
+    const [action, setAction] = useState('');
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState('');
     const [result, setResult] = useState<{
-        account: string;
         password: string | null;
     }>();
 
@@ -60,7 +76,6 @@ export default function MemberAccountAccess({
                 temporaryPassword: string | null;
             };
             setResult({
-                account: account.name,
                 password: body.temporaryPassword,
             });
             router.reload({ only: ['accounts'] });
@@ -71,102 +86,235 @@ export default function MemberAccountAccess({
         }
     }
 
+    function selectAccount(account: Account | null) {
+        setSelected(account);
+        setAction('');
+        setError('');
+        setResult(undefined);
+    }
+
+    const selectClass = 'min-h-12 w-full rounded-xl border bg-background px-3';
+
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6">
+        <WorkspacePage>
             <Head title={copy.title} />
-            <h1 className="text-2xl font-semibold">{copy.title}</h1>
-            <p className="text-sm text-muted-foreground">{copy.warning}</p>
-            {error && (
-                <p role="alert" className="text-destructive">
-                    {error}
-                </p>
-            )}
-            {result && (
-                <section role="status" className="rounded-lg border p-4">
-                    <p>
-                        {result.account} — {copy.updated}
-                    </p>
-                    {result.password && (
-                        <>
-                            <p className="mt-2">
-                                {copy.password}: <code>{result.password}</code>
-                            </p>
-                            <p className="my-2 text-sm">{copy.delivery}</p>
+            <WorkspacePageHeader title={copy.title} />
+            <Form
+                {...index.form()}
+                className="grid items-end gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,14rem)_auto]"
+            >
+                <label className="grid min-w-0 gap-1 text-sm">
+                    {ui.table_search}
+                    <Input
+                        name="q"
+                        defaultValue={search}
+                        maxLength={100}
+                        placeholder={copy.search}
+                        className="min-h-12"
+                    />
+                </label>
+                <label className="grid min-w-0 gap-1 text-sm">
+                    {ui.table_status}
+                    <select
+                        name="status"
+                        defaultValue={status}
+                        className={selectClass}
+                    >
+                        <option value="">{ui.table_all_statuses}</option>
+                        <option value="active">{copy.active}</option>
+                        <option value="suspended">{copy.suspended}</option>
+                    </select>
+                </label>
+                <Button>{ui.table_apply}</Button>
+            </Form>
+            <DataTable
+                label={copy.title}
+                page={accounts}
+                rowKey={(account) => account.id}
+                empty={copy.empty}
+                columns={[
+                    {
+                        title: ui.table_name,
+                        cell: (account) => (
+                            <bdi className="font-medium">{account.name}</bdi>
+                        ),
+                    },
+                    {
+                        title: ui.table_member_id,
+                        cell: (account) => (
+                            <bdi>{account.memberNumber ?? '—'}</bdi>
+                        ),
+                    },
+                    {
+                        title: ui.table_status,
+                        cell: (account) => (
+                            <WorkspaceStatus
+                                label={
+                                    account.suspended
+                                        ? copy.suspended
+                                        : copy.active
+                                }
+                                status={
+                                    account.suspended ? 'suspended' : 'active'
+                                }
+                            />
+                        ),
+                    },
+                    {
+                        title: ui.table_actions,
+                        cell: (account) => (
                             <Button
                                 variant="outline"
-                                onClick={() => setResult(undefined)}
+                                onClick={(event) => {
+                                    opener.current = event.currentTarget;
+                                    selectAccount(account);
+                                }}
                             >
-                                {copy.dismiss}
+                                {copy.manage}
                             </Button>
-                        </>
-                    )}
-                </section>
-            )}
-            {accounts.data.length === 0 && <p>{copy.empty}</p>}
-            {accounts.data.map((account) => (
-                <form
-                    key={account.id}
-                    className="space-y-3 rounded-lg border p-4"
-                    onSubmit={(event) => void update(event, account)}
-                >
-                    <div>
-                        <h2 className="font-medium">{account.name}</h2>
-                        <p className="text-sm text-muted-foreground">
-                            {account.memberNumber &&
-                                `${account.memberNumber} · `}
-                            {account.suspended ? copy.suspended : copy.active}
-                        </p>
-                    </div>
-                    <select
-                        name="action"
-                        required
-                        aria-label={copy.choose}
-                        className="min-h-12 w-full rounded-md border bg-background px-3"
+                        ),
+                    },
+                ]}
+            />
+            <Dialog
+                open={selected !== null}
+                onOpenChange={(open) => {
+                    if (!open && !processing) selectAccount(null);
+                }}
+            >
+                {selected && (
+                    <DialogContent
+                        className="max-h-[85dvh] overflow-y-auto"
+                        onCloseAutoFocus={(event) => {
+                            event.preventDefault();
+                            opener.current?.focus();
+                        }}
                     >
-                        <option value="">{copy.choose}</option>
-                        {account.suspended ? (
-                            <option value="reactivate">
-                                {copy.reactivate}
-                            </option>
+                        <DialogTitle>{copy.manage}</DialogTitle>
+                        <DialogDescription>
+                            <bdi>{selected.name}</bdi>
+                            {selected.memberNumber && (
+                                <>
+                                    {' '}
+                                    · <bdi>{selected.memberNumber}</bdi>
+                                </>
+                            )}
+                        </DialogDescription>
+                        {result ? (
+                            <div
+                                role="status"
+                                className="space-y-3 rounded-xl bg-muted p-4"
+                            >
+                                <p>{copy.updated}</p>
+                                {result.password && (
+                                    <>
+                                        <p>{copy.password}</p>
+                                        <code
+                                            className="block rounded-lg bg-card p-3 break-all"
+                                            dir="ltr"
+                                        >
+                                            {result.password}
+                                        </code>
+                                        <p className="text-sm">
+                                            {copy.delivery}
+                                        </p>
+                                    </>
+                                )}
+                                <Button
+                                    variant="outline"
+                                    onClick={() => selectAccount(null)}
+                                >
+                                    {result.password
+                                        ? copy.dismiss
+                                        : ui.row_cancel}
+                                </Button>
+                            </div>
                         ) : (
-                            <>
-                                <option value="recover">{copy.recover}</option>
-                                <option value="suspend">{copy.suspend}</option>
-                            </>
+                            <form
+                                className="space-y-4"
+                                onSubmit={(event) =>
+                                    void update(event, selected)
+                                }
+                            >
+                                <label className="grid gap-1 text-sm">
+                                    {copy.choose}
+                                    <select
+                                        name="action"
+                                        required
+                                        value={action}
+                                        onChange={(event) =>
+                                            setAction(event.target.value)
+                                        }
+                                        className={selectClass}
+                                    >
+                                        <option value="">{copy.choose}</option>
+                                        {selected.suspended ? (
+                                            <option value="reactivate">
+                                                {copy.reactivate}
+                                            </option>
+                                        ) : (
+                                            <>
+                                                <option value="recover">
+                                                    {copy.recover}
+                                                </option>
+                                                <option value="suspend">
+                                                    {copy.suspend}
+                                                </option>
+                                            </>
+                                        )}
+                                    </select>
+                                </label>
+                                {action && (
+                                    <p className="rounded-xl bg-muted p-3 text-sm">
+                                        {copy.warning}
+                                    </p>
+                                )}
+                                {(action === 'reactivate' ||
+                                    action === 'recover') && (
+                                    <label className="flex min-h-12 items-center gap-3 text-sm">
+                                        <input
+                                            type="checkbox"
+                                            name="identity_verified"
+                                            value="1"
+                                            required
+                                            className="size-5 shrink-0 accent-primary"
+                                        />
+                                        {copy.identity}
+                                    </label>
+                                )}
+                                {error && (
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-destructive"
+                                    >
+                                        {error}
+                                    </p>
+                                )}
+                                <div className="flex flex-wrap justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={processing}
+                                        onClick={() => selectAccount(null)}
+                                    >
+                                        {ui.row_cancel}
+                                    </Button>
+                                    <Button
+                                        variant={
+                                            action === 'suspend'
+                                                ? 'destructive'
+                                                : 'default'
+                                        }
+                                        disabled={!action || processing}
+                                    >
+                                        {copy.apply}
+                                    </Button>
+                                </div>
+                            </form>
                         )}
-                    </select>
-                    <label className="flex min-h-12 items-center gap-2">
-                        <input
-                            type="checkbox"
-                            name="identity_verified"
-                            value="1"
-                            required
-                        />
-                        {copy.identity}
-                    </label>
-                    <Button className="min-h-12" disabled={processing}>
-                        {copy.apply}
-                    </Button>
-                </form>
-            ))}
-            <div className="flex gap-4">
-                {accounts.prev_page_url && (
-                    <Link
-                        href={accounts.prev_page_url}
-                        className="inline-flex min-h-12 items-center underline"
-                    >
-                        {copy.previous}
-                    </Link>
+                    </DialogContent>
                 )}
-                {accounts.next_page_url && (
-                    <Link
-                        href={accounts.next_page_url}
-                        className="inline-flex min-h-12 items-center underline"
-                    >
-                        {copy.next}
-                    </Link>
-                )}
-            </div>
-        </div>
+            </Dialog>
+        </WorkspacePage>
     );
 }

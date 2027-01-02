@@ -1,29 +1,42 @@
 import { usePage } from '@inertiajs/react';
 import {
+    Archive,
     BadgeCheck,
+    Banknote,
+    BookOpen,
     BriefcaseBusiness,
+    Building2,
     CalendarCheck,
+    CalendarDays,
+    ChartColumn,
     ChartNoAxesCombined,
     ClipboardCheck,
     ClipboardList,
     ContactRound,
+    CreditCard,
     Eye,
+    FileCheck2,
     FileText,
     Gavel,
     LayoutGrid,
+    ListTree,
     Megaphone,
     PiggyBank,
-    ListTree,
+    Receipt,
+    RotateCcw,
     Scale,
     Settings,
     Shield,
+    ShieldCheck,
+    TrendingUp,
     Undo2,
     Upload,
     UserPlus,
     Users,
     Wallet,
 } from 'lucide-react';
-import { dashboard } from '@/routes';
+import type { LucideIcon } from 'lucide-react';
+import { collectPayment, dashboard, workspaceSetup } from '@/routes';
 import { index as accountingPeriods } from '@/routes/accounting-periods';
 import { index as bankReconciliation } from '@/routes/bank-reconciliation';
 import { index as admissionPolicy } from '@/routes/admission-policy';
@@ -57,193 +70,284 @@ import { index as projectResults } from '@/routes/reports/projects';
 import { index as yearEnd } from '@/routes/year-end';
 import { index as roleAccess } from '@/routes/role-access';
 
-export function useWorkspaceNavigation() {
-    const {
-        auth,
-        ui,
-        membershipApplicationsLabel,
-        profitLossLabel,
-        investmentProjectsLabel,
-        fundingPolicyLabel,
-        investmentDisbursementLabel,
-        investmentPrincipalLabel,
-        investmentFundingControlsLabel,
-        accountingPeriodsLabel,
-        journalReversalsLabel,
-        ledgerChartLabel,
-        openingBalancesLabel,
-        admissionPolicyLabel,
-        contributionAccountsLabel,
-        receiptReversalsLabel,
-        collectorRegisterLabel,
-        memberPortalLabel,
-        viewAsLabel,
-        noticesLabel,
-        meetingsLabel,
-        memberImportLabel,
-        bankReconciliationLabel,
-        financeVouchersLabel,
-        financialPositionLabel,
-        projectResultsLabel,
-        yearEndLabel,
-        dividendsLabel,
-        fundingReconciliationLabel,
-    } = usePage().props;
-    const actions = [
-        {
-            title: memberImportLabel,
-            href: memberImport(),
-            icon: Upload,
-        },
-        {
-            title: meetingsLabel,
-            href: meetings(),
-            icon: Gavel,
-        },
-        {
-            title: noticesLabel,
-            href: notices(),
-            icon: Megaphone,
-        },
-        {
-            title: bankReconciliationLabel,
-            href: bankReconciliation(),
-            icon: ClipboardCheck,
-        },
-        {
-            title: viewAsLabel,
-            href: viewAs(),
-            icon: Eye,
-        },
-        {
-            title: projectResultsLabel,
-            href: projectResults(),
-            icon: ChartNoAxesCombined,
-        },
-        {
-            title: dividendsLabel,
-            href: dividends(),
-            icon: PiggyBank,
-        },
-        {
-            title: yearEndLabel,
-            href: yearEnd(),
-            icon: CalendarCheck,
-        },
-        {
-            title: financialPositionLabel,
-            href: financialPosition(),
-            icon: Scale,
-        },
-        {
-            title: financeVouchersLabel,
-            href: financeVouchers(),
-            icon: FileText,
-        },
-        {
-            title: memberPortalLabel,
-            href: memberPortal(),
-            icon: ContactRound,
-        },
-        {
-            title: collectorRegisterLabel,
-            href: collectorRegister(),
-            icon: Wallet,
-        },
-        {
-            title: receiptReversalsLabel,
-            href: receiptReversals(),
-            icon: Undo2,
-        },
-        {
-            title: contributionAccountsLabel,
-            href: contributionAccounts(),
-            icon: PiggyBank,
-        },
-        {
-            title: admissionPolicyLabel,
-            href: admissionPolicy(),
-            icon: BadgeCheck,
-        },
-        {
-            title: ledgerChartLabel,
-            href: ledgerChart(),
-            icon: ListTree,
-        },
-        {
-            title: openingBalancesLabel,
-            href: openingBalances(),
-            icon: Scale,
-        },
-        {
-            title: accountingPeriodsLabel,
-            href: accountingPeriods(),
-            icon: CalendarCheck,
-        },
-        {
-            title: journalReversalsLabel,
-            href: journalReversals(),
-            icon: Undo2,
-        },
-        {
-            title: investmentFundingControlsLabel,
-            href: fundingControls(),
-            icon: Shield,
-        },
-        {
-            title: investmentPrincipalLabel,
-            href: investmentPrincipal(),
-            icon: BriefcaseBusiness,
-        },
-        {
-            title: investmentDisbursementLabel,
-            href: investmentDisbursements(),
-            icon: BriefcaseBusiness,
-        },
-        {
-            title: fundingReconciliationLabel,
-            href: fundingReconciliation(),
-            icon: ClipboardList,
-        },
-        { title: fundingPolicyLabel, href: fundingPolicy(), icon: Shield },
-        {
-            title: investmentProjectsLabel,
-            href: investmentProjects(),
-            icon: BriefcaseBusiness,
-        },
-        {
-            title: profitLossLabel,
-            href: profitLoss(),
-            icon: ChartNoAxesCombined,
-        },
-        {
-            title: membershipApplicationsLabel,
-            href: membershipApplications(),
-            icon: ClipboardList,
-        },
-        {
-            title: membershipApplicationsLabel ? ui.member_register : null,
-            href: memberRegister(),
-            icon: ContactRound,
-        },
-        {
-            title: auth.manageMemberAccessLabel,
-            href: memberAccountAccess(),
-            icon: Shield,
-        },
-        { title: auth.manageRoleAccessLabel, href: roleAccess(), icon: Users },
-        {
-            title: auth.provisionAccountLabel,
-            href: provisionAccount(),
-            icon: UserPlus,
-        },
-        { title: ui.settings, href: profile(), icon: Settings },
-    ].filter((item): item is typeof item & { title: string } =>
+type Item = {
+    title: string | null | undefined;
+    href: ReturnType<typeof dashboard>;
+    icon: LucideIcon;
+};
+type Group = { id: string; title: string; icon: LucideIcon; items: Item[] };
+
+function visibleItems(items: Item[]) {
+    return items.filter((item): item is Item & { title: string } =>
         Boolean(item.title),
     );
+}
+
+function visibleGroups(groups: Group[]) {
+    return groups
+        .map((group) => ({ ...group, items: visibleItems(group.items) }))
+        .filter((group) => group.items.length > 0);
+}
+
+export function useWorkspaceNavigation() {
+    const page = usePage().props;
+    const { auth, ui, taskAccess } = page;
+    const collect = {
+        title: taskAccess.collect ? ui.collect_payment : null,
+        href: collectPayment(),
+        icon: Banknote,
+    };
+    const members = {
+        title: page.membershipApplicationsLabel ? ui.member_register : null,
+        href: memberRegister(),
+        icon: ContactRound,
+    };
+    const groups = visibleGroups([
+        {
+            id: 'collections',
+            title: ui.nav_collections,
+            icon: Wallet,
+            items: [
+                collect,
+                {
+                    title: page.collectorRegisterLabel,
+                    href: collectorRegister(),
+                    icon: Receipt,
+                },
+                {
+                    title: page.receiptReversalsLabel,
+                    href: receiptReversals(),
+                    icon: RotateCcw,
+                },
+            ],
+        },
+        {
+            id: 'membership',
+            title: ui.nav_membership,
+            icon: Users,
+            items: [
+                members,
+                {
+                    title: page.membershipApplicationsLabel,
+                    href: membershipApplications(),
+                    icon: ClipboardList,
+                },
+                {
+                    title: page.memberPortalLabel,
+                    href: memberPortal(),
+                    icon: BookOpen,
+                },
+            ],
+        },
+        {
+            id: 'finance',
+            title: ui.nav_finance,
+            icon: Scale,
+            items: [
+                {
+                    title: page.financeVouchersLabel,
+                    href: financeVouchers(),
+                    icon: FileText,
+                },
+                {
+                    title: page.bankReconciliationLabel,
+                    href: bankReconciliation(),
+                    icon: ClipboardCheck,
+                },
+                {
+                    title: page.dividendsLabel,
+                    href: dividends(),
+                    icon: PiggyBank,
+                },
+            ],
+        },
+        {
+            id: 'investments',
+            title: ui.nav_investments,
+            icon: BriefcaseBusiness,
+            items: [
+                {
+                    title: page.investmentProjectsLabel,
+                    href: investmentProjects(),
+                    icon: Building2,
+                },
+                {
+                    title: page.investmentDisbursementLabel,
+                    href: investmentDisbursements(),
+                    icon: CreditCard,
+                },
+                {
+                    title: page.investmentPrincipalLabel,
+                    href: investmentPrincipal(),
+                    icon: Undo2,
+                },
+            ],
+        },
+        {
+            id: 'governance',
+            title: ui.nav_governance,
+            icon: Gavel,
+            items: [
+                {
+                    title: page.meetingsLabel,
+                    href: meetings(),
+                    icon: CalendarDays,
+                },
+                { title: page.noticesLabel, href: notices(), icon: Megaphone },
+            ],
+        },
+        {
+            id: 'reports',
+            title: ui.nav_reports,
+            icon: ChartNoAxesCombined,
+            items: [
+                {
+                    title: page.financialPositionLabel,
+                    href: financialPosition(),
+                    icon: ChartColumn,
+                },
+                {
+                    title: page.profitLossLabel,
+                    href: profitLoss(),
+                    icon: TrendingUp,
+                },
+                {
+                    title: page.projectResultsLabel,
+                    href: projectResults(),
+                    icon: FileCheck2,
+                },
+            ],
+        },
+    ]);
+    const setupGroups = visibleGroups([
+        {
+            id: 'administration',
+            title: ui.nav_administration,
+            icon: Settings,
+            items: [
+                { title: ui.settings, href: profile(), icon: Settings },
+                {
+                    title: auth.provisionAccountLabel,
+                    href: provisionAccount(),
+                    icon: UserPlus,
+                },
+                {
+                    title: auth.manageMemberAccessLabel,
+                    href: memberAccountAccess(),
+                    icon: ShieldCheck,
+                },
+                {
+                    title: auth.manageRoleAccessLabel,
+                    href: roleAccess(),
+                    icon: Shield,
+                },
+                { title: page.viewAsLabel, href: viewAs(), icon: Eye },
+            ],
+        },
+        {
+            id: 'membership',
+            title: ui.nav_membership,
+            icon: Users,
+            items: [
+                {
+                    title: page.admissionPolicyLabel,
+                    href: admissionPolicy(),
+                    icon: BadgeCheck,
+                },
+                {
+                    title: page.memberImportLabel,
+                    href: memberImport(),
+                    icon: Upload,
+                },
+            ],
+        },
+        {
+            id: 'finance',
+            title: ui.nav_finance,
+            icon: Scale,
+            items: [
+                {
+                    title: page.contributionAccountsLabel,
+                    href: contributionAccounts(),
+                    icon: Banknote,
+                },
+                {
+                    title: page.ledgerChartLabel,
+                    href: ledgerChart(),
+                    icon: ListTree,
+                },
+                {
+                    title: page.accountingPeriodsLabel,
+                    href: accountingPeriods(),
+                    icon: CalendarCheck,
+                },
+                {
+                    title: page.openingBalancesLabel,
+                    href: openingBalances(),
+                    icon: Archive,
+                },
+                {
+                    title: page.journalReversalsLabel,
+                    href: journalReversals(),
+                    icon: Undo2,
+                },
+                {
+                    title: page.yearEndLabel,
+                    href: yearEnd(),
+                    icon: CalendarDays,
+                },
+            ],
+        },
+        {
+            id: 'investments',
+            title: ui.nav_investments,
+            icon: BriefcaseBusiness,
+            items: [
+                {
+                    title: page.fundingPolicyLabel,
+                    href: fundingPolicy(),
+                    icon: Shield,
+                },
+                {
+                    title: page.investmentFundingControlsLabel,
+                    href: fundingControls(),
+                    icon: ListTree,
+                },
+                {
+                    title: page.fundingReconciliationLabel,
+                    href: fundingReconciliation(),
+                    icon: ClipboardCheck,
+                },
+            ],
+        },
+    ]);
 
     return {
-        actions,
-        overview: { title: ui.overview, href: dashboard(), icon: LayoutGrid },
+        groups,
+        setupGroups,
+        setup: { title: ui.setup, href: workspaceSetup(), icon: Settings },
+        actions: visibleItems([
+            collect,
+            {
+                title: taskAccess.addMember ? ui.add_member : null,
+                href: membershipApplications(),
+                icon: UserPlus,
+            },
+            {
+                title: taskAccess.recordExpense ? ui.record_expense : null,
+                href: financeVouchers(),
+                icon: FileText,
+            },
+            {
+                title: taskAccess.startProject ? ui.start_project : null,
+                href: investmentProjects(),
+                icon: BriefcaseBusiness,
+            },
+        ]),
+        overview: {
+            title: ui.today_tasks,
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
     };
 }

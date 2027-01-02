@@ -8,7 +8,7 @@ return [
     'impairment' => 'Principal impairment',
     'account' => 'Debit account',
     'date' => 'Effective date',
-    'amount' => 'Amount in paisa',
+    'amount' => 'Amount (৳)',
     'evidence' => 'Evidence reference',
     'submit' => 'Submit for review',
     'pending' => 'Pending review',

@@ -3,10 +3,10 @@
 return [
     'title' => 'অবদান নীতিমালা',
     'effective_from' => 'কার্যকর মাসের প্রথম দিন',
-    'monthly_amount_paisa' => 'মাসিক অবদান (পয়সা)',
+    'monthly_amount_paisa' => 'মাসিক চাঁদা (৳)',
     'due_day' => 'জমার শেষ দিন',
     'share_basis_points' => 'শেয়ারের অংশ (বেসিস পয়েন্ট, ১০,০০০ = ১০০%)',
-    'share_unit_paisa' => 'শেয়ারের একক মূল্য (পয়সা)',
+    'share_unit_paisa' => 'শেয়ারের একক মূল্য (৳)',
     'approval_reference' => 'অনুমোদনের সূত্র',
     'submit' => 'প্রস্তাব পাঠান',
     'approve' => 'নীতি অনুমোদন করুন',

@@ -3,7 +3,7 @@ import { ArrowUpRight, Sprout } from 'lucide-react';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import LanguageSwitcher from '@/components/language-switcher';
 import PortalBrand from '@/components/portal-brand';
-import { dashboard, login } from '@/routes';
+import { dashboard, help, login } from '@/routes';
 
 type Props = {
     title: string;
@@ -34,6 +34,12 @@ export default function Welcome({
             <header className="flex flex-wrap items-center justify-between gap-3 border-b py-4">
                 <PortalBrand name={title} logoUrl={logoUrl} />
                 <div className="flex items-center gap-2">
+                    <a
+                        href={help().url}
+                        className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold text-primary hover:bg-accent"
+                    >
+                        {ui.help}
+                    </a>
                     <LanguageSwitcher
                         action={localeAction}
                         csrfToken={csrfToken}

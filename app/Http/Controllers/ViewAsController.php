@@ -20,14 +20,18 @@ class ViewAsController extends Controller
         $actor = $request->user();
         $search = trim((string) $request->query('search', ''));
         $users = User::query()
+            ->with('roles:id,name')
+            ->withExists(['roles as can_view_as' => fn ($query) => $query->whereHas('permissions', fn ($permissions) => $permissions->where('permissions.code', ViewAs::PERMISSION))])
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")->orWhere('mobile', 'like', "%{$search}%")->orWhere('member_number', 'like', "%{$search}%")))
+                ->orWhere('email', 'like', "%{$search}%")->orWhere('mobile', 'like', "%{$search}%")->orWhere('member_number', 'like', "%{$search}%")
+                ->orWhereHas('roles', fn ($roles) => $roles->where('roles.name', 'like', "%{$search}%"))))
             ->orderBy('name')->paginate(20)->withQueryString()
             ->through(fn (User $user): array => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'identifier' => $user->member_number ?? $user->mobile ?? $user->email,
-                'eligible' => ! $user->is($actor) && ! $user->isSuspended() && ! $user->must_change_password && ! $user->hasPermission(ViewAs::PERMISSION),
+                'roles' => $user->roles->pluck('name'),
+                'eligible' => ! $user->is($actor) && ! $user->isSuspended() && ! $user->must_change_password && ! $user->can_view_as,
             ]);
 
         return Inertia::render('view-as/index', [

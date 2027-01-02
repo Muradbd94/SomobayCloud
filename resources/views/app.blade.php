@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
         <style>
-            html { color-scheme: light; background: #f4f7f6; }
+            html { color-scheme: light; background: #f5f7f6; }
             html.dark { color-scheme: dark; background: #101b17; }
         </style>
 

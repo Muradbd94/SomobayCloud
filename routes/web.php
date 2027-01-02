@@ -73,11 +73,30 @@ use App\Http\Controllers\YearEndCloseController;
 use App\Http\Middleware\EnsureAccountIsReady;
 use App\Models\Society;
 use Illuminate\Auth\Middleware\RequirePassword;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 Route::get('society-logo', [SocietyProfileController::class, 'showLogo'])->name('society-logo.show');
 Route::get('society-media/{slot}', [SocietyProfileController::class, 'showMedia'])
     ->whereIn('slot', SocietyProfileController::MEDIA)->name('society-media.show');
+
+Route::get('help/{language?}', function (?string $language = null) {
+    $language ??= app()->isLocale('bn') ? 'bn' : 'en';
+    $guide = match ($language) {
+        'bn' => 'USER_GUIDE_BN.md',
+        'en' => 'USER_GUIDE_EN.md',
+        default => abort(404),
+    };
+
+    return view('help', [
+        'language' => $language,
+        'guide' => Str::markdown(
+            File::get(base_path('docs/'.$guide)),
+            ['html_input' => 'strip', 'allow_unsafe_links' => false],
+        ),
+    ]);
+})->whereIn('language', ['bn', 'en'])->name('help');
 
 Route::get('/', fn () => inertia('welcome', [
     'title' => Society::query()->where('code', 'kalinagar')->value(app()->isLocale('bn') ? 'name_bn' : 'name_en')
@@ -100,6 +119,10 @@ Route::post('/locale/{locale}', [AccountPreferencesController::class, 'updateLoc
 
 Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('workspace-setup', fn () => inertia('workspace-setup'))->name('workspace-setup');
+    Route::get('collect-payment', [MemberRegisterController::class, 'index'])
+        ->middleware(['can:'.MembershipReviewController::VIEW, "can:permission,'".CollectContribution::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('collect-payment');
     Route::post('view-as/stop', [ViewAsController::class, 'stop'])->name('view-as.stop');
     Route::middleware(["can:permission,'".ViewAs::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
         ->prefix('view-as')->name('view-as.')->group(function () {
@@ -111,6 +134,8 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::get('/', [MemberPortalController::class, 'home'])->name('home');
         Route::get('passbook', [MemberPortalController::class, 'passbook'])->name('passbook');
         Route::get('receipts/{receipt}', [MemberPortalController::class, 'receipt'])->whereNumber('receipt')->name('receipt');
+        Route::get('section/{section}', [MemberPortalController::class, 'home'])
+            ->whereIn('section', ['deposits', 'dues', 'receipts', 'notices'])->name('section');
     });
 
     Route::prefix('investment-projects')->name('investment-projects.')->group(function () {
@@ -180,6 +205,11 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             ->middleware(["can:permission,'".ManageAccountingPeriods::REOPEN."'", RequirePassword::using('password.confirm', 600)])->name('reopen-decision');
     });
 
+    Route::get('receipts/{receipt}', ReceiptPrintController::class)
+        ->whereNumber('receipt')
+        ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
+        ->name('receipts.show');
+
     Route::get('receipts/{receipt}/print', ReceiptPrintController::class)
         ->whereNumber('receipt')
         ->middleware(["can:permission,'".ReceiptPrintController::PERMISSION."'", RequirePassword::using('password.confirm', 600)])
@@ -209,6 +239,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
         Route::get('/', [MeetingController::class, 'index'])->name('index');
         Route::post('/', [MeetingController::class, 'store'])->name('store');
         Route::get('{meeting}', [MeetingController::class, 'show'])->whereNumber('meeting')->name('show');
+        Route::patch('{meeting}', [MeetingController::class, 'update'])->whereNumber('meeting')->name('update');
         Route::get('{meeting}/print', [MeetingController::class, 'print'])->whereNumber('meeting')->name('print');
         Route::post('{meeting}/attendance', [MeetingController::class, 'attendance'])->whereNumber('meeting')->name('attendance');
         Route::post('{meeting}/minutes', [MeetingController::class, 'minutes'])->whereNumber('meeting')->name('minutes');
@@ -218,6 +249,7 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
     Route::middleware("can:permission,'".NoticeController::PERMISSION."'")->prefix('notices')->name('notices.')->group(function () {
         Route::get('/', [NoticeController::class, 'index'])->name('index');
         Route::post('/', [NoticeController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::patch('{notice}', [NoticeController::class, 'update'])->whereNumber('notice')->middleware('throttle:20,1')->name('update');
         Route::post('{notice}/withdraw', [NoticeController::class, 'withdraw'])->whereNumber('notice')->name('withdraw');
     });
 
@@ -388,6 +420,12 @@ Route::middleware(['auth', EnsureAccountIsReady::class])->group(function () {
             Route::get('{application}/print', [MembershipPrintController::class, 'application'])->name('print');
             Route::post('/', [MembershipApplicationController::class, 'store'])
                 ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('store');
+            Route::patch('{application}', [MembershipApplicationController::class, 'update'])
+                ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('update');
+            Route::delete('{application}', [MembershipApplicationController::class, 'destroy'])
+                ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('destroy');
+            Route::post('{application}/withdraw', [MembershipApplicationController::class, 'withdraw'])
+                ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('withdraw');
             Route::post('{application}/documents', [MembershipReviewController::class, 'upload'])
                 ->middleware(['can:'.MembershipApplicationController::PERMISSION, 'throttle:20,1'])->name('upload');
             Route::get('{application}/documents/{document}', [MembershipReviewController::class, 'download'])->name('download');

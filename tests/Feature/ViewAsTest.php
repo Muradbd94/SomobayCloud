@@ -16,7 +16,7 @@ class ViewAsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_as_acts_with_the_target_permissions_and_audits_every_change(): void
+    public function test_view_as_reads_with_target_permissions_and_blocks_and_audits_writes(): void
     {
         $this->seed();
         $admin = User::factory()->create(['name' => 'Admin']);
@@ -49,11 +49,11 @@ class ViewAsTest extends TestCase
         $this->put(route('user-password.update'), ['password' => 'x'])->assertForbidden();
         $this->post(route('view-as.stop'))->assertRedirect(route('view-as.index'));
 
-        // Acting as a treasurer: the treasurer's permissions apply and the change is attributed to them and audited.
-        $this->post(route('view-as.start', $treasurer), ['reason' => 'Entering a bill for the treasurer'])->assertRedirect();
+        // A treasurer's pages are visible, but submissions are blocked even with permission.
+        $this->post(route('view-as.start', $treasurer), ['reason' => 'Review the bill entry screen'])->assertRedirect();
         $this->get(route('finance-vouchers.index'))->assertOk();
-        $this->post(route('finance-vouchers.store'), ['kind' => 'payment'])->assertSessionHasErrors();
-        $this->assertDatabaseHas('view_as_actions', ['method' => 'POST', 'route' => 'finance-vouchers.store', 'status' => 302]);
+        $this->post(route('finance-vouchers.store'), ['kind' => 'payment'])->assertForbidden();
+        $this->assertDatabaseHas('view_as_actions', ['method' => 'POST', 'route' => 'finance-vouchers.store', 'status' => 403]);
         $this->post(route('view-as.stop'));
 
         $this->assertSame(2, DB::table('view_as_sessions')->whereNotNull('ended_at')->count());

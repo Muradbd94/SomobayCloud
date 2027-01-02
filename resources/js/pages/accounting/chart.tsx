@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -81,7 +83,7 @@ export default function LedgerChart({
     );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -102,11 +104,12 @@ export default function LedgerChart({
                                 {copy.types[type]}
                             </h2>
                             <ul className="divide-y">
-                                {rows.map((account) => (
+                                {rows.map((account, rowIndex) => (
                                     <li
                                         key={account.id}
                                         className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
                                     >
+                                        <RowSerial number={rowIndex + 1} />
                                         <span className="font-mono text-sm tabular-nums">
                                             {account.code}
                                         </span>
@@ -325,7 +328,7 @@ export default function LedgerChart({
 
             <h2 className="text-lg font-semibold">{copy.proposals}</h2>
             {proposals.data.length === 0 && <p>{copy.empty}</p>}
-            {proposals.data.map((proposal) => {
+            {proposals.data.map((proposal, rowIndex) => {
                 const [label, Icon] =
                     proposal.approved === null
                         ? [copy.pending, Clock]
@@ -338,6 +341,7 @@ export default function LedgerChart({
                         key={proposal.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="font-semibold break-words">
                                 <bdi>{proposal.evidence}</bdi>
@@ -458,6 +462,6 @@ export default function LedgerChart({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'collection_summary' => 'মাসিক জমার সারাংশ',
+    'contributions_received' => 'মোট চাঁদা আদায়',
+    'contributions_outstanding' => 'মোট বকেয়া',
+    'contributions_advance' => 'অগ্রিম জমা',
+    'installments_paid' => 'পুরো পরিশোধিত কিস্তি',
+    'latest_payment' => 'সর্বশেষ জমা',
+    'no_payments' => 'এখনো কোনো চাঁদা জমা হয়নি',
     'admission' => 'সদস্যপদ অনুমোদনের ইতিহাস',
     'submitted' => 'আবেদন জমা হয়েছে',
     'admission_evidence' => 'আবেদনের প্রমাণপত্র',

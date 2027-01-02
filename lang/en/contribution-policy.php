@@ -3,10 +3,10 @@
 return [
     'title' => 'Contribution policies',
     'effective_from' => 'Effective month (first day)',
-    'monthly_amount_paisa' => 'Monthly amount (paisa)',
+    'monthly_amount_paisa' => 'Monthly amount (৳)',
     'due_day' => 'Due day',
     'share_basis_points' => 'Share allocation (basis points, 10,000 = 100%)',
-    'share_unit_paisa' => 'Share unit value (paisa)',
+    'share_unit_paisa' => 'Share unit value (৳)',
     'approval_reference' => 'Approval reference',
     'submit' => 'Submit proposal',
     'approve' => 'Approve policy',

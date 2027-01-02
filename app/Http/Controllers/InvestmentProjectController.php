@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Society;
+use App\Support\TakaInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,8 @@ class InvestmentProjectController extends Controller
 
     public function propose(Request $request, int $project): RedirectResponse
     {
+        TakaInput::normalize($request, ['budget_paisa']);
+
         $data = $request->validate([
             'budget_paisa' => ['required', 'integer', 'between:1,1000000000000'],
             'risk_summary' => ['required', 'string', 'max:4000'],

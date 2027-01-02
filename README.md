@@ -2,6 +2,8 @@
 
 Bilingual cooperative management application for Kalinagar Purbo Para Youth Cooperative Society. See [AGENTS.md](AGENTS.md) for the product specification, the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for phase order, and [progress](docs/PROGRESS.md) for verification and pending work.
 
+Open **Help** in the app for step-by-step instructions and troubleshooting. The same guides are available here in [বাংলা](docs/USER_GUIDE_BN.md) and [English](docs/USER_GUIDE_EN.md).
+
 ## Herd local development
 
 Use Herd PHP 8.5, Composer 2, and Node 24. The project is linked locally as `http://somobaycloud.test`. On another machine, link the project in Herd and select PHP 8.5 for the site.
@@ -50,9 +52,9 @@ Open **Settings → Language and sign-in history** to save an account language o
 - **Accounting:** a double-entry ledger in integer paisa, a reviewed chart of accounts, monthly periods, opening balances, linked reversals, vouchers, bank statement reconciliation, the trial balance and balance sheet, profit and loss, year-end closing, appropriations, dividends, and investment funding and project results.
 - **Governance:** meetings, attendance, minutes, resolutions and notices.
 - **Member portal** (`/my`): the signed-in member's own dues, deposits, receipts, passbook, notices and meetings.
-- **View As:** permitted administrators can act as another account with that account's permissions. Every change is audited. See [docs/SECURITY.md](docs/SECURITY.md).
+- **View As:** permitted administrators can preview the app with another account's permissions. The preview is read-only and audited. See [docs/SECURITY.md](docs/SECURITY.md).
 
-Every financial change needs a second person's approval, and every page is available in Bangla and English. The seeder creates permissions without granting them, so grant them on the Role access page.
+Sensitive financial workflows use independent approval. Authorized routine collections can post when a receipt is issued. The seeder creates permissions without granting them, so grant them on the Role access page.
 
 ## Demo data
 

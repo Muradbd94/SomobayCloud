@@ -1,5 +1,10 @@
+import ReceiptActions from '@/components/receipt-actions';
+import RowSerial from '@/components/row-serial';
+import WorkspacePage from '@/components/workspace-page';
 import { Form, Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { DataTable } from '@/components/data-table';
+import type { DataPage } from '@/components/data-table';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,18 +28,27 @@ type Summary = {
 };
 type Props = {
     copy: Copy;
-    filters: { date: string; collector: number; account: number };
+    filters: {
+        date: string;
+        collector: number;
+        account: number;
+        method: string;
+    };
     today: string;
     collectors: Option[];
     accounts: Option[];
     summary: Summary | null;
-    receipts: {
+    receipts: DataPage<{
+        id: number;
         number: string;
+        date: string;
         member: string;
         amount: string;
         method: Method;
         reversed: boolean;
-    }[];
+        viewUrl: string | null;
+        reverseUrl: string | null;
+    }>;
     canHandOver: boolean;
     pending: {
         id: number;
@@ -60,7 +74,11 @@ export default function CollectorRegister({
     canHandOver,
     pending,
 }: Props) {
-    const { appLocale } = usePage().props;
+    const { appLocale, ui } = usePage().props;
+    const receiptDate = new Intl.DateTimeFormat(
+        appLocale === 'bn' ? 'bn-BD' : 'en-BD',
+        { dateStyle: 'medium', timeZone: 'Asia/Dhaka' },
+    );
     const money = (paisa: string) => formatPaisa(paisa, appLocale);
     const count = (value: string) =>
         copy.receipt_count.replace(
@@ -77,6 +95,7 @@ export default function CollectorRegister({
                 query: {
                     date: next.date,
                     account: String(next.account),
+                    method: next.method,
                     ...(collectors.length > 0
                         ? { collector: String(next.collector) }
                         : {}),
@@ -88,7 +107,7 @@ export default function CollectorRegister({
     };
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -183,43 +202,102 @@ export default function CollectorRegister({
             )}
 
             <section className="space-y-2">
-                <h2 className="font-semibold">{copy.receipts}</h2>
-                {receipts.length === 0 && (
-                    <p className="text-muted-foreground">{copy.no_receipts}</p>
-                )}
-                <ul className="divide-y rounded-2xl border bg-card">
-                    {receipts.map((receipt) => (
-                        <li
-                            key={receipt.number}
-                            className="flex flex-wrap justify-between gap-2 p-3"
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                    <h2 className="font-semibold">{copy.receipts}</h2>
+                    <label className="grid gap-1 text-sm">
+                        {copy.method}
+                        <select
+                            className={selectClass}
+                            value={values.method}
+                            onChange={(event) =>
+                                apply({ ...values, method: event.target.value })
+                            }
                         >
-                            <span
-                                className={
-                                    receipt.reversed ? 'line-through' : ''
-                                }
-                            >
-                                <bdi>{receipt.number}</bdi> ·{' '}
-                                <bdi>{receipt.member}</bdi> ·{' '}
-                                {copy.methods[receipt.method]}
-                            </span>
-                            <span className="tabular-nums">
-                                {money(receipt.amount)}
-                                {receipt.reversed && ` · ${copy.reversed}`}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+                            <option value="">{copy.all_methods}</option>
+                            {Object.entries(copy.methods).map(
+                                ([method, name]) => (
+                                    <option key={method} value={method}>
+                                        {name}
+                                    </option>
+                                ),
+                            )}
+                        </select>
+                    </label>
+                </div>
+                {receipts.data.some(
+                    (receipt) => receipt.reverseUrl !== null,
+                ) && (
+                    <p className="text-sm text-muted-foreground">
+                        {copy.receipt_correction}
+                    </p>
+                )}
+                <DataTable
+                    label={copy.receipts}
+                    page={receipts}
+                    rowKey={(receipt) => receipt.id}
+                    empty={copy.no_receipts}
+                    columns={[
+                        {
+                            title: copy.receipt_number,
+                            cell: (receipt) => <bdi>{receipt.number}</bdi>,
+                        },
+                        {
+                            title: ui.receipt_date,
+                            cell: (receipt) => (
+                                <time dateTime={receipt.date}>
+                                    {receiptDate.format(
+                                        new Date(
+                                            receipt.date + 'T00:00:00+06:00',
+                                        ),
+                                    )}
+                                </time>
+                            ),
+                        },
+                        {
+                            title: ui.table_member_id,
+                            cell: (receipt) => <bdi>{receipt.member}</bdi>,
+                        },
+                        {
+                            title: copy.method,
+                            cell: (receipt) => copy.methods[receipt.method],
+                        },
+                        {
+                            title: copy.amount,
+                            cell: (receipt) => (
+                                <span className="tabular-nums">
+                                    {money(receipt.amount)}
+                                </span>
+                            ),
+                        },
+                        {
+                            title: ui.table_status,
+                            cell: (receipt) =>
+                                receipt.reversed ? copy.reversed : copy.issued,
+                        },
+                        {
+                            title: ui.table_actions,
+                            cell: (receipt) => (
+                                <ReceiptActions
+                                    viewUrl={receipt.viewUrl}
+                                    reverseUrl={receipt.reverseUrl}
+                                />
+                            ),
+                        },
+                    ]}
+                />
             </section>
 
             {canHandOver && summary !== null && (
                 <Form
                     {...store.form()}
                     resetOnSuccess={['amount', 'note']}
-                    className="grid gap-3 rounded-2xl border bg-card p-4"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <h2 className="font-semibold">{copy.handover}</h2>
+                            <h2 className="col-span-full font-semibold">
+                                {copy.handover}
+                            </h2>
                             <input
                                 type="hidden"
                                 name="from"
@@ -230,7 +308,7 @@ export default function CollectorRegister({
                                 name="date"
                                 value={values.date}
                             />
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.to}
                                 <select
                                     name="to"
@@ -257,7 +335,7 @@ export default function CollectorRegister({
                                 </select>
                                 <InputError message={errors.to} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.amount}
                                 <Input
                                     name="amount"
@@ -268,7 +346,7 @@ export default function CollectorRegister({
                                 />
                                 <InputError message={errors.amount} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.note}
                                 <Input
                                     name="note"
@@ -277,7 +355,7 @@ export default function CollectorRegister({
                                 />
                             </label>
                             <Button
-                                className="min-h-12 w-fit"
+                                className="col-span-full min-h-12 w-fit justify-self-start"
                                 disabled={processing}
                             >
                                 {copy.submit}
@@ -290,11 +368,12 @@ export default function CollectorRegister({
             {pending.length > 0 && (
                 <section className="space-y-2">
                     <h2 className="font-semibold">{copy.pending}</h2>
-                    {pending.map((item) => (
+                    {pending.map((item, rowIndex) => (
                         <div
                             key={item.id}
                             className="space-y-2 rounded-2xl border bg-card p-4"
                         >
+                            <RowSerial number={rowIndex + 1} />
                             <p className="font-medium">
                                 <bdi>{item.collector}</bdi> ·{' '}
                                 {money(item.amount)}
@@ -364,6 +443,6 @@ export default function CollectorRegister({
                     ))}
                 </section>
             )}
-        </div>
+        </WorkspacePage>
     );
 }

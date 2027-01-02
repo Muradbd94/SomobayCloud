@@ -59,7 +59,7 @@ export default function Security(props: Props) {
                             currentPasswordInput.current?.focus();
                         }
                     }}
-                    className="space-y-6"
+                    className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -115,7 +115,7 @@ export default function Security(props: Props) {
                                 />
                             </div>
 
-                            <div className="flex items-center gap-4">
+                            <div className="col-span-full flex flex-wrap items-center gap-4">
                                 <Button
                                     disabled={processing}
                                     data-test="update-password-button"

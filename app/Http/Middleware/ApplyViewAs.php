@@ -12,18 +12,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Acts as the viewed account after the real session has been authenticated. Requests run with the viewed
- * account's own permissions; every change is recorded against the administrator's View as session.
+ * account's own permissions for reads. Blocked writes are recorded against the administrator's session.
  */
 class ApplyViewAs
 {
     /** Routes that always run as the real administrator. */
     private const AS_ADMINISTRATOR = ['view-as.*', 'logout', 'password.confirm.store', 'locale.update'];
-
-    /** The viewed account's own sign-in security cannot be changed by someone acting as it. */
-    private const BLOCKED = [
-        'user-password.update', 'profile.update', 'profile.destroy', 'two-factor.*', 'passkey.store', 'passkey.destroy',
-        'account-preferences.password-confirmation', 'first-password.update',
-    ];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -46,21 +40,21 @@ class ApplyViewAs
         if ($request->routeIs(...self::AS_ADMINISTRATOR)) {
             return $next($request);
         }
-        if ($request->routeIs(...self::BLOCKED)) {
+        if (! $request->isMethodSafe()) {
+            DB::table('view_as_actions')->insert([
+                'view_as_session_id' => $state['id'], 'method' => $request->method(), 'route' => $request->route()?->getName(),
+                'path' => mb_substr('/'.$request->path(), 0, 500), 'status' => 403, 'created_at' => now(),
+            ]);
+
+            abort(403, __('view-as.read_only'));
+        }
+        if ($request->routeIs('two-factor.*')) {
             abort(403, __('view-as.security_blocked'));
         }
 
         Auth::setUser($target);
         try {
-            $response = $next($request);
-            if (! $request->isMethodSafe()) {
-                DB::table('view_as_actions')->insert([
-                    'view_as_session_id' => $state['id'], 'method' => $request->method(), 'route' => $request->route()?->getName(),
-                    'path' => mb_substr('/'.$request->path(), 0, 500), 'status' => $response->getStatusCode(), 'created_at' => now(),
-                ]);
-            }
-
-            return $response;
+            return $next($request);
         } finally {
             // Never leave the viewed account on the guard beyond this request (long-lived workers, tests).
             Auth::setUser($actor);

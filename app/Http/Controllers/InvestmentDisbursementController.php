@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\InvestmentDisbursement;
 use App\Actions\PostJournal;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,8 @@ class InvestmentDisbursementController extends Controller
 
     public function store(Request $request, InvestmentDisbursement $workflow): RedirectResponse
     {
+        TakaInput::normalize($request, ['amount', 'restricted', 'committed', 'budget_committed', 'concentration_base', 'exposure']);
+
         $data = $request->validate([
             'proposal' => ['required', 'integer', 'min:1'],
             'cash' => ['required', 'integer', 'min:1'],

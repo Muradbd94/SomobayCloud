@@ -39,6 +39,15 @@
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-secondary-brand: var(--secondary-brand);
+    --color-status-success: var(--status-success);
+    --color-status-success-bg: var(--status-success-bg);
+    --color-status-warning: var(--status-warning);
+    --color-status-warning-bg: var(--status-warning-bg);
+    --color-status-danger: var(--status-danger);
+    --color-status-danger-bg: var(--status-danger-bg);
+    --color-status-info: var(--status-info);
+    --color-status-info-bg: var(--status-info-bg);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -61,11 +70,11 @@
 }
 
 :root {
-    --background: #f4f7f6;
-    --foreground: #0f172a;
+    --background: #f5f7f6;
+    --foreground: #17251c;
     --card: #ffffff;
     --popover: #ffffff;
-    --primary: #064e3b;
+    --primary: #07583c;
     --primary-foreground: #ffffff;
     --secondary: #e4efe8;
     --muted: #edf3ef;
@@ -86,13 +95,22 @@
     --sidebar-accent-foreground: var(--foreground);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    --destructive: #dc2626;
+    --destructive-foreground: #b91c1c;
+    --secondary-brand: #16a34a;
+    --status-success: #166534;
+    --status-success-bg: #dcfce7;
+    --status-warning: #92400e;
+    --status-warning-bg: #fef3c7;
+    --status-danger: #991b1b;
+    --status-danger-bg: #fee2e2;
+    --status-info: #1e40af;
+    --status-info-bg: #dbeafe;
+    --chart-1: #07583c;
+    --chart-2: #b45309;
+    --chart-3: #475569;
+    --chart-4: #0f766e;
+    --chart-5: #b91c1c;
     --radius: 0.875rem;
 }
 
@@ -113,6 +131,15 @@
     --sidebar: #14211b;
     --destructive: #f88d89;
     --destructive-foreground: #f88d89;
+    --secondary-brand: #4ade80;
+    --status-success: #bbf7d0;
+    --status-success-bg: #163b28;
+    --status-warning: #fde68a;
+    --status-warning-bg: #422c18;
+    --status-danger: #fecaca;
+    --status-danger-bg: #471f24;
+    --status-info: #bfdbfe;
+    --status-info-bg: #1b3252;
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
     --secondary-foreground: var(--foreground);
@@ -124,11 +151,11 @@
     --sidebar-accent-foreground: var(--foreground);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
+    --chart-1: #86efac;
+    --chart-2: #fbbf24;
+    --chart-3: #cbd5e1;
+    --chart-4: #5eead4;
+    --chart-5: #fca5a5;
 }
 
 @layer base {

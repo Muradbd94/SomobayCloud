@@ -4,7 +4,7 @@ return [
     'title' => 'Funding reconciliation',
     'account' => 'Ledger account',
     'date' => 'Statement date',
-    'balance' => 'Statement balance in paisa',
+    'balance' => 'Statement balance (৳)',
     'reference' => 'Statement reference',
     'submit' => 'Submit for review',
     'decision' => 'Select a decision',

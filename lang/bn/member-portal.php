@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'no_updates' => 'এখন কোনো নোটিশ বা আসন্ন সভা নেই।',
     'title' => 'আমার হিসাব',
     'member_number' => 'সদস্য নম্বর',
     'my_deposits' => 'আমার জমা',

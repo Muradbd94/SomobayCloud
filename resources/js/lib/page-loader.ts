@@ -3,6 +3,10 @@ import { router } from '@inertiajs/react';
 const delay = 200;
 
 export function startPageLoader() {
+    if (typeof document === 'undefined') {
+        return () => {};
+    }
+
     const loader = document.querySelector<HTMLElement>('[data-page-loader]');
     const status = document.querySelector<HTMLElement>(
         '[data-page-loader-status]',

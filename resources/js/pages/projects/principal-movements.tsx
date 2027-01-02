@@ -1,4 +1,7 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { formatPaisa } from '@/lib/money';
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -40,13 +43,17 @@ export default function PrincipalMovements({
     accounts,
     records,
 }: Props) {
+    const { appLocale } = usePage().props;
+    const money = (value: string | number) =>
+        formatPaisa(String(value), appLocale);
+
     const [kind, setKind] = useState<Kind>('recovery');
     const eligible = accounts.filter(
         ({ type }) => type === (kind === 'recovery' ? 'asset' : 'expense'),
     );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             {canSubmit &&
@@ -54,11 +61,11 @@ export default function PrincipalMovements({
                     <Form
                         {...store.form()}
                         resetOnSuccess={['amount', 'evidence']}
-                        className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2"
+                        className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                     >
                         {({ errors, processing }) => (
                             <>
-                                <label className="grid gap-1">
+                                <label className="grid min-w-0 content-start gap-1">
                                     {copy.disbursement}
                                     <select
                                         name="disbursement"
@@ -79,7 +86,7 @@ export default function PrincipalMovements({
                                     </select>
                                     <InputError message={errors.disbursement} />
                                 </label>
-                                <label className="grid gap-1">
+                                <label className="grid min-w-0 content-start gap-1">
                                     {copy.kind}
                                     <select
                                         name="kind"
@@ -102,7 +109,7 @@ export default function PrincipalMovements({
                                         </option>
                                     </select>
                                 </label>
-                                <label className="grid gap-1">
+                                <label className="grid min-w-0 content-start gap-1">
                                     {copy.account}
                                     <select
                                         key={kind}
@@ -126,11 +133,15 @@ export default function PrincipalMovements({
                                     (field) => (
                                         <label
                                             key={field}
-                                            className="grid gap-1"
+                                            className="grid min-w-0 content-start gap-1"
                                         >
                                             {copy[field]}
                                             <Input
-                                                name={field}
+                                                name={
+                                                    field === 'amount'
+                                                        ? `taka[${field}]`
+                                                        : field
+                                                }
                                                 type={
                                                     field === 'date'
                                                         ? 'date'
@@ -138,7 +149,7 @@ export default function PrincipalMovements({
                                                 }
                                                 inputMode={
                                                     field === 'amount'
-                                                        ? 'numeric'
+                                                        ? 'decimal'
                                                         : undefined
                                                 }
                                                 maxLength={
@@ -154,9 +165,10 @@ export default function PrincipalMovements({
                                         </label>
                                     ),
                                 )}
-                                <div className="sm:col-span-2">
+                                <div className="col-span-full">
                                     <InputError message={errors.principal} />
                                     <Button
+                                        className="col-span-full justify-self-start"
                                         disabled={
                                             processing || eligible.length === 0
                                         }
@@ -173,11 +185,12 @@ export default function PrincipalMovements({
                     </p>
                 ))}
             {records.data.length === 0 && <p>{copy.empty}</p>}
-            {records.data.map((record) => (
+            {records.data.map((record, rowIndex) => (
                 <section
                     key={record.id}
                     className="space-y-3 rounded-2xl border bg-card p-4"
                 >
+                    <RowSerial number={rowIndex + 1} />
                     <h2 className="font-semibold">
                         <bdi>{record.project}</bdi> · {copy[record.kind]}
                     </h2>
@@ -190,7 +203,7 @@ export default function PrincipalMovements({
                                 ['disbursement', record.paymentReference],
                                 ['account', record.account],
                                 ['date', record.date],
-                                ['amount', record.amount],
+                                ['amount', money(record.amount)],
                                 ['evidence', record.evidence],
                             ] as const
                         ).map(([field, value]) => (
@@ -252,6 +265,6 @@ export default function PrincipalMovements({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

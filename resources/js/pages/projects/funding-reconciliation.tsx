@@ -1,4 +1,7 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { formatPaisa } from '@/lib/money';
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,8 +37,12 @@ export default function FundingReconciliation({
     accounts,
     records,
 }: Props) {
+    const { appLocale } = usePage().props;
+    const money = (value: string | number) =>
+        formatPaisa(String(value), appLocale);
+
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             {canPropose &&
@@ -43,11 +50,11 @@ export default function FundingReconciliation({
                     <Form
                         {...store.form()}
                         resetOnSuccess
-                        className="grid gap-3 rounded-2xl border bg-card p-4"
+                        className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                     >
                         {({ errors, processing }) => (
                             <>
-                                <label className="grid gap-1">
+                                <label className="grid min-w-0 content-start gap-1">
                                     {copy.account}
                                     <select
                                         name="account"
@@ -69,10 +76,17 @@ export default function FundingReconciliation({
                                 {(
                                     ['date', 'balance', 'reference'] as const
                                 ).map((field) => (
-                                    <label key={field} className="grid gap-1">
+                                    <label
+                                        key={field}
+                                        className="grid min-w-0 content-start gap-1"
+                                    >
                                         {copy[field]}
                                         <Input
-                                            name={field}
+                                            name={
+                                                field === 'balance'
+                                                    ? `taka[${field}]`
+                                                    : field
+                                            }
                                             type={
                                                 field === 'date'
                                                     ? 'date'
@@ -80,7 +94,7 @@ export default function FundingReconciliation({
                                             }
                                             inputMode={
                                                 field === 'balance'
-                                                    ? 'numeric'
+                                                    ? 'decimal'
                                                     : undefined
                                             }
                                             maxLength={
@@ -93,7 +107,10 @@ export default function FundingReconciliation({
                                         <InputError message={errors[field]} />
                                     </label>
                                 ))}
-                                <Button className="w-fit" disabled={processing}>
+                                <Button
+                                    className="col-span-full w-fit justify-self-start"
+                                    disabled={processing}
+                                >
                                     {copy.submit}
                                 </Button>
                             </>
@@ -105,11 +122,12 @@ export default function FundingReconciliation({
                     </p>
                 ))}
             {records.data.length === 0 && <p>{copy.empty}</p>}
-            {records.data.map((record) => (
+            {records.data.map((record, rowIndex) => (
                 <section
                     key={record.id}
                     className="space-y-3 rounded-2xl border bg-card p-4"
                 >
+                    <RowSerial number={rowIndex + 1} />
                     <h2 className="font-semibold">
                         <bdi>{record.account}</bdi>
                     </h2>
@@ -128,7 +146,7 @@ export default function FundingReconciliation({
                         {(
                             [
                                 ['date', record.date],
-                                ['balance', record.balance],
+                                ['balance', money(record.balance)],
                                 ['reference', record.reference],
                                 [
                                     'decision_reference',
@@ -216,6 +234,6 @@ export default function FundingReconciliation({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

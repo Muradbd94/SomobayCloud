@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'collection_summary' => 'Contribution summary',
+    'contributions_received' => 'Total contributions received',
+    'contributions_outstanding' => 'Outstanding dues',
+    'contributions_advance' => 'Advance balance',
+    'installments_paid' => 'Installments fully paid',
+    'latest_payment' => 'Latest payment',
+    'no_payments' => 'No posted contribution payments',
     'admission' => 'Admission history',
     'submitted' => 'Application submitted',
     'admission_evidence' => 'Admission evidence',

@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock, Plus, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
@@ -5,7 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
-import { formatPaisa, parseTaka } from '@/lib/money';
+import { formatPaisa, parseTaka, zeroPaisa } from '@/lib/money';
 import { review, store } from '@/routes/opening-balances';
 
 type Status = 'pending' | 'posted' | 'reversed' | 'rejected';
@@ -50,14 +52,17 @@ export default function OpeningBalances({
     accounts,
     batches,
 }: Props) {
-    const { appLocale } = usePage().props;
+    const { appLocale, ui } = usePage().props;
     const money = (paisa: bigint) => formatPaisa(paisa.toString(), appLocale);
     const [rows, setRows] = useState<Row[]>([
         { key: 0, debit: '', credit: '' },
         { key: 1, debit: '', credit: '' },
     ]);
     const total = (side: 'debit' | 'credit') =>
-        rows.reduce((sum, row) => sum + (parseTaka(row[side]) ?? 0n), 0n);
+        rows.reduce(
+            (sum, row) => sum + (parseTaka(row[side]) ?? zeroPaisa),
+            zeroPaisa,
+        );
     const debit = total('debit');
     const credit = total('credit');
     const difference = debit > credit ? debit - credit : credit - debit;
@@ -69,7 +74,7 @@ export default function OpeningBalances({
         );
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -223,7 +228,8 @@ export default function OpeningBalances({
                                     </div>
                                 ))}
                                 <p className="text-sm sm:col-span-3">
-                                    {difference === 0n && debit > 0n
+                                    {difference === zeroPaisa &&
+                                    debit > zeroPaisa
                                         ? copy.balanced
                                         : copy.unbalanced_hint}
                                 </p>
@@ -233,8 +239,8 @@ export default function OpeningBalances({
                                 className="min-h-12"
                                 disabled={
                                     processing ||
-                                    difference !== 0n ||
-                                    debit === 0n
+                                    difference !== zeroPaisa ||
+                                    debit === zeroPaisa
                                 }
                             >
                                 {copy.submit}
@@ -244,7 +250,7 @@ export default function OpeningBalances({
                 </Form>
             )}
             {batches.data.length === 0 && <p>{copy.empty}</p>}
-            {batches.data.map((batch) => {
+            {batches.data.map((batch, rowIndex) => {
                 const Icon = statusIcon[batch.status];
 
                 return (
@@ -252,6 +258,7 @@ export default function OpeningBalances({
                         key={batch.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 <bdi>{batch.evidence}</bdi> · {batch.date}
@@ -281,6 +288,12 @@ export default function OpeningBalances({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-muted-foreground">
+                                        <th
+                                            scope="col"
+                                            className="w-12 px-2 text-start font-normal"
+                                        >
+                                            {ui.table_serial}
+                                        </th>
                                         <th className="py-1 text-start font-normal">
                                             {copy.account}
                                         </th>
@@ -293,11 +306,14 @@ export default function OpeningBalances({
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {batch.lines.map((line) => (
+                                    {batch.lines.map((line, index) => (
                                         <tr
                                             key={line.account}
                                             className="border-t"
                                         >
+                                            <td className="px-2 text-muted-foreground tabular-nums">
+                                                {index + 1}
+                                            </td>
                                             <td className="py-2">
                                                 <bdi>{line.account}</bdi>
                                             </td>
@@ -387,6 +403,6 @@ export default function OpeningBalances({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

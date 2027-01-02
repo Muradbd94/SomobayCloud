@@ -42,6 +42,10 @@ class GovernanceTest extends TestCase
         $this->actingAs($secretary)->post(route('meetings.store'), ['kind' => 'general', 'title' => 'বার্ষিক সাধারণ সভা ২০২৬',
             'scheduled_at' => '2026-12-28T15:00', 'venue' => 'সমিতি কার্যালয়', 'agenda' => "১. হিসাব অনুমোদন\n২. লভ্যাংশ"])->assertRedirect();
         $meeting = (int) DB::table('meetings')->value('id');
+        $edit = ['kind' => 'general', 'title' => 'বার্ষিক সাধারণ সভা ২০২৬',
+            'scheduled_at' => '2026-12-28T16:00', 'venue' => 'সমিতি কার্যালয়', 'agenda' => 'হিসাব অনুমোদন'];
+        $this->patch(route('meetings.update', $meeting), $edit)->assertRedirect();
+        $this->assertDatabaseHas('meetings', ['id' => $meeting, 'scheduled_at' => '2026-12-28 16:00:00']);
 
         $this->actingAs($memberUser)->get(route('portal.home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('meetings.0.title', 'বার্ষিক সাধারণ সভা ২০২৬'));
@@ -55,6 +59,8 @@ class GovernanceTest extends TestCase
 
         $this->post(route('meetings.minutes', $meeting), ['status' => 'held', 'minutes' => ''])->assertSessionHasErrors('minutes');
         $this->post(route('meetings.minutes', $meeting), ['status' => 'held', 'minutes' => 'হিসাব সর্বসম্মতিক্রমে অনুমোদিত।'])->assertRedirect();
+        $this->patch(route('meetings.update', $meeting), $edit)->assertConflict();
+        $this->post(route('meetings.minutes', $meeting), ['status' => 'cancelled'])->assertConflict();
         $this->post(route('meetings.resolution', $meeting), ['text' => '২০২৫-২৬ অর্থবছরের হিসাব অনুমোদিত।', 'for' => '২', 'against' => '০', 'abstain' => '০', 'outcome' => 'passed'])->assertRedirect();
         $this->post(route('meetings.resolution', $meeting), ['text' => 'লভ্যাংশ প্রস্তাব।', 'for' => 0, 'against' => 2, 'abstain' => 0, 'outcome' => 'rejected'])->assertRedirect();
 

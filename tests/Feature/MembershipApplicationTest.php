@@ -43,6 +43,10 @@ class MembershipApplicationTest extends TestCase
             'present_address' => 'Private test address',
         ])->assertRedirect();
         $application = MembershipApplication::query()->sole();
+        $edit = ['name_bn' => $application->name_bn, 'name_en' => 'Updated applicant', 'mobile' => $application->mobile];
+        $this->actingAs($approver)->patch(route('membership-applications.update', $application), $edit)->assertForbidden();
+        $this->actingAs($intake)->patch(route('membership-applications.update', $application), $edit)->assertRedirect();
+        $this->assertSame('Updated applicant', $application->refresh()->name_en);
         $this->assertSame('01800000042', $application->alternate_mobile);
         $this->get(route('membership-applications.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('applications.data.0.present_address')->missing('applications.data.0.alternate_mobile'));
@@ -52,6 +56,8 @@ class MembershipApplicationTest extends TestCase
             'evidence' => UploadedFile::fake()->create('evidence.pdf', 10, 'application/pdf'),
         ])->assertRedirect();
         $document = $application->documents()->sole();
+        $this->patch(route('membership-applications.update', $application), $edit)->assertConflict();
+        $this->delete(route('membership-applications.destroy', $application))->assertConflict();
         Storage::disk('local')->assertExists($document->path);
         $this->post($decision, ['decision' => 'verified'])->assertRedirect();
         $this->post($decision, ['decision' => 'approved'])->assertForbidden();
@@ -213,5 +219,16 @@ class MembershipApplicationTest extends TestCase
             ->where('applications.data.0.status', 'pending')
             ->missing('applications.data.0.national_id')
             ->missing('applications.data.0.national_id_digest'));
+        $this->post(route('membership-applications.withdraw', $application))->assertRedirect();
+        $this->assertSame('withdrawn', $application->refresh()->status);
+        $this->assertDatabaseHas('membership_application_events', [
+            'membership_application_id' => $application->id, 'actor_id' => $staff->id, 'to_status' => 'withdrawn',
+        ]);
+        $this->post(route('membership-applications.withdraw', $application))->assertConflict();
+        $this->delete(route('membership-applications.destroy', $application))->assertConflict();
+        $this->post($url, [...$data, 'national_id' => '1234567890'])->assertRedirect();
+        $draft = MembershipApplication::query()->where('status', 'pending')->sole();
+        $this->delete(route('membership-applications.destroy', $draft))->assertRedirect();
+        $this->assertDatabaseMissing('membership_applications', ['id' => $draft->id]);
     }
 }

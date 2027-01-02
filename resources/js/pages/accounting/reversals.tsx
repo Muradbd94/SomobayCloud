@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -44,7 +46,7 @@ export default function JournalReversals({
     recent,
     requests,
 }: Props) {
-    const { appLocale } = usePage().props;
+    const { appLocale, ui } = usePage().props;
     const status = (approved: boolean | null) =>
         approved === null
             ? { label: copy.pending, Icon: Clock }
@@ -53,7 +55,7 @@ export default function JournalReversals({
               : { label: copy.rejected, Icon: CircleX };
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -120,7 +122,7 @@ export default function JournalReversals({
                 </Form>
             )}
             {requests.data.length === 0 && <p>{copy.empty}</p>}
-            {requests.data.map((request) => {
+            {requests.data.map((request, rowIndex) => {
                 const { label, Icon } = status(request.approved);
 
                 return (
@@ -128,6 +130,7 @@ export default function JournalReversals({
                         key={request.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold break-all">
                                 <bdi>{request.reference}</bdi>
@@ -165,6 +168,12 @@ export default function JournalReversals({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-start text-muted-foreground">
+                                        <th
+                                            scope="col"
+                                            className="w-12 px-2 text-start font-normal"
+                                        >
+                                            {ui.table_serial}
+                                        </th>
                                         <th className="py-1 text-start font-normal">
                                             {copy.account}
                                         </th>
@@ -177,11 +186,14 @@ export default function JournalReversals({
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {request.lines.map((line) => (
+                                    {request.lines.map((line, index) => (
                                         <tr
                                             key={line.account}
                                             className="border-t"
                                         >
+                                            <td className="px-2 text-muted-foreground tabular-nums">
+                                                {index + 1}
+                                            </td>
                                             <td className="py-2">
                                                 <bdi>{line.account}</bdi>
                                             </td>
@@ -277,6 +289,6 @@ export default function JournalReversals({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

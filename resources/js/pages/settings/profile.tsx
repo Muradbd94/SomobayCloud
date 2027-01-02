@@ -50,7 +50,7 @@ export default function Profile(
                     options={{
                         preserveScroll: true,
                     }}
-                    className="space-y-6"
+                    className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2"
                 >
                     {({ processing, errors }) => (
                         <>
@@ -120,7 +120,7 @@ export default function Profile(
                                 )}
                             {/* @end-chisel-email-verification */}
 
-                            <div className="flex items-center gap-4">
+                            <div className="col-span-full flex flex-wrap items-center gap-4">
                                 <Button
                                     disabled={processing}
                                     data-test="update-profile-button"

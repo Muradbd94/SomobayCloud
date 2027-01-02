@@ -1,10 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { CircleHelp, Search } from 'lucide-react';
 import LanguageSwitcher from '@/components/language-switcher';
 import { locale as setLocale } from '@/routes/account-preferences';
 import { index as memberRegister } from '@/routes/member-register';
 import AppLogo from '@/components/app-logo';
-import { dashboard } from '@/routes';
+import { dashboard, help } from '@/routes';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -41,6 +41,15 @@ export function AppSidebarHeader({
                         {ui.member_register}
                     </Link>
                 )}
+                <a
+                    href={help().url}
+                    aria-label={ui.help}
+                    title={ui.help}
+                    className="inline-flex size-12 shrink-0 items-center justify-center gap-2 rounded-xl border bg-card text-sm font-semibold hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring lg:w-auto lg:px-3"
+                >
+                    <CircleHelp className="size-4" aria-hidden />
+                    <span className="hidden lg:inline">{ui.help}</span>
+                </a>
                 <LanguageSwitcher
                     action={setLocale(appLocale === 'bn' ? 'en' : 'bn').url}
                     csrfToken={localeCsrfToken}

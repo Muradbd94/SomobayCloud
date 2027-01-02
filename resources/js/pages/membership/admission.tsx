@@ -1,3 +1,4 @@
+import WorkspacePage from '@/components/workspace-page';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -56,7 +57,7 @@ export default function MemberAdmission({
     const [confirmed, setConfirmed] = useState(false);
 
     return (
-        <div className="mx-auto w-full max-w-2xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <section className="rounded-2xl border bg-card p-4">
@@ -160,7 +161,7 @@ export default function MemberAdmission({
             {receipt === null && blockers.length === 0 && policy !== null && (
                 <Form
                     {...admissionStore.form(member.id)}
-                    className="grid gap-3 rounded-2xl border bg-card p-4"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -169,7 +170,7 @@ export default function MemberAdmission({
                                 name="request_key"
                                 value={requestKey}
                             />
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.date}
                                 <Input
                                     name="date"
@@ -180,7 +181,7 @@ export default function MemberAdmission({
                                     className="min-h-12"
                                 />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.method}
                                 <select
                                     name="method"
@@ -197,7 +198,7 @@ export default function MemberAdmission({
                                     ))}
                                 </select>
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.account}
                                 <select
                                     name="account"
@@ -219,7 +220,7 @@ export default function MemberAdmission({
                                 </select>
                                 <InputError message={errors.account} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.reference}
                                 <Input
                                     name="reference"
@@ -236,7 +237,7 @@ export default function MemberAdmission({
                                 </span>
                                 <InputError message={errors.reference} />
                             </label>
-                            <label className="flex min-h-12 items-center gap-3">
+                            <label className="col-span-full flex min-h-12 items-center gap-3">
                                 <input
                                     type="checkbox"
                                     className="size-5"
@@ -247,14 +248,17 @@ export default function MemberAdmission({
                                 />
                                 {copy.confirm_check}
                             </label>
-                            <InputError message={errors.admission} />
+                            <InputError
+                                className="col-span-full"
+                                message={errors.admission}
+                            />
                             <Button
-                                className="min-h-12"
+                                className="col-span-full min-h-12 justify-self-start"
                                 disabled={processing || !confirmed}
                             >
                                 {copy.confirm} · {money(policy.total)}
                             </Button>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="col-span-full text-sm text-muted-foreground">
                                 {copy.retry_hint}
                             </p>
                         </>
@@ -265,6 +269,6 @@ export default function MemberAdmission({
             <Button variant="outline" className="min-h-12" asChild>
                 <Link href={show(member.id)}>{copy.back}</Link>
             </Button>
-        </div>
+        </WorkspacePage>
     );
 }

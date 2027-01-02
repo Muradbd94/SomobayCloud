@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -33,7 +35,7 @@ export default function ReconciliationIndex({
     const { appLocale } = usePage().props;
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -125,7 +127,7 @@ export default function ReconciliationIndex({
             <h2 className="font-semibold">{copy.statements}</h2>
             {statements.length === 0 && <p>{copy.empty}</p>}
             <ul className="divide-y rounded-2xl border bg-card">
-                {statements.map((statement) => {
+                {statements.map((statement, rowIndex) => {
                     const [label, Icon] =
                         statement.approved === null
                             ? [copy.pending, Clock]
@@ -138,6 +140,7 @@ export default function ReconciliationIndex({
                             key={statement.id}
                             className="flex flex-wrap items-center justify-between gap-2 p-3"
                         >
+                            <RowSerial number={rowIndex + 1} />
                             <span>
                                 {statement.account} · {statement.date} ·{' '}
                                 <bdi>{statement.reference}</bdi> ·{' '}
@@ -162,6 +165,6 @@ export default function ReconciliationIndex({
                     );
                 })}
             </ul>
-        </div>
+        </WorkspacePage>
     );
 }

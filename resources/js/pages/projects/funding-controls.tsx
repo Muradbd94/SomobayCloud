@@ -1,4 +1,7 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { formatPaisa } from '@/lib/money';
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -39,22 +42,26 @@ export default function FundingControls({
     projects,
     records,
 }: Props) {
+    const { appLocale } = usePage().props;
+    const money = (value: string | number) =>
+        formatPaisa(String(value), appLocale);
+
     const [kind, setKind] = useState<'cash' | 'project'>('cash');
     const options = kind === 'cash' ? accounts : projects;
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             {canSubmit && (
                 <Form
                     {...store.form()}
                     resetOnSuccess={['restricted', 'committed', 'evidence']}
-                    className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.kind}
                                 <select
                                     name="kind"
@@ -74,7 +81,7 @@ export default function FundingControls({
                                     </option>
                                 </select>
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.scope}
                                 <select
                                     name="scope"
@@ -104,19 +111,27 @@ export default function FundingControls({
                                     'evidence',
                                 ] as const
                             ).map((field) => (
-                                <label key={field} className="grid gap-1">
+                                <label
+                                    key={field}
+                                    className="grid min-w-0 content-start gap-1"
+                                >
                                     {field === 'committed' && kind === 'project'
                                         ? copy.budget_committed
                                         : copy[field]}
                                     <Input
-                                        name={field}
+                                        name={
+                                            field === 'restricted' ||
+                                            field === 'committed'
+                                                ? `taka[${field}]`
+                                                : field
+                                        }
                                         type={
                                             field === 'date' ? 'date' : 'text'
                                         }
                                         inputMode={
                                             field === 'restricted' ||
                                             field === 'committed'
-                                                ? 'numeric'
+                                                ? 'decimal'
                                                 : undefined
                                         }
                                         maxLength={
@@ -130,7 +145,7 @@ export default function FundingControls({
                                 </label>
                             ))}
                             <Button
-                                className="w-fit"
+                                className="col-span-full w-fit justify-self-start"
                                 disabled={processing || options.length === 0}
                             >
                                 {copy.submit}
@@ -140,11 +155,12 @@ export default function FundingControls({
                 </Form>
             )}
             {records.data.length === 0 && <p>{copy.empty}</p>}
-            {records.data.map((record) => (
+            {records.data.map((record, rowIndex) => (
                 <section
                     key={record.id}
                     className="space-y-3 rounded-2xl border bg-card p-4"
                 >
+                    <RowSerial number={rowIndex + 1} />
                     <h2 className="font-semibold">
                         <bdi>{record.name}</bdi> · {copy[record.kind]}
                     </h2>
@@ -166,14 +182,14 @@ export default function FundingControls({
                                 [
                                     'restricted',
                                     record.kind === 'cash'
-                                        ? record.restricted
+                                        ? money(record.restricted)
                                         : null,
                                 ],
                                 [
                                     record.kind === 'cash'
                                         ? 'committed'
                                         : 'budget_committed',
-                                    record.committed,
+                                    money(record.committed),
                                 ],
                                 ['evidence', record.evidence],
                                 ['decision', record.decision],
@@ -256,6 +272,6 @@ export default function FundingControls({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

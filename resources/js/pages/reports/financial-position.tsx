@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,7 +43,7 @@ export default function FinancialPosition({
     trialTotals,
     sheet,
 }: Props) {
-    const { appLocale } = usePage().props;
+    const { appLocale, ui } = usePage().props;
     const money = (paisa: string) =>
         paisa.startsWith('-')
             ? `(${formatPaisa(paisa.slice(1), appLocale)})`
@@ -56,11 +58,12 @@ export default function FinancialPosition({
         <section className="rounded-2xl border bg-card p-4">
             <h3 className="mb-2 font-semibold">{title}</h3>
             <ul className="divide-y text-sm">
-                {rows.map((row) => (
+                {rows.map((row, rowIndex) => (
                     <li
                         key={row.code}
                         className="flex justify-between gap-3 py-2"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <span>
                             <span className="font-mono tabular-nums">
                                 {row.code}
@@ -87,7 +90,7 @@ export default function FinancialPosition({
     );
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -160,6 +163,12 @@ export default function FinancialPosition({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-muted-foreground">
+                                <th
+                                    scope="col"
+                                    className="w-12 px-2 text-start font-normal"
+                                >
+                                    {ui.table_serial}
+                                </th>
                                 <th className="p-2 text-start font-normal">
                                     {copy.account}
                                 </th>
@@ -172,8 +181,11 @@ export default function FinancialPosition({
                             </tr>
                         </thead>
                         <tbody>
-                            {trial.map((row) => (
+                            {trial.map((row, index) => (
                                 <tr key={row.code} className="border-t">
+                                    <td className="px-2 text-muted-foreground tabular-nums">
+                                        {index + 1}
+                                    </td>
                                     <td className="p-2">
                                         <span className="font-mono tabular-nums">
                                             {row.code}
@@ -191,7 +203,9 @@ export default function FinancialPosition({
                         </tbody>
                         <tfoot>
                             <tr className="border-t-2 font-semibold">
-                                <td className="p-2">{copy.total}</td>
+                                <td className="p-2" colSpan={2}>
+                                    {copy.total}
+                                </td>
                                 <td className="p-2 text-end tabular-nums">
                                     {money(trialTotals.debit)}
                                 </td>
@@ -203,6 +217,6 @@ export default function FinancialPosition({
                     </table>
                 </div>
             )}
-        </div>
+        </WorkspacePage>
     );
 }

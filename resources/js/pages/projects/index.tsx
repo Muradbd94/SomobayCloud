@@ -1,8 +1,11 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import WorkspacePageHeader from '@/components/workspace-page-header';
+import { formatPaisa } from '@/lib/money';
 import { propose, review, store } from '@/routes/investment-projects';
 
 type Props = {
@@ -25,8 +28,9 @@ type Props = {
 };
 
 export default function Projects({ copy, projects, canManage }: Props) {
+    const { appLocale } = usePage().props;
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             {canManage && (
@@ -56,21 +60,25 @@ export default function Projects({ copy, projects, canManage }: Props) {
             ) : (
                 <ul className="divide-y rounded-2xl border bg-card">
                     {projects.data.map(
-                        ({
-                            id,
-                            name,
-                            proposal_id,
-                            status,
-                            budget_paisa,
-                            risk_summary,
-                            resolution_reference,
-                            canReview,
-                        }) => (
+                        (
+                            {
+                                id,
+                                name,
+                                proposal_id,
+                                status,
+                                budget_paisa,
+                                risk_summary,
+                                resolution_reference,
+                                canReview,
+                            },
+                            rowIndex,
+                        ) => (
                             <li
                                 key={id}
                                 className="p-4 font-medium break-words"
                             >
                                 <h2>
+                                    <RowSerial number={rowIndex + 1} />
                                     <bdi>{name}</bdi>
                                 </h2>
                                 {status && (
@@ -80,7 +88,13 @@ export default function Projects({ copy, projects, canManage }: Props) {
                                 )}
                                 {budget_paisa && (
                                     <p>
-                                        {copy.budget}: <bdi>{budget_paisa}</bdi>
+                                        {copy.budget}:{' '}
+                                        <bdi>
+                                            {formatPaisa(
+                                                budget_paisa,
+                                                appLocale,
+                                            )}
+                                        </bdi>
                                     </p>
                                 )}
                                 {risk_summary && (
@@ -106,8 +120,8 @@ export default function Projects({ copy, projects, canManage }: Props) {
                                                     <label>
                                                         {copy.budget}
                                                         <Input
-                                                            name="budget_paisa"
-                                                            inputMode="numeric"
+                                                            name="taka[budget_paisa]"
+                                                            inputMode="decimal"
                                                             required
                                                         />
                                                         <InputError
@@ -219,6 +233,6 @@ export default function Projects({ copy, projects, canManage }: Props) {
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

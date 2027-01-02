@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import {
     CircleAlert,
@@ -45,7 +47,7 @@ export default function MemberImport({
     rows,
 }: Props) {
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -86,7 +88,7 @@ export default function MemberImport({
             )}
             <h2 className="font-semibold">{copy.batches}</h2>
             {batches.length === 0 && <p>{copy.empty}</p>}
-            {batches.map((batch) => {
+            {batches.map((batch, rowIndex) => {
                 const [label, Icon] =
                     batch.approved === null
                         ? [copy.pending, Clock]
@@ -99,6 +101,7 @@ export default function MemberImport({
                         key={batch.id}
                         className="space-y-2 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-semibold">
                                 <bdi>{batch.file}</bdi>
@@ -175,8 +178,9 @@ export default function MemberImport({
                         )}
                         {selected === batch.id && (
                             <ul className="divide-y rounded-xl border text-sm">
-                                {rows.map((row) => (
+                                {rows.map((row, rowIndex) => (
                                     <li key={row.row} className="space-y-1 p-2">
+                                        <RowSerial number={rowIndex + 1} />
                                         <p className="flex flex-wrap items-center gap-2">
                                             {row.errors.length > 0 ? (
                                                 <CircleAlert
@@ -213,6 +217,6 @@ export default function MemberImport({
                     </section>
                 );
             })}
-        </div>
+        </WorkspacePage>
     );
 }

@@ -81,6 +81,34 @@ class ContributionCollectionTest extends TestCase
         $settings->decide($this->society, $this->president, $id, true, 'Approved');
     }
 
+    public function test_payment_dates_and_installment_due_dates_are_independent(): void
+    {
+        $this->policy(10_000);
+        $member = $this->member(1, '2026-12-01');
+        $this->generate(['2026-12']);
+        $this->assertSame(['pending', 100_000], $this->due($member, '2026-12-01', '2026-12-10'));
+        $this->assertSame(['overdue', 100_000], $this->due($member, '2026-12-01', '2026-12-11'));
+
+        $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
+        $this->get(route('collect-payment'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('membership/register')->where('collecting', true)->where('status', 'active'));
+        $url = route('member-register.contributions-store', $member);
+        $payment = ['account' => $this->accounts['1100'], 'method' => 'cash', 'amount' => '500'];
+        $this->post($url, $payment + ['date' => '2026-12-21', 'request_key' => (string) Str::uuid()])
+            ->assertSessionHasErrors(['date' => __('member-contributions.errors.future')]);
+        $this->post($url, [...$payment, 'method' => 'bkash', 'date' => '2026-12-05', 'request_key' => (string) Str::uuid()])
+            ->assertSessionHasErrors(['reference' => __('member-contributions.errors.reference')]);
+        $this->assertDatabaseCount('receipts', 0);
+
+        foreach (['2026-12-05', '2026-12-20'] as $date) {
+            $this->post($url, $payment + ['date' => $date, 'request_key' => (string) Str::uuid()])->assertRedirect();
+            $this->assertDatabaseHas('receipts', ['member_id' => $member->id, 'effective_on' => $date, 'amount_paisa' => 50_000]);
+        }
+        $this->assertSame(['paid', 0], $this->due($member, '2026-12-01', '2026-12-20'));
+        $this->get($url)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('postedReceipt.amount', '50000')->has('postedReceipt.printUrl'));
+    }
+
     public function test_thirty_members_six_months_of_share_contributions_reconcile(): void
     {
         $this->policy(10_000);
@@ -183,11 +211,18 @@ class ContributionCollectionTest extends TestCase
             'date' => '2026-12-20', 'amount' => '১,০০০', 'account' => $this->accounts['1100'], 'method' => 'cash', 'request_key' => (string) Str::uuid(),
         ])->assertRedirect(route('member-register.contributions', $member));
         $this->get(route('member-register.contributions', $member))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('dues.0.status', 'paid')->where('receipts.0.amount', '100000'));
+            ->where('dues.0.status', 'paid')->where('receipts.0.amount', '100000')
+            ->where('receipts.0.viewUrl', route('receipts.show', DB::table('receipts')->value('id'))));
+        $this->get(route('member-register.show', $member))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('collectionSummary.received', '100000')
+            ->where('collectionSummary.paidInstallments', 1)
+            ->where('collectionSummary.latest.date', '2026-12-20'));
         $this->post(route('member-register.contributions-store', $member), [
             'date' => '2026-12-20', 'amount' => 'abc', 'account' => $this->accounts['1100'], 'method' => 'cash', 'request_key' => (string) Str::uuid(),
         ])->assertSessionHasErrors(['amount' => __('member-contributions.errors.amount')]);
         $receipt = (int) DB::table('receipts')->value('id');
+        $this->get(route('receipts.show', $receipt))->assertOk()->assertSee(__('receipt.preview'));
+        $this->assertDatabaseMissing('receipt_prints', ['receipt_id' => $receipt]);
         $this->get(route('receipts.print', $receipt))->assertOk()->assertSee('ডিসেম্বর ২০২৬ মাসের চাঁদা')->assertSee('মাসিক চাঁদা')->assertSee('এক হাজার টাকা মাত্র');
         $this->actingAs(User::factory()->create())->get(route('member-register.contributions', $member))->assertForbidden();
     }
@@ -333,7 +368,8 @@ class ContributionCollectionTest extends TestCase
         $this->actingAs($this->treasurer)->withSession(['auth.password_confirmed_at' => now()->timestamp])
             ->get(route('collector-register.index', ['date' => '2026-12-20', 'account' => $this->accounts['1100'], 'collector' => $this->president->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component('collections/register')
-                ->where('filters.collector', $this->treasurer->id)->where('summary.closing', '50000')->where('canHandOver', true)->has('receipts', 3));
+                ->where('filters.collector', $this->treasurer->id)->where('summary.closing', '50000')->where('canHandOver', true)
+                ->has('receipts.data', 3)->where('receipts.data.0.date', '2026-12-20'));
         $this->post(route('collector-register.store'), ['from' => $this->accounts['1100'], 'to' => $main, 'amount' => '৫০০', 'date' => '2026-12-20'])
             ->assertRedirect();
         $this->actingAs($this->president)->get(route('collector-register.index'))
@@ -356,6 +392,8 @@ class ContributionCollectionTest extends TestCase
         $this->actingAs($aliceUser)->get(route('portal.home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('portal/home')->where('member.number', $alice->member_number)->where('balances.share', '100000')
             ->where('outstanding', '0')->has('receipts', 1)->where('receipts.0.id', $aliceReceipt['receipt_id']));
+        $this->get(route('portal.section', 'receipts'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section', 'receipts')->has('receipts', 1)->where('receipts.0.id', $aliceReceipt['receipt_id']));
         $this->get(route('portal.receipt', $aliceReceipt['receipt_id']))->assertOk()->assertSee($alice->member_number);
         $this->get(route('portal.receipt', $bobReceipt['receipt_id']))->assertNotFound();
         $this->get(route('portal.passbook'))->assertOk()->assertSee($alice->member_number)->assertDontSee($bob->member_number);

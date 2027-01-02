@@ -44,9 +44,10 @@ class MemberContributionController extends Controller
         $application = $member->application;
         $canPrint = $request->user()->hasPermission(ReceiptPrintController::PERMISSION);
         $canReverse = $request->user()->hasPermission(ReverseReceipt::REQUEST);
+        $posted = $request->session()->get('posted_contribution');
 
         return Inertia::render('membership/contributions', [
-            'copy' => [...__('member-contributions'), 'methods' => __('member-admission.methods'), 'print' => __('receipt.view'),
+            'copy' => [...__('member-contributions'), 'methods' => __('member-admission.methods'), 'print' => __('receipt.print'),
                 'reversed' => __('receipt-reversals.approved'), 'request_reversal' => __('receipt-reversals.submit')],
             'member' => [
                 'id' => $member->getKey(),
@@ -73,10 +74,14 @@ class MemberContributionController extends Controller
                 ->orderByDesc('id')->limit(10)->get()->map(fn (stdClass $receipt): array => [
                     'id' => $receipt->id, 'number' => $receipt->receipt_number, 'date' => $receipt->effective_on,
                     'amount' => (string) $receipt->amount_paisa, 'printUrl' => $canPrint ? route('receipts.print', $receipt->id) : null,
+                    'viewUrl' => $canPrint ? route('receipts.show', $receipt->id) : null,
                     'reversed' => $receipt->reversed_at !== null,
                     'reverseUrl' => $canReverse && $receipt->reversed_at === null ? route('receipt-reversals.index', ['receipt' => $receipt->receipt_number]) : null,
                 ]),
             'today' => $today->toDateString(),
+            'postedReceipt' => is_array($posted) && $posted['member'] === $member->getKey()
+                ? ['number' => $posted['number'], 'amount' => $posted['amount'],
+                    'printUrl' => $canPrint ? route('receipts.print', $posted['id']) : null] : null,
             'requestKey' => (string) Str::uuid(),
         ]);
     }
@@ -84,21 +89,34 @@ class MemberContributionController extends Controller
     public function store(Request $request, Member $member, CollectContribution $collector): RedirectResponse
     {
         $data = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d'],
+            'date' => ['bail', 'required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'amount' => ['required', 'string', 'max:20'],
             'account' => ['required', 'integer', 'min:1'],
             'method' => ['required', Rule::in(CollectAdmission::METHODS)],
             'reference' => ['nullable', 'required_unless:method,cash', 'string', 'max:255'],
             'request_key' => ['required', 'string', 'regex:/\A[A-Za-z0-9-]{16,64}\z/'],
+        ], [
+            'date.required' => __('member-contributions.errors.date'),
+            'date.date_format' => __('member-contributions.errors.date'),
+            'date.before_or_equal' => __('member-contributions.errors.future'),
+            'amount.*' => __('member-contributions.errors.amount'),
+            'account.*' => __('member-contributions.errors.cash_account'),
+            'method.*' => __('member-contributions.errors.method'),
+            'reference.required_unless' => __('member-contributions.errors.reference'),
+            'reference.max' => __('member-contributions.errors.reference_length'),
+            'request_key.*' => __('member-contributions.errors.stale'),
         ]);
         $amount = Money::parseTaka($data['amount']);
         if ($amount === null || $amount === 0) {
             throw ValidationException::withMessages(['amount' => __('member-contributions.errors.amount')]);
         }
-        $this->attempt(fn () => $collector->collect($this->society($member), $request->user(), $member, CarbonImmutable::parse($data['date']),
+        $receipt = $this->attempt(fn () => $collector->collect($this->society($member), $request->user(), $member, CarbonImmutable::parse($data['date']),
             (int) $data['account'], $data['method'], $data['reference'] ?? null, $amount, $data['request_key']));
 
-        return to_route('member-register.contributions', $member);
+        return to_route('member-register.contributions', $member)->with('posted_contribution', [
+            'member' => $member->getKey(), 'number' => $receipt['receipt_number'],
+            'id' => $receipt['receipt_id'], 'amount' => (string) $amount,
+        ]);
     }
 
     public function applyAdvance(Request $request, Member $member, CollectContribution $collector): RedirectResponse
@@ -109,10 +127,16 @@ class MemberContributionController extends Controller
         return to_route('member-register.contributions', $member);
     }
 
-    private function attempt(callable $callback): void
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $callback
+     * @return T
+     */
+    private function attempt(callable $callback): mixed
     {
         try {
-            $callback();
+            return $callback();
         } catch (DomainException $error) {
             throw ValidationException::withMessages(['collection' => __('member-contributions.errors.'.(self::ERRORS[$error->getMessage()] ?? 'stale'))]);
         }

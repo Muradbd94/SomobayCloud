@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock, Undo2 } from 'lucide-react';
 import { useState } from 'react';
@@ -80,7 +82,7 @@ export default function FinanceVouchers({
     const cashAccounts = accounts.filter((account) => account.cash);
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -93,11 +95,11 @@ export default function FinanceVouchers({
                         'party',
                         'document',
                     ]}
-                    className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2"
+                    className="grid items-start gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 @lg:grid-cols-2 @4xl:grid-cols-3"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <label className="grid gap-1 sm:col-span-2">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.kind}
                                 <select
                                     name="kind"
@@ -120,7 +122,7 @@ export default function FinanceVouchers({
                                     ))}
                                 </select>
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.counter[kind]}
                                 <select
                                     name="counter"
@@ -145,7 +147,7 @@ export default function FinanceVouchers({
                                 </select>
                                 <InputError message={errors.counter} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.cash[kind]}
                                 <select
                                     name="cash"
@@ -168,7 +170,7 @@ export default function FinanceVouchers({
                                 </select>
                                 <InputError message={errors.cash} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.date}
                                 <Input
                                     name="date"
@@ -179,7 +181,7 @@ export default function FinanceVouchers({
                                     className="min-h-12"
                                 />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.amount}
                                 <Input
                                     name="amount"
@@ -190,7 +192,7 @@ export default function FinanceVouchers({
                                 />
                                 <InputError message={errors.amount} />
                             </label>
-                            <label className="grid gap-1 sm:col-span-2">
+                            <label className="col-span-full grid min-w-0 content-start gap-1">
                                 {copy.description}
                                 <Input
                                     name="description"
@@ -200,7 +202,7 @@ export default function FinanceVouchers({
                                 />
                                 <InputError message={errors.description} />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.party}
                                 <Input
                                     name="party"
@@ -208,7 +210,7 @@ export default function FinanceVouchers({
                                     className="min-h-12"
                                 />
                             </label>
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.document}
                                 <Input
                                     name="document"
@@ -217,7 +219,7 @@ export default function FinanceVouchers({
                                 />
                             </label>
                             {kind !== 'contra' && projects.length > 0 && (
-                                <label className="grid gap-1 sm:col-span-2">
+                                <label className="grid min-w-0 content-start gap-1">
                                     {copy.project}
                                     <select
                                         name="project"
@@ -239,7 +241,7 @@ export default function FinanceVouchers({
                                 </label>
                             )}
                             <Button
-                                className="min-h-12 w-fit"
+                                className="col-span-full min-h-12 w-fit justify-self-start"
                                 disabled={processing}
                             >
                                 {copy.submit}
@@ -249,7 +251,7 @@ export default function FinanceVouchers({
                 </Form>
             )}
             {vouchers.data.length === 0 && <p>{copy.empty}</p>}
-            {vouchers.data.map((voucher) => {
+            {vouchers.data.map((voucher, rowIndex) => {
                 const Icon = statusIcon[voucher.status];
 
                 return (
@@ -257,6 +259,7 @@ export default function FinanceVouchers({
                         key={voucher.id}
                         className="space-y-2 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 {copy.short[voucher.kind]} ·{' '}
@@ -376,6 +379,6 @@ export default function FinanceVouchers({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

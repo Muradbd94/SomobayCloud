@@ -2,6 +2,8 @@
 
 return [
     'title' => 'Member account access',
+    'manage' => 'Manage access',
+    'search' => 'Search by the start of a name or member ID',
     'active' => 'Active',
     'suspended' => 'Suspended',
     'choose' => 'Choose an action',

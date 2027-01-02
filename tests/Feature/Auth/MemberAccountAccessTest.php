@@ -74,6 +74,12 @@ class MemberAccountAccessTest extends TestCase
                 ->component('member-account-access/index')
                 ->has('accounts.data', 1)
                 ->where('accounts.data.0.id', $member->id));
+        $this->get(route('member-account-access.index', ['q' => $member->name, 'status' => 'active']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.data', 1)->where('accounts.data.0.id', $member->id));
+        $this->get(route('member-account-access.index', ['q' => '%', 'status' => 'active']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.data', 0));
+        $this->get(route('member-account-access.index', ['status' => 'suspended']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('accounts.data', 0));
         foreach ([$privileged, $operator] as $protected) {
             $this->postJson(route('member-account-access.update', $protected), ['action' => 'suspend'])->assertForbidden();
         }

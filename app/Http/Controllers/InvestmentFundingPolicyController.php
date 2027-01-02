@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\InvestmentFundingPolicy;
 use App\Models\Society;
+use App\Support\TakaInput;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +40,8 @@ class InvestmentFundingPolicyController extends Controller
 
     public function store(Request $request, InvestmentFundingPolicy $policies): RedirectResponse
     {
+        TakaInput::normalize($request, ['reserve_paisa']);
+
         $data = $request->validate([
             'effective_on' => ['required', 'date_format:Y-m-d'],
             'reserve_paisa' => ['required', 'integer', 'min:0'],

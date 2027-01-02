@@ -1,3 +1,4 @@
+import WorkspacePage from '@/components/workspace-page';
 import { Head } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
@@ -67,7 +68,7 @@ export default function ProvisionAccount({ copy, csrfToken, roles }: Props) {
     }
 
     return (
-        <div className="mx-auto w-full max-w-lg space-y-4 p-4 sm:p-6">
+        <WorkspacePage>
             <Head title={copy.title} />
             <h1 className="text-2xl font-semibold">{copy.title}</h1>
             {error && (
@@ -91,11 +92,14 @@ export default function ProvisionAccount({ copy, csrfToken, roles }: Props) {
                 </section>
             )}
             <form
-                className="space-y-4"
+                className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2 @4xl:grid-cols-3"
                 onSubmit={(event) => void submit(event)}
             >
                 {fields.map(({ name, type, autoComplete }) => (
-                    <label key={name} className="grid gap-1 text-sm">
+                    <label
+                        key={name}
+                        className="grid min-w-0 content-start gap-1 text-sm"
+                    >
                         {copy[name]}
                         <Input
                             name={name}
@@ -107,11 +111,14 @@ export default function ProvisionAccount({ copy, csrfToken, roles }: Props) {
                         <InputError message={errors[name]?.[0]} />
                     </label>
                 ))}
-                <p className="text-sm text-muted-foreground">
+                <p className="col-span-full text-sm text-muted-foreground">
                     {copy.identifier_help}
                 </p>
-                <InputError message={errors.identity?.[0]} />
-                <label className="grid gap-1 text-sm">
+                <InputError
+                    className="col-span-full"
+                    message={errors.identity?.[0]}
+                />
+                <label className="grid min-w-0 content-start gap-1 text-sm">
                     {copy.role}
                     <select
                         name="role_id"
@@ -130,7 +137,7 @@ export default function ProvisionAccount({ copy, csrfToken, roles }: Props) {
                     </select>
                     <InputError message={errors.role_id?.[0]} />
                 </label>
-                <label className="flex min-h-12 items-center gap-2 text-sm">
+                <label className="col-span-full flex min-h-12 items-center gap-2 text-sm">
                     <input
                         type="checkbox"
                         name="identity_verified"
@@ -139,11 +146,17 @@ export default function ProvisionAccount({ copy, csrfToken, roles }: Props) {
                     />
                     {copy.identity_verified}
                 </label>
-                <InputError message={errors.identity_verified?.[0]} />
-                <Button className="min-h-12" disabled={processing}>
+                <InputError
+                    className="col-span-full"
+                    message={errors.identity_verified?.[0]}
+                />
+                <Button
+                    className="col-span-full min-h-12 justify-self-start"
+                    disabled={processing}
+                >
                     {copy.create}
                 </Button>
             </form>
-        </div>
+        </WorkspacePage>
     );
 }

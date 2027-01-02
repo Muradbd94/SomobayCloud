@@ -44,10 +44,12 @@
 <body>
     <nav aria-label="{{ __('receipt.paper') }}">
         <a href="{{ $backUrl }}">{{ __('receipt.back') }}</a>
-        @foreach ($papers as $option)
-            <a href="?paper={{ $option }}" @if ($option === $paper) aria-current="true" @endif>{{ __('receipt.papers.'.$option) }}</a>
-        @endforeach
-        <button type="button" onclick="window.print()">{{ __('receipt.print') }}</button>
+        @unless ($preview)
+            @foreach ($papers as $option)
+                <a href="?paper={{ $option }}" @if ($option === $paper) aria-current="true" @endif>{{ __('receipt.papers.'.$option) }}</a>
+            @endforeach
+            <button type="button" onclick="window.print()">{{ __('receipt.print') }}</button>
+        @endunless
     </nav>
     <article class="receipt">
         <header>
@@ -65,6 +67,9 @@
             </div>
         </header>
         <h2>{{ __('receipt.title') }}</h2>
+        @if ($preview)
+            <p class="reversed">{{ __('receipt.preview') }}</p>
+        @endif
         @if ($reversed)
             <p class="reversed" role="status">{{ __('receipt.reversed') }}</p>
         @endif
@@ -79,13 +84,14 @@
             <dt>{{ __('receipt.category') }}</dt><dd>{{ $category }}</dd>
         </dl>
         <table>
+            <thead><tr><th scope="col">{{ __('interface.table_serial') }}</th><th colspan="2"><span>{{ __('receipt.category') }}</span></th></tr></thead>
             <tbody>
                 @foreach ($lines as [$label, $amount])
-                    <tr><td>{{ $label }}</td><td>{{ $amount }}</td></tr>
+                    <tr><td>{{ $loop->iteration }}</td><td>{{ $label }}</td><td>{{ $amount }}</td></tr>
                 @endforeach
             </tbody>
             <tfoot>
-                <tr><td>{{ __('receipt.total') }}</td><td>{{ $total }}</td></tr>
+                <tr><td colspan="2">{{ __('receipt.total') }}</td><td>{{ $total }}</td></tr>
             </tfoot>
         </table>
         <p class="words"><strong>{{ __('receipt.in_words') }}:</strong> {{ $words }}</p>

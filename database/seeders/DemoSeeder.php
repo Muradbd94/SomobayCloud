@@ -36,11 +36,27 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('The demo seeder must never run in production.');
+        if (! app()->environment('local', 'testing')) {
+            throw new RuntimeException('The demo seeder requires a local or testing environment.');
         }
+
+        DB::transaction(function (): void {
+            $this->seedSociety();
+            $this->call(DemoPortalSeeder::class);
+        });
+
+        if ($this->command !== null) {
+            $this->command->warn('Fictional demo data created. Demo staff passwords (shown once, change after sign-in):');
+            foreach ($this->credentials as $email => $password) {
+                $this->command->line("  {$email}  {$password}");
+            }
+        }
+    }
+
+    private function seedSociety(): void
+    {
         $this->call(DatabaseSeeder::class);
-        $society = Society::query()->where('code', 'kalinagar')->firstOrFail();
+        $society = Society::query()->where('code', 'kalinagar')->lockForUpdate()->firstOrFail();
         if (DB::table('members')->where('society_id', $society->id)->exists() || DB::table('journal_entries')->where('society_id', $society->id)->exists()) {
             throw new RuntimeException('The demo seeder needs an empty society. Use a fresh local database.');
         }
@@ -73,6 +89,7 @@ class DemoSeeder extends Seeder
         ]);
 
         $members = [];
+        $memberRole = Role::query()->where('code', 'member')->firstOrFail();
         foreach (range(1, 30) as $i) {
             $application = DB::table('membership_applications')->insertGetId([
                 'society_id' => $society->id, 'submitted_by' => $treasurer->id, 'name_bn' => 'ডেমো সদস্য '.$i, 'name_en' => 'Demo Member '.$i,
@@ -83,6 +100,14 @@ class DemoSeeder extends Seeder
                 'society_id' => $society->id, 'membership_application_id' => $application, 'member_number' => 'KPS-'.$application,
                 'status' => 'active', 'contribution_start_month' => $first->toDateString(),
             ]);
+            $user = User::query()->forceCreate([
+                'name' => 'Demo Member '.$i,
+                'email' => sprintf('demo.member%02d@example.test', $i),
+                'email_verified_at' => now(),
+                'member_number' => $members[$i]->member_number,
+                'password' => Hash::make(Str::password(32)),
+            ]);
+            $user->roles()->attach($memberRole);
         }
 
         $generator = app(GenerateContributionObligations::class);
@@ -130,13 +155,6 @@ class DemoSeeder extends Seeder
             $post('receipt', '4300', '1100', 250_000 * ($index + 1), 'Demo: project sales', $project, $today);
         }
         $post('payment', '5200', '1100', 80_000, 'Demo: office rent', null, $today);
-
-        if (app()->runningInConsole() && $this->command !== null) {
-            $this->command->warn('Fictional demo data created. Demo staff passwords (shown once, change after sign-in):');
-            foreach ($this->credentials as $email => $password) {
-                $this->command->line("  {$email}  {$password}");
-            }
-        }
     }
 
     private function staff(string $email, string $name, string $role): User

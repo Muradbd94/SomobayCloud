@@ -14,7 +14,7 @@ cp .env.example .env            # set APP_URL, DB_*, mail and APP_ENV=production
 php artisan key:generate
 php artisan migrate --force
 php artisan db:seed --force     # roles, permissions and the unverified society record only: no accounts, grants or balances
-npm ci && npm run build
+npm ci && npm run build:ssr
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
@@ -26,6 +26,8 @@ php artisan somobay:local-role-admin admin@example.org [--enable-settings] [--en
 ```
 
 Grant every other permission through the Role access page. Grant `accounts.view-as` only to a small number of trusted people. See docs/SECURITY.md.
+
+Run `php artisan inertia:start-ssr` under a supervisor to serve initial HTML for Inertia pages. The renderer listens on the loopback address configured in `config/inertia.php`. Restart it after deploying a new SSR bundle and check it with `php artisan inertia:check-ssr`.
 
 ## Scheduler and queue
 
@@ -60,7 +62,7 @@ php artisan migrate:fresh --seed
 php artisan db:seed --class=DemoSeeder
 ```
 
-This creates 30 fictional members, six months of contributions (full, partial, advance and overdue), three projects with tagged income and expenses, a reversed receipt and a cash handover. Every entry is posted through the real workflows. It prints one-time random passwords for two demo staff accounts. The seeder refuses to run in production or on a society that already has members or journals.
+This creates 30 fictional members with linked accounts for View As, six months of contributions (full, partial, advance and overdue), three projects with tagged income and expenses, a reversed receipt, a cash handover, and sample notices and a meeting. Financial entries are posted through the real workflows. It prints one-time random passwords for two demo staff accounts. Run it only in a local or testing environment on a society without members or journals.
 
 ## Historical contribution preview
 

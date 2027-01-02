@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'cancel_meeting' => 'Cancel meeting',
+    'confirm_cancel_meeting' => 'Cancel this meeting? It will remain in the meeting history.',
     'title' => 'Meetings and resolutions',
     'intro' => 'Record meetings, attendance, minutes and resolutions. Quorum and voting rules follow the approved bylaws; this record does not replace the statutory process.',
     'kind' => 'Meeting type',

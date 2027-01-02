@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'preview' => 'Receipt preview',
     'title' => 'Money receipt',
     'back' => 'Back',
     'print' => 'Print',

@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { Eye, LogOut, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -10,6 +10,7 @@ import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
+import { index as viewAs } from '@/routes/view-as';
 import type { User } from '@/types';
 
 type Props = {
@@ -18,7 +19,7 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
-    const { ui } = usePage().props;
+    const { ui, viewAsLabel } = usePage().props;
 
     const handleLogout = () => {
         cleanup();
@@ -45,6 +46,14 @@ export function UserMenuContent({ user }: Props) {
                         {ui.settings}
                     </Link>
                 </DropdownMenuItem>
+                {viewAsLabel && (
+                    <DropdownMenuItem asChild>
+                        <Link href={viewAs()} onClick={cleanup}>
+                            <Eye className="mr-2" />
+                            {viewAsLabel}
+                        </Link>
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

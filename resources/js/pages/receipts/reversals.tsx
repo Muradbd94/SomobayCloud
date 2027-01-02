@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -50,7 +52,7 @@ export default function ReceiptReversals({
     const { appLocale } = usePage().props;
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -106,7 +108,7 @@ export default function ReceiptReversals({
                 </Form>
             )}
             {requests.data.length === 0 && <p>{copy.empty}</p>}
-            {requests.data.map((request) => {
+            {requests.data.map((request, rowIndex) => {
                 const [label, Icon] =
                     request.approved === null
                         ? [copy.pending, Clock]
@@ -119,6 +121,7 @@ export default function ReceiptReversals({
                         key={request.id}
                         className="space-y-3 rounded-2xl border bg-card p-4"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 <bdi>{request.receipt}</bdi> ·{' '}
@@ -229,6 +232,6 @@ export default function ReceiptReversals({
                     </Button>
                 )}
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

@@ -12,6 +12,7 @@ import {
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
+import WorkspacePage from '@/components/workspace-page';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAccountPreferences } from '@/routes/account-preferences';
@@ -23,7 +24,7 @@ import { edit as editSecurity } from '@/routes/security';
 import { index as societyProfile } from '@/routes/society-profile';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { isCurrentUrl } = useCurrentUrl();
     const {
         ui,
         accountPreferencesLabel,
@@ -64,7 +65,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     }
 
     return (
-        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-7 lg:px-10">
+        <WorkspacePage>
             <Heading
                 title={ui.settings}
                 description={ui.settings_description}
@@ -86,14 +87,14 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                     'min-h-12 max-w-full justify-start rounded-xl whitespace-normal lg:w-full',
                                     {
                                         'bg-accent font-semibold text-primary':
-                                            isCurrentOrParentUrl(item.href),
+                                            isCurrentUrl(item.href),
                                     },
                                 )}
                             >
                                 <Link
                                     href={item.href}
                                     aria-current={
-                                        isCurrentOrParentUrl(item.href)
+                                        isCurrentUrl(item.href)
                                             ? 'page'
                                             : undefined
                                     }
@@ -115,12 +116,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     </nav>
                 </aside>
 
-                <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-xs sm:p-7">
-                    <section className="max-w-xl space-y-12">
-                        {children}
-                    </section>
+                <div className="@container min-w-0 rounded-2xl border bg-card p-4 shadow-xs sm:p-7">
+                    <section className="min-w-0 space-y-8">{children}</section>
                 </div>
             </div>
-        </div>
+        </WorkspacePage>
     );
 }

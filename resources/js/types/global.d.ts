@@ -44,6 +44,13 @@ declare module '@inertiajs/core' {
             appLocale: 'bn' | 'en';
             accountPreferencesLabel: string;
             membershipApplicationsLabel: string | null;
+            taskAccess: {
+                collect: boolean;
+                addMember: boolean;
+                recordExpense: boolean;
+                startProject: boolean;
+                review: boolean;
+            };
             societyProfileLabel: string | null;
             contributionPolicyLabel: string | null;
             registrationReviewLabel: string | null;

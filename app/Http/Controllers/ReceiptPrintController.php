@@ -34,7 +34,8 @@ class ReceiptPrintController extends Controller
         abort_if($record === null, 404);
         $paper = in_array($request->query('paper'), self::PAPERS, true) ? (string) $request->query('paper') : 'a5';
 
-        $copy = DB::transaction(function () use ($record, $paper, $request): int {
+        $preview = $request->routeIs('receipts.show') || $request->attributes->has('view_as_actor');
+        $copy = $preview ? 0 : DB::transaction(function () use ($record, $paper, $request): int {
             DB::table('receipts')->where('id', $record->id)->lockForUpdate()->first(['id']);
             $copy = (int) DB::table('receipt_prints')->where('receipt_id', $record->id)->max('copy_number') + 1;
             DB::table('receipt_prints')->insert([
@@ -72,6 +73,7 @@ class ReceiptPrintController extends Controller
             'paper' => $paper,
             'papers' => self::PAPERS,
             'copyNumber' => $copy,
+            'preview' => $preview,
             'societyName' => $english ? ($society->name_en ?? $society->name_bn) : $society->name_bn,
             'registration' => $society->registration_number,
             'address' => $english ? ($society->address_en ?? $society->address_bn) : $society->address_bn,

@@ -17,6 +17,10 @@ function applyTheme(mode: Appearance) {
 }
 
 export function initializeTheme() {
+    if (typeof document === 'undefined') {
+        return;
+    }
+
     currentAppearance = document.documentElement.classList.contains('dark')
         ? 'dark'
         : 'light';

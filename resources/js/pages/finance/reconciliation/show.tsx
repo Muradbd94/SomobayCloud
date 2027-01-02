@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, MessageSquare } from 'lucide-react';
 import InputError from '@/components/input-error';
@@ -51,7 +53,7 @@ export default function ReconciliationShow({
     ).toString();
 
     return (
-        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="font-medium">
@@ -97,11 +99,12 @@ export default function ReconciliationShow({
                 </Form>
             )}
             <ul className="space-y-2">
-                {lines.map((line) => (
+                {lines.map((line, rowIndex) => (
                     <li
                         key={line.id}
                         className="space-y-2 rounded-2xl border bg-card p-3"
                     >
+                        <RowSerial number={rowIndex + 1} />
                         <div className="flex flex-wrap justify-between gap-2">
                             <span>
                                 {line.date} · <bdi>{line.description}</bdi>
@@ -251,6 +254,6 @@ export default function ReconciliationShow({
             <Button variant="outline" className="min-h-12" asChild>
                 <Link href={index()}>{copy.back}</Link>
             </Button>
-        </div>
+        </WorkspacePage>
     );
 }

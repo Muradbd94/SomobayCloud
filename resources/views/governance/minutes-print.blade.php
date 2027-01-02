@@ -42,7 +42,7 @@
         <h2>{{ __('governance.attendance') }}</h2>
         <p>{{ __('governance.present', ['count' => count($attendees), 'total' => $activeMembers]) }}</p>
         <table>
-            <thead><tr><th>#</th><th>{{ __('receipt.member_number') }}</th><th>{{ __('receipt.member_name') }}</th><th>{{ __('governance.signature') }}</th></tr></thead>
+            <thead><tr><th scope="col">{{ __('interface.table_serial') }}</th><th>{{ __('receipt.member_number') }}</th><th>{{ __('receipt.member_name') }}</th><th>{{ __('governance.signature') }}</th></tr></thead>
             <tbody>
                 @foreach ($attendees as $index => $attendee)
                     <tr><td>{{ $index + 1 }}</td><td><bdi>{{ $attendee->member_number }}</bdi></td><td>{{ $attendee->name_bn }}</td><td class="sign"></td></tr>

@@ -1,3 +1,4 @@
+import RowSerial from '@/components/row-serial';
 import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -29,11 +30,15 @@ export default function Registration({
         <>
             <Head title={copy.title} />
             <h1 className="text-xl font-semibold">{copy.title}</h1>
-            <Form {...store.form()} resetOnSuccess className="grid gap-3">
+            <Form
+                {...store.form()}
+                resetOnSuccess
+                className="grid items-start gap-x-4 gap-y-3 @lg:grid-cols-2 @4xl:grid-cols-3"
+            >
                 {({ errors, processing }) => (
                     <>
                         {hasRegistration && (
-                            <label className="grid gap-1">
+                            <label className="grid min-w-0 content-start gap-1">
                                 {copy.kind}
                                 <select
                                     name="activity"
@@ -52,7 +57,7 @@ export default function Registration({
                                 <InputError message={errors.activity} />
                             </label>
                         )}
-                        <label className="grid gap-1">
+                        <label className="grid min-w-0 content-start gap-1">
                             {copy.number}
                             <Input
                                 name="registration_number"
@@ -61,7 +66,7 @@ export default function Registration({
                             />
                             <InputError message={errors.registration_number} />
                         </label>
-                        <label className="grid gap-1">
+                        <label className="grid min-w-0 content-start gap-1">
                             {copy.evidence}
                             <Input
                                 name="evidence"
@@ -72,15 +77,19 @@ export default function Registration({
                             />
                             <InputError message={errors.evidence} />
                         </label>
-                        <Button disabled={processing} className="min-h-12">
+                        <Button
+                            disabled={processing}
+                            className="col-span-full min-h-12 justify-self-start"
+                        >
                             {copy.submit}
                         </Button>
                     </>
                 )}
             </Form>
             <ul className="divide-y">
-                {reviews.data.map((review) => (
+                {reviews.data.map((review, rowIndex) => (
                     <li key={review.id} className="space-y-2 py-3">
+                        <RowSerial number={rowIndex + 1} />
                         <p>
                             {review.activity
                                 ? copy[review.activity]

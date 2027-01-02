@@ -55,10 +55,14 @@ class ContributionPolicyTest extends TestCase
         $this->assertDatabaseHas('contribution_policy_versions', [
             'id' => $policy->id, 'rejected_by' => $reviewer->id, 'rejection_reason' => 'Invalid reference',
         ]);
+        unset($payload['monthly_amount_paisa'], $payload['share_unit_paisa']);
+        $payload['taka'] = ['monthly_amount_paisa' => '১,০০০.০০', 'share_unit_paisa' => '২৫০.০০'];
         $this->actingAs($maker)->post(route('contribution-policy.store'), [
             ...$payload, 'approval_reference' => 'Corrected resolution 43',
         ])->assertRedirect(route('contribution-policy.index'));
         $replacement = ContributionPolicyVersion::query()->whereNull('rejected_at')->sole();
+        $this->assertSame(100_000, (int) $replacement->monthly_amount_paisa);
+        $this->assertSame(25_000, (int) $replacement->share_unit_paisa);
         $this->actingAs($reviewer)->post(route('contribution-policy.approve', $replacement))->assertRedirect();
         $this->post(route('contribution-policy.reject', $replacement), ['rejection_reason' => 'Too late'])->assertConflict();
         $this->post(route('contribution-policy.store'), $payload)->assertSessionHasErrors('effective_from');

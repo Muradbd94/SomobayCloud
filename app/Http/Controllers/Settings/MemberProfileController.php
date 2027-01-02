@@ -21,7 +21,7 @@ use Inertia\Response;
 
 class MemberProfileController extends Controller
 {
-    public function show(Request $request, Member $member): Response
+    public function show(Request $request, Member $member, CollectContribution $collector): Response
     {
         $current = $this->current($member)->load([
             'application.events' => fn ($query) => $query->orderBy('id'),
@@ -30,6 +30,8 @@ class MemberProfileController extends Controller
         ]);
         $application = $current->application;
         $canManage = $request->user()->hasPermission(MembershipReviewController::PERMISSION);
+        $canViewPassbook = $request->user()->hasPermission(MemberPassbook::PERMISSION);
+        $canCollect = $request->user()->hasPermission(CollectContribution::PERMISSION);
 
         $undertakingRevision = $current->undertakingRevision();
 
@@ -50,6 +52,7 @@ class MemberProfileController extends Controller
                     'canApprove' => $record->base_revision === $undertakingRevision,
                 ]),
             'copy' => __('member-profile'),
+            'collectionSummary' => $canViewPassbook || $canCollect ? $this->collectionSummary($current, $collector) : null,
             'admission' => [
                 'submittedAt' => $application?->created_at?->toIso8601String(),
                 'statusLabel' => __('member-profile.status_'.$current->status),
@@ -81,8 +84,8 @@ class MemberProfileController extends Controller
             ],
             'revision' => $current->nominee_revision,
             'canManage' => $canManage,
-            'passbookLabel' => $request->user()->hasPermission(MemberPassbook::PERMISSION) ? __('member-passbook.title') : null,
-            'contributionsLabel' => $request->user()->hasPermission(CollectContribution::PERMISSION) && $current->status === 'active'
+            'passbookLabel' => $canViewPassbook ? __('member-passbook.title') : null,
+            'contributionsLabel' => $canCollect && $current->status === 'active'
                 ? __('member-contributions.title') : null,
             'admissionLabel' => $request->user()->hasPermission(CollectAdmission::PERMISSION)
                 && ($current->status === 'approved' || $current->admission_receipt_id !== null) ? __('member-admission.title') : null,
@@ -98,6 +101,28 @@ class MemberProfileController extends Controller
                 ],
             ),
         ]);
+    }
+
+    /** @return array{received: string, outstanding: string, advance: string, paidInstallments: int, latest: ?array{date: string, amount: string}} */
+    private function collectionSummary(Member $member, CollectContribution $collector): array
+    {
+        $receipts = DB::table('receipts')->where('member_id', $member->getKey())
+            ->where('category', 'contribution')->whereNull('reversal_journal_entry_id');
+        $latest = (clone $receipts)->orderByDesc('effective_on')->orderByDesc('id')->first(['effective_on', 'amount_paisa']);
+        $outstanding = 0;
+        $paidInstallments = 0;
+        foreach (CollectContribution::obligations((int) $member->getKey()) as $due) {
+            $outstanding += max(0, $due['amount'] - $due['paid']);
+            $paidInstallments += (int) ($due['paid'] >= $due['amount']);
+        }
+
+        return [
+            'received' => (string) $receipts->sum('amount_paisa'),
+            'outstanding' => (string) $outstanding,
+            'advance' => (string) $collector->advanceBalance($member),
+            'paidInstallments' => $paidInstallments,
+            'latest' => $latest === null ? null : ['date' => (string) $latest->effective_on, 'amount' => (string) $latest->amount_paisa],
+        ];
     }
 
     public function store(Request $request, Member $member): RedirectResponse

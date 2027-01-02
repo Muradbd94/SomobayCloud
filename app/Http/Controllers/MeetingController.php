@@ -28,8 +28,8 @@ class MeetingController extends Controller
     {
         return Inertia::render('governance/meetings', [
             'copy' => __('governance'),
-            'meetings' => DB::table('meetings')->where('society_id', $this->society()->id)->orderByDesc('scheduled_at')->paginate(15)
-                ->through(fn (stdClass $row): array => $this->summary($row) + ['url' => route('meetings.show', $row->id)]),
+            'meetings' => DB::table('meetings')->where('society_id', $this->society()->id)->orderByDesc('scheduled_at')->orderByDesc('id')->paginate(15)
+                ->through(fn (stdClass $row): array => $this->summary($row) + ['url' => route('meetings.show', $row->id), 'agenda' => $row->agenda]),
         ]);
     }
 
@@ -70,6 +70,27 @@ class MeetingController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $id = DB::table('meetings')->insertGetId($this->meetingDetails($request) + [
+            'society_id' => $this->society()->id, 'created_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return to_route('meetings.show', $id);
+    }
+
+    public function update(Request $request, int $meeting): RedirectResponse
+    {
+        $data = $this->meetingDetails($request);
+        $row = $this->meeting($meeting);
+        $changed = DB::table('meetings')->where('id', $row->id)->where('status', 'scheduled')
+            ->update($data + ['updated_at' => now()]);
+        abort_if($changed === 0 && $this->meeting($meeting)->status !== 'scheduled', 409);
+
+        return back();
+    }
+
+    /** @return array<string, mixed> */
+    private function meetingDetails(Request $request): array
+    {
         $data = $request->validate([
             'kind' => ['required', Rule::in(['general', 'special', 'executive'])],
             'title' => ['required', 'string', 'max:255'],
@@ -77,13 +98,12 @@ class MeetingController extends Controller
             'venue' => ['required', 'string', 'max:255'],
             'agenda' => ['required', 'string', 'max:5000'],
         ]);
-        $id = DB::table('meetings')->insertGetId([
-            'society_id' => $this->society()->id, 'kind' => $data['kind'], 'title' => trim($data['title']),
-            'scheduled_at' => CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['scheduled_at']), 'venue' => trim($data['venue']),
-            'agenda' => trim($data['agenda']), 'created_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
-        ]);
 
-        return to_route('meetings.show', $id);
+        return [
+            'kind' => $data['kind'], 'title' => trim($data['title']),
+            'scheduled_at' => CarbonImmutable::createFromFormat('Y-m-d\TH:i', $data['scheduled_at']), 'venue' => trim($data['venue']),
+            'agenda' => trim($data['agenda']),
+        ];
     }
 
     public function attendance(Request $request, int $meeting): RedirectResponse
@@ -108,10 +128,10 @@ class MeetingController extends Controller
     {
         $row = $this->meeting($meeting);
         $data = $request->validate(['status' => ['required', Rule::in(['held', 'cancelled'])], 'minutes' => ['required_if:status,held', 'nullable', 'string', 'max:20000']]);
-        abort_if($row->status !== 'scheduled' && $row->minutes !== null, 409);
-        DB::table('meetings')->where('id', $meeting)->update([
+        $changed = DB::table('meetings')->where('id', $row->id)->where('status', 'scheduled')->update([
             'status' => $data['status'], 'minutes' => $data['minutes'] ?? null, 'minutes_recorded_by' => $request->user()->id, 'updated_at' => now(),
         ]);
+        abort_unless($changed === 1, 409);
 
         return to_route('meetings.show', $meeting);
     }

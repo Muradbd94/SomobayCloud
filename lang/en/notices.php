@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'confirm_withdraw' => 'Withdraw this notice from the member portal?',
     'title' => 'Notices',
     'intro' => 'Publish notices to all members or to one member. Members see them in their portal. Do not include National IDs or other private information.',
     'category' => 'Type',

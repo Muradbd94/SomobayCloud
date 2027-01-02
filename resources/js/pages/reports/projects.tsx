@@ -1,3 +1,5 @@
+import WorkspacePage from '@/components/workspace-page';
+import RowSerial from '@/components/row-serial';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,7 +42,7 @@ export default function ProjectResults({ copy, through, projects }: Props) {
               }).format(Number(basisPoints) / 10_000);
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
+        <WorkspacePage>
             <Head title={copy.title} />
             <WorkspacePageHeader title={copy.title} />
             <p className="text-muted-foreground">{copy.intro}</p>
@@ -61,11 +63,12 @@ export default function ProjectResults({ copy, through, projects }: Props) {
                 <Button className="min-h-12">{copy.show}</Button>
             </Form>
             {projects.length === 0 && <p>{copy.empty}</p>}
-            {projects.map((project) => (
+            {projects.map((project, rowIndex) => (
                 <section
                     key={project.id}
                     className="space-y-3 rounded-2xl border bg-card p-4"
                 >
+                    <RowSerial number={rowIndex + 1} />
                     <h2 className="font-semibold">
                         <bdi>{project.name}</bdi>
                     </h2>
@@ -104,6 +107,6 @@ export default function ProjectResults({ copy, through, projects }: Props) {
                     </dl>
                 </section>
             ))}
-        </div>
+        </WorkspacePage>
     );
 }
