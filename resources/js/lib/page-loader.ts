@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 const delay = 200;
 
 export function startPageLoader() {
+    // app.tsx is also evaluated on the server, where there is no DOM.
     if (typeof document === 'undefined') {
         return () => {};
     }
